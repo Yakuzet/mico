@@ -35,9 +35,17 @@ The **RESOURCES** panel shows how much of the cartridge, CPU, RAM and sprites yo
 
 ### The license line
 
-Every cartridge must contain the 6-byte **MICO license line**. Without it the boot logo stops in the
-middle of the screen and the game never starts. **Ask the MICO owner for the line**, then paste it
-anywhere in your cartridge (the examples have a marked spot near the data). It costs 6 bytes.
+**Your cartridge needs a license from the publisher.** Without it the boot logo stops in the middle
+of the screen and the game never starts.
+
+- Ask the publisher for a license. You get one line, made for you:
+  `license: .db $4D,$43,...` (51 bytes: a tag, your licensee number and a digital signature).
+- One license covers all your cartridges: there is no limit on how many you make with it.
+- Paste it anywhere in your cartridge (the examples have a marked spot near the data). It costs 51
+  bytes of your 8 KB.
+- The console checks the signature with the publisher's public key, so a license cannot be guessed
+  or edited, and every license is different. Keep yours to yourself: a leaked license can be
+  revoked in an engine update, and then every cartridge using it stops booting.
 
 ## 2. The shape of every program
 

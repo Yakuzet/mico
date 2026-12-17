@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "4.0.0",
+ "version": "4.0.1",
  "date": "2026-12-17",
- "ref": "v4.0.0",
+ "ref": "v4.0.1",
  "branch": "main",
  "hashing": "sha256 of the file, CRLF counted as LF for text files",
  "files": [
@@ -30,15 +30,19 @@
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 3035,
-   "sha256": "bfc6600b47b2a30c40c37c700325ca1c1b1763e55c59fbdb5b5cde47c14578f2"
+   "size": 3977,
+   "sha256": "4ef0f8559cd2a70a392ccbe02480e0d72e7286f0a065995b5172ac3507df01c1",
+   "old": [
+    "bfc6600b47b2a30c40c37c700325ca1c1b1763e55c59fbdb5b5cde47c14578f2"
+   ]
   },
   {
    "path": "CLAUDE.md",
    "kind": "engine",
-   "size": 7127,
-   "sha256": "0f469ed6e9cfdb2755a462df343df686303191033240c7050a1e25315af11d68",
+   "size": 7294,
+   "sha256": "343ebf6e931d815367e60f7c770f8d3dad7fc009b8331fbe044c8fa23e61c2c9",
    "old": [
+    "0f469ed6e9cfdb2755a462df343df686303191033240c7050a1e25315af11d68",
     "489a2ec89d8695f6ec75fae8952e2fe15cc8c7ab03fd944a31f998e380745fd9"
    ]
   },
@@ -69,19 +73,21 @@
   {
    "path": "README.md",
    "kind": "engine",
-   "size": 6058,
-   "sha256": "411bb26233306073a0ae61a451e366f2cbdb3c41b5f9eef75abdb8509874b8ee",
+   "size": 6405,
+   "sha256": "1781fe8f1d5a63635b2c297e6d554cd163bd775a46e8cf9496e56d0ab0087d7e",
    "old": [
+    "411bb26233306073a0ae61a451e366f2cbdb3c41b5f9eef75abdb8509874b8ee",
     "c53d37593dc9c82a360e26abed7ae7c1479bb6f04895344b204d354f17bc3cf2"
    ]
   },
   {
    "path": "TUTORIAL.md",
    "kind": "engine",
-   "size": 12136,
-   "sha256": "f9c54846b48697aa75c36a28f15653800a59140d681f5764605ce673a3699056",
+   "size": 12628,
+   "sha256": "263d18f44123e249d9f7c86133b37110af1ff3e0f57ccec860d61319ad42f2f8",
    "old": [
-    "089a47f50fafe24c68626e01a31a5f3e3794ceff694e57849825803217fd5f70"
+    "089a47f50fafe24c68626e01a31a5f3e3794ceff694e57849825803217fd5f70",
+    "f9c54846b48697aa75c36a28f15653800a59140d681f5764605ce673a3699056"
    ]
   },
   {
@@ -96,32 +102,35 @@
   {
    "path": "carts/hello.asm",
    "kind": "example",
-   "size": 1189,
-   "sha256": "262d23cf511e49cb838b5df6c630d332d1a48a09733ed7fe6c49d2abb2495006",
+   "size": 1233,
+   "sha256": "6fbdd7bfe27fa54e46f4310e9636ab9bdcca9ecbaeab68f3dd955fc2070f0257",
    "old": [
+    "262d23cf511e49cb838b5df6c630d332d1a48a09733ed7fe6c49d2abb2495006",
     "bbdc7e2f7207512a8d6999f3219f0d8f6e6f55c15065c8c30d67a91a09bcd136"
    ]
   },
   {
    "path": "carts/starter.asm",
    "kind": "example",
-   "size": 6905,
-   "sha256": "df219bc2b007f04c0b99d953963e8f409f2cde7591fd709202ac676a743e4a13",
+   "size": 6949,
+   "sha256": "e3e836c08f2f3eb3de2d5381f5d8419df130c64e486bc82f120f7e2a60781292",
    "old": [
-    "b8d1f37fa52fd5471c95960ebd065096fa6a73b7b78ba96566f15c4964f40ef2"
+    "b8d1f37fa52fd5471c95960ebd065096fa6a73b7b78ba96566f15c4964f40ef2",
+    "df219bc2b007f04c0b99d953963e8f409f2cde7591fd709202ac676a743e4a13"
    ]
   },
   {
    "path": "examples.js",
    "kind": "generated",
-   "size": 8516
+   "size": 8604
   },
   {
    "path": "index.html",
    "kind": "engine",
-   "size": 29956,
-   "sha256": "bcbbcc31e15ac79643c198184c50f701a5978660242987b9d8cd26bf53a7d325",
+   "size": 30020,
+   "sha256": "4d7510d45ab1f0845d732aac4aca283cb20a62d73d7af7cec3f7991a50398300",
    "old": [
+    "bcbbcc31e15ac79643c198184c50f701a5978660242987b9d8cd26bf53a7d325",
     "f05312b04db6caa975b497252a205ab1f624705cdf0cdade0487c06d583b3bbc"
    ]
   },
@@ -134,9 +143,10 @@
   {
    "path": "mico.js",
    "kind": "engine",
-   "size": 29822,
-   "sha256": "6bd19d348e46ad795e2183266863ef8e291ee8876fe1914787e4b96554b541ef",
+   "size": 35061,
+   "sha256": "dd4c246c1fd48b8c74fa9a04a6f0398ecdefe7630d2c373007cf7b6b749cab9f",
    "old": [
+    "6bd19d348e46ad795e2183266863ef8e291ee8876fe1914787e4b96554b541ef",
     "b1480fc2bece475c80337e08f0cde55e651a2031ac955b4a7a79fc953831e059"
    ]
   },
@@ -152,9 +162,10 @@
   {
    "path": "tools/check.js",
    "kind": "engine",
-   "size": 4888,
-   "sha256": "6d61ad47355753f1937ba6fe2cf7553c59d43bd2da3c16229b7a704f41749680",
+   "size": 5061,
+   "sha256": "673648eac9eb93056410399801dcc25f4a4c6aab5268d6a97656bdd7c382c9e0",
    "old": [
+    "6d61ad47355753f1937ba6fe2cf7553c59d43bd2da3c16229b7a704f41749680",
     "b43323d6df2df65c685e2be193895e4c848c39ea70068f19ccc30e0c710c5faf"
    ]
   },
@@ -179,6 +190,12 @@
  ],
  "notes": [
   {
+   "version": "4.0.1",
+   "date": "2026-12-17",
+   "breaking": true,
+   "text": "- Licenses are now per person and signed. Each license is a 51-byte block made by the publisher for\n  one licensee: a tag, the licensee number and a digital signature (Schnorr over Ed25519). The\n  console only holds the publisher's public key, so it can check a license but no one can make one.\n- One license covers every cartridge of its licensee: there is no limit on the number of cartridges.\n- A leaked license can be revoked: the next engine version refuses it.\n- `tools/check.js` shows the licensee number of a cartridge.\n\nBreaking:\n- The old 6-byte license line is no longer accepted: cartridges that only have it stop at the boot\n  logo."
+  },
+  {
    "version": "4.0.0",
    "date": "2026-12-17",
    "breaking": true,
@@ -192,6 +209,11 @@
   }
  ],
  "migrations": [
+  {
+   "from": "4.0.0",
+   "to": "4.0.1",
+   "text": "Ask the publisher for your own license and replace the old `license:` line in every cartridge\nwith the new one (51 bytes instead of 6, so the cartridge grows by 45 bytes). Then run\ntools/check.js on each cart: it must say \"license: yes (licensee #N)\"."
+  },
   {
    "from": "3.0.0",
    "to": "4.0.0",

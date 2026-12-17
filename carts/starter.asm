@@ -211,9 +211,9 @@ loop:   HLT                     ; wait for the next frame (30 per second)
         JMP loop
 
 ; ---------- data ----------
-; LICENSE: every cartridge needs the 6-byte MICO license line, or the console stops at the logo.
-; Ask the MICO owner for it and paste it on the next line.
-; license: .db ...   <- paste the line you got from the MICO owner here
+; LICENSE: every cartridge needs a license from the publisher, or the console stops at the logo.
+; Each license is a signed 51-byte block made for one person. Paste the line you got on the next line.
+; license: .db ...   <- paste your license line from the publisher here
 
 ; sprites: 8x8, 2 bits per pixel, 2 bytes per row, leftmost pixel in the top bits
 cat:    .db $15,$54, $55,$55, $75,$5D, $55,$55, $5A,$A5, $55,$55, $15,$54, $20,$08

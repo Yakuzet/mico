@@ -3,6 +3,26 @@
 Newest first. `node tools/update.js --check` shows the entries newer than your version, and the
 update bar in the editor shows them under "What's new".
 
+## 4.0.1 - 2026-12-17
+
+- Licenses are now per person and signed. Each license is a 51-byte block made by the publisher for
+  one licensee: a tag, the licensee number and a digital signature (Schnorr over Ed25519). The
+  console only holds the publisher's public key, so it can check a license but no one can make one.
+- One license covers every cartridge of its licensee: there is no limit on the number of cartridges.
+- A leaked license can be revoked: the next engine version refuses it.
+- `tools/check.js` shows the licensee number of a cartridge.
+
+### Breaking
+
+- The old 6-byte license line is no longer accepted: cartridges that only have it stop at the boot
+  logo.
+
+### Migration
+
+Ask the publisher for your own license and replace the old `license:` line in every cartridge
+with the new one (51 bytes instead of 6, so the cartridge grows by 45 bytes). Then run
+tools/check.js on each cart: it must say "license: yes (licensee #N)".
+
 ## 4.0.0 - 2026-12-17
 
 - 32 sprites. Each line still shows at most 8 sprite units (an 8x8 sprite is 1, a 16x16 is 2),

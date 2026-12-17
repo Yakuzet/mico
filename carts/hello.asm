@@ -42,7 +42,7 @@ loop:   HLT
         LDA Y_
         STA SPR0Y
         JMP loop
-; LICENSE: every cartridge needs the 6-byte MICO license line, or the console stops at the logo.
-; Ask the MICO owner for it and paste it on the next line.
-; license: .db ...   <- paste the line you got from the MICO owner here
+; LICENSE: every cartridge needs a license from the publisher, or the console stops at the logo.
+; Each license is a signed 51-byte block made for one person. Paste the line you got on the next line.
+; license: .db ...   <- paste your license line from the publisher here
 box:    .db $55,$55, $6A,$A9, $6F,$F9, $6F,$F9, $6F,$F9, $6F,$F9, $6A,$A9, $55,$55

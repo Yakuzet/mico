@@ -505,7 +505,7 @@ function hud() {
   const h = (v, n = 2) => v.toString(16).toUpperCase().padStart(n, '0');
   const m = machine;
   $('regs').textContent = `PC=${h(m.pc, 4)} A=${h(m.a)} X=${h(m.x)} Y=${h(m.y)} SP=${h(m.sp)} ${m.fn ? 'N' : '-'}${m.fz ? 'Z' : '-'}${m.fc ? 'C' : '-'}  frame ${m.frame}`;
-  if (m.halted && !haltShown) { haltShown = true; showLog('No license: the console refused to start the cartridge. Ask the MICO owner for the license line and paste it anywhere in the cartridge.'); }
+  if (m.halted && !haltShown) { haltShown = true; showLog('No license: this cartridge has no valid license block, so the console refused to start it. Your cartridge needs a license from the publisher: ask for one and paste its line anywhere in the cartridge.'); }
   if (m.error && running) { running = false; audio.silence(); showLog('Machine stopped: ' + m.error); }
 }
 function loop(now) {

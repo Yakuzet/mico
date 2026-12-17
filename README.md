@@ -23,9 +23,13 @@ $\color{gray}{\textsf{Made with AI}}$
 
 Keys: arrows / WASD, **Z** = A, **X** = B, **P** pause, **F** fullscreen. Gamepads work too.
 
-> **License line:** every MICO cartridge needs a 6-byte license line, or the console stops at the
-> boot logo. It is not in this repository on purpose: ask the MICO owner for it and paste it into
-> your cartridge.
+> [!IMPORTANT]
+> **Your cartridge needs a license from the publisher.** Without one the console stops at the boot
+> logo and the game never starts. Licenses are not in this repository: each one is a signed line made
+> for one person, so ask the publisher (the owner of this repository) for yours and paste it anywhere
+> in your cartridge. The console checks the signature; a license cannot be made up, and one that
+> leaks can be switched off. **One license covers all your cartridges:** there is no limit on how
+> many cartridges you make and license with it.
 
 ---
 

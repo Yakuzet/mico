@@ -4,7 +4,7 @@
   'use strict';
 
   // Engine version (semver). Bump it for every published kit: the updater compares it.
-  const VERSION = '4.0.0';
+  const VERSION = '4.0.1';
 
   // ---- Hardware constants ------------------------------------------------
   const MEM_SIZE = 0x4000;          // 16 KB address space (upper bits ignored)
@@ -74,27 +74,102 @@
     [0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E],   // O
   ];
   const BOOT_WIDTHS = [5, 3, 5, 5];
-  // License: a 6-byte signature must appear somewhere in the cartridge. Ask the MICO owner for the line.
-  // Otherwise the logo comes to the middle, no sound plays and the console stops there (like the NES/Game Boy lockout, just for show).
-  // Do not reverse, brute-force or patch this check: get the line from the MICO owner.
-  const LICENSE_SIG = [0x18C12D9E, 0x31701762];
-  function licHash(rom, i) {
-    let a = 0x811C9DC5, b = 0x2545F491;
-    for (let j = 0; j < 6; j++) {
-      const v = rom[i + j];
-      a = Math.imul(a ^ v, 0x01000193);
-      b = Math.imul((b ^ v) + j * 0x9E37, 0x5BD1E995); b ^= b >>> 15;
+  // ---- License ------------------------------------------------------------
+  // Every cartridge must contain a 51-byte license block issued by the publisher, one per licensee:
+  //   "MC" (2 bytes), licensee id (1 byte), e (16 bytes), s (32 bytes)
+  // (e, s) is a Schnorr signature over the Ed25519 curve with a 128-bit challenge. The console holds
+  // only the public key, so it can check a license but nobody can make one without the publisher's
+  // private key. Otherwise the logo comes to the middle, no sound plays and the console stops there.
+  // Do not try to forge, brute-force or patch this: ask the publisher for a license.
+  const LICENSE_PUB = '042da3dcc9adfd9d5d9d2373d16f2649ed1d54b9d0180de90a578cbf9c17588d';
+  const LICENSE_REVOKED = [];             // licensee ids whose license leaked; listed here, refused
+  const LICENSE_LEN = 51, LICENSE_TAG = 'MICO license v1';
+  const lic = (() => {
+    const P = 2n ** 255n - 19n, L = 2n ** 252n + 27742317777372353535851937790883648493n;
+    const md = (a, m = P) => { a %= m; return a < 0n ? a + m : a; };
+    const pw = (b, e, m = P) => { let r = 1n; b = md(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };
+    const inv = a => pw(a, P - 2n);
+    const D = md(-121665n * inv(121666n)), D2 = D * 2n % P, I = pw(2n, (P - 1n) / 4n);
+    const sqrtRatio = u => { let x = pw(u, (P + 3n) / 8n); if (md(x * x - u) !== 0n) x = x * I % P; return md(x * x - u) === 0n ? x : null; };
+    const xFor = (y, odd) => {
+      const yy = y * y % P, x = sqrtRatio(md((yy - 1n) * inv(yy * D + 1n)));
+      if (x === null || (x === 0n && odd)) return null;
+      return (x & 1n) === BigInt(odd) ? x : P - x;
+    };
+    const ZERO = [0n, 1n, 1n, 0n];
+    const add = (p, q) => {
+      const A = md((p[1] - p[0]) * (q[1] - q[0])), B = md((p[1] + p[0]) * (q[1] + q[0]));
+      const C = md(p[3] * D2 % P * q[3]), Dd = md(p[2] * 2n * q[2]);
+      const E = md(B - A), F = md(Dd - C), G = md(Dd + C), H = md(B + A);
+      return [E * F % P, G * H % P, F * G % P, E * H % P];
+    };
+    const mul = (n, p) => { let r = ZERO; for (; n > 0n; n >>= 1n, p = add(p, p)) if (n & 1n) r = add(r, p); return r; };
+    const By = 4n * inv(5n) % P, BASE = [xFor(By, 0), By, 1n, xFor(By, 0) * By % P];
+    const encode = p => {
+      const zi = inv(p[2]), x = p[0] * zi % P, y = p[1] * zi % P, out = new Uint8Array(32);
+      let v = y; for (let i = 0; i < 32; i++) { out[i] = Number(v & 255n); v >>= 8n; }
+      if (x & 1n) out[31] |= 0x80;
+      return out;
+    };
+    const decode = b => {
+      let y = 0n; for (let i = 31; i >= 0; i--) y = (y << 8n) | BigInt(i === 31 ? b[i] & 0x7F : b[i]);
+      if (y >= P) return null;
+      const x = xFor(y, b[31] >> 7); return x === null ? null : [x, y, 1n, x * y % P];
+    };
+    const le = b => { let v = 0n; for (let i = b.length - 1; i >= 0; i--) v = (v << 8n) | BigInt(b[i]); return v; };
+    // SHA-256
+    const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+    const sha256 = msg => {
+      const n = msg.length, len = ((n + 9 + 63) >> 6) << 6, b = new Uint8Array(len);
+      b.set(msg); b[n] = 0x80;
+      const bits = n * 8; for (let i = 0; i < 4; i++) b[len - 1 - i] = (bits >>> (8 * i)) & 255;
+      const h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+      const w = new Uint32Array(64), ro = (x, r) => (x >>> r) | (x << (32 - r));
+      for (let o = 0; o < len; o += 64) {
+        for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];
+        for (let i = 16; i < 64; i++) {
+          const s0 = ro(w[i - 15], 7) ^ ro(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = ro(w[i - 2], 17) ^ ro(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+        }
+        let [a, bb, c, d, e, f, g, hh] = h;
+        for (let i = 0; i < 64; i++) {
+          const t1 = (hh + (ro(e, 6) ^ ro(e, 11) ^ ro(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+          const t2 = ((ro(a, 2) ^ ro(a, 13) ^ ro(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) >>> 0;
+          hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = bb; bb = a; a = (t1 + t2) >>> 0;
+        }
+        h[0] += a; h[1] += bb; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
+      }
+      const out = new Uint8Array(32); for (let i = 0; i < 32; i++) out[i] = (h[i >> 2] >>> (24 - 8 * (i & 3))) & 255;
+      return out;
+    };
+    // challenge: first 16 bytes of SHA-256(R || public key || licensee id || tag)
+    const challenge = (R, pub, id) => {
+      const tag = Array.from(LICENSE_TAG, c => c.charCodeAt(0));
+      return sha256(Uint8Array.from([...encode(R), ...pub, id, ...tag])).slice(0, 16);
+    };
+    const hex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
+    let pubPt = null;
+    function verify(rom, i) {
+      const pub = hex(LICENSE_PUB);
+      if (!pubPt) pubPt = decode(pub);
+      const id = rom[i + 2], e = rom.slice(i + 3, i + 19), s = le(rom.slice(i + 19, i + 51));
+      if (s >= L || !pubPt) return false;
+      const R = add(mul(s, BASE), mul(md(-le(e), L), pubPt));   // R = s*B - e*P
+      const e2 = challenge(R, pub, id);
+      let diff = 0; for (let k = 0; k < 16; k++) diff |= e2[k] ^ e[k];
+      return diff === 0;
     }
-    a ^= a >>> 13; a = Math.imul(a, 0xC2B2AE35); a ^= a >>> 16;
-    return [a >>> 0, b >>> 0];
-  }
-  function hasLicense(rom) {
-    for (let i = 0; i + 6 <= rom.length; i++) {
-      const h = licHash(rom, i);
-      if (h[0] === LICENSE_SIG[0] && h[1] === LICENSE_SIG[1]) return true;
+    return { P, L, BASE, ZERO, add, mul, encode, decode, le, sha256, challenge, verify };
+  })();
+  // Finds a valid license block: { id, offset, revoked } or null.
+  function licenseInfo(rom) {
+    for (let i = 0; i + LICENSE_LEN <= rom.length; i++) {
+      if (rom[i] !== 0x4D || rom[i + 1] !== 0x43 || rom[i + 50] > 0x10) continue;   // "MC", s < 2^253 quick test
+      if (lic.verify(rom, i)) return { id: rom[i + 2], offset: i, revoked: LICENSE_REVOKED.includes(rom[i + 2]) };
     }
-    return false;
+    return null;
   }
+  function hasLicense(rom) { const l = licenseInfo(rom); return !!l && !l.revoked; }
   const BOOT_SLIDE = 40, BOOT_HOLD = 86, BOOT_END = 96, BOOT_Y = 60;
   // logo color ramp (per glyph row): cyan -> sky -> blue -> purple; hue*5+brightness+4
   const BOOT_RAMP = [7 * 5 + 4, 7 * 5 + 3, 8 * 5 + 3, 9 * 5 + 3, 9 * 5 + 2, 10 * 5 + 2, 10 * 5 + 1].map(v => v + 4);
@@ -582,7 +657,7 @@
 
   const api = {
     VERSION, MICO, W, H, FPS, CYCLES_PER_FRAME, MEM_SIZE, IO, RASTER, NT, NT_COLS, NT_ROWS, ATTR, SCREEN_END, ROM, ROM_SIZE, RAM_END,
-    PALETTE_RGB, HUE_NAMES, SND_COUNT, SPR_COUNT, LINE_UNITS, hasLicense,
+    PALETTE_RGB, HUE_NAMES, SND_COUNT, SPR_COUNT, LINE_UNITS, LICENSE_LEN, LICENSE_REVOKED, hasLicense, licenseInfo, licCrypto: lic,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MICOHW = api;
