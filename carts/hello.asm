@@ -1,4 +1,4 @@
-; HELLO - the smallest MICO v3 program
+; HELLO - the smallest MICO v4 program
 ; Changes the background color every line (raster) and moves a sprite with the d-pad.
 X_ = $00
 Y_ = $01

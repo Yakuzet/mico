@@ -49,6 +49,12 @@
   #padText { color:var(--dim); }
   #resPanel h2, #keysPanel h2, #shelf h2 { font-size:12px; margin:0; color:var(--dim); letter-spacing:2px; font-weight:normal; }
   #resPanel .row { font-size:12px; }
+  #resPanel .row b { text-align:right; }
+  /* label and value share a line when they fit; otherwise the value moves, whole, to its own right-aligned line */
+  #res .row { flex-wrap:wrap; column-gap:10px; }
+  #res .row span { white-space:nowrap; }
+  #res .row b { flex:1 1 auto; }
+  #res h3 { font-size:11px; margin:4px 0 -3px; color:var(--dim); font-weight:normal; letter-spacing:1px; border-top:1px solid var(--line); padding-top:5px; }
   /* cartridge shelf (player mode only) */
   #shelf { display:none; flex-direction:column; gap:6px; }
   body.player #shelf { display:flex; }
@@ -112,8 +118,8 @@
       To rebind, click a box above, then press the new key (Esc: cancel).<br>
       Click the screen so keys go to the game. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> assemble &amp; run.<br>
       <kbd>F</kbd> fullscreen (while the screen has focus), <kbd>Esc</kbd> exit · Scale: Auto = largest integer multiple that fits.<br><br>
-      192×160 pixels · tile background (64 tiles, mirroring) · 64-colour palette, per-line palettes · hardware scrolling · 8 sprites (8×8 / 16×16, 3 colours)<br>
-      16 KB address space · 1.5 KB RAM · 8 KB cartridge · 12288 cycles/frame (~369 kHz) · 30 FPS · 3 sound channels<br>
+      MICO v4 · 192×160 pixels · tile background (256 tiles per bank, tile mirroring, attributes) · 64-colour palette, per-line palettes + 3 extra background palettes · hardware scrolling · 32 sprites (8×8 / 16×16, 3 colours, 8 units per line)<br>
+      16 KB address space · 1.5 KB RAM · 1.5 KB screen memory · 8 KB cartridge · 12288 cycles/frame (~369 kHz) · 30 FPS · 3 sound channels<br>
       Details: README.md
     </div>
     </div>
@@ -121,11 +127,11 @@
 </main>
 <script>
 // During development, keep the browser from using a cached engine/carts: load fresh every time
-for (const f of ['mico.js', 'asm.js', 'examples.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+for (const f of ['mico.js', 'asm.js', 'examples.js', 'update-banner.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <script>
 'use strict';
-const { MICO, W, H, FPS, CYCLES_PER_FRAME, ROM_SIZE, SND_COUNT } = MICOHW;
+const { MICO, W, H, FPS, CYCLES_PER_FRAME, ROM_SIZE, SND_COUNT, SPR_COUNT, LINE_UNITS, NT_ROWS, RAM_END } = MICOHW;
 const $ = id => document.getElementById(id);
 const src = $('src'), gutter = $('gutter'), log = $('log');
 const canvas = $('screen'), ctx = canvas.getContext('2d');
@@ -231,6 +237,7 @@ function setRomMeter(size) {
 let haltShown = false, pendingRom = null;
 function startRom(rom) {
   lastRom = rom;
+  colorPeak = 0;
   haltShown = false;
   pendingRom = null;
   machine.load(rom);
@@ -440,32 +447,59 @@ function draw() {
   img32.set(machine.screen);
   ctx.putImageData(img, 0, 0);
 }
-// Resource meters: [id, label]
-const RES = [['ram', 'RAM (written)'], ['stack', 'STACK (deepest)'], ['spr', 'SPRITES'], ['snd', 'SOUND CH.'], ['tile', 'TILES (on screen)'], ['ras', 'RASTER (palette changes)'], ['col', 'COLOURS (on screen)']];
-$('res').innerHTML = RES.map(([id, label]) =>
-  `<div><div class="row"><span>${label}</span><b id="${id}Text">–</b></div><div class="meter"><div id="${id}Bar"></div></div></div>`).join('');
-function setMeter(id, used, max, text) {
-  const p = Math.min(1, used / max);
+// Resource meters: [id, label, tooltip, kind]. kind 'feat' = how much of a hardware feature the cart uses
+// (blue, more is better); the others are limits (green, yellow at 70%, red at 90%). '#' = group heading.
+const RES = [
+  ['#', 'MEMORY'],
+  ['ram', 'RAM (written)', 'RAM bytes written at least once, excluding the stack'],
+  ['stack', 'STACK (deepest)', 'deepest point the stack has reached'],
+  ['#', 'SPRITES'],
+  ['spr', 'SPRITES', 'enabled sprites (S_ON) out of 32, peak since power-on'],
+  ['line', 'UNITS / LINE', 'sprite units on the busiest line: 8x8 = 1, 16x16 = 2, at most 8 per line; rows past the limit are dropped (red while it happens; the count of frames with drops stays shown)'],
+  ['sfx', 'FLIP / BEHIND', 'drawn sprites using hardware flip (S_FLIPX / S_FLIPY) and sprites behind the background (S_BEHIND)', 'feat'],
+  ['#', 'BACKGROUND'],
+  ['tile', 'TILES', 'distinct tiles in the visible cells of the scrolling region, out of 256 per bank (HUD bank counted separately)'],
+  ['mir', 'MIRRORED CELLS', 'visible cells drawn mirrored by the name table: H, V and both', 'feat'],
+  ['attr', 'ATTRIBUTES', 'visible cells using tile pages 1-3 and the extra palettes BPAL1-3', 'feat'],
+  ['rows', 'NT ROWS', 'rows shown this frame (peak) and rows holding any non-zero byte, out of 24', 'feat'],
+  ['#', 'COLOUR'],
+  ['col', 'COLOURS', 'distinct colours in the picture, out of 64'],
+  ['ras', 'RASTER', 'lines that change a palette slot'],
+  ['#', 'SOUND'],
+  ['snd', 'SOUND CH.', 'channels playing'],
+];
+$('res').innerHTML = RES.map(([id, label, tip]) => id === '#' ? `<h3>${label}</h3>` :
+  `<div title="${tip}"><div class="row"><span>${label}</span><b id="${id}Text">–</b></div><div class="meter"><div id="${id}Bar"></div></div></div>`).join('');
+const FEAT = new Set(RES.filter(r => r[3] === 'feat').map(r => r[0]));
+function setMeter(id, used, max, text, alarm = false) {
+  const p = Math.min(1, max ? used / max : 0);
   $(id + 'Text').textContent = text;
   $(id + 'Bar').style.width = (p * 100) + '%';
-  $(id + 'Bar').style.background = p > 0.9 ? 'var(--bad)' : p > 0.7 ? '#ffcd75' : 'var(--good)';
+  $(id + 'Bar').style.background = FEAT.has(id) ? 'var(--acc)' : alarm || p > 0.9 ? 'var(--bad)' : p > 0.7 ? '#ffcd75' : 'var(--good)';
 }
 const cpuHist = [];                      // last 60 frames (2 s): for the peak
-let colorCount = 0;
+let colorCount = 0, colorPeak = 0;
 function hud() {
   const c = machine.lastCycles;
   cpuHist.push(machine.overrun ? CYCLES_PER_FRAME : c); if (cpuHist.length > 60) cpuHist.shift();
   const peak = Math.max(...cpuHist), pct = v => Math.round(v / CYCLES_PER_FRAME * 100);
   $('cpuText').textContent = machine.overrun ? `${CYCLES_PER_FRAME} / ${CYCLES_PER_FRAME} — SLOWDOWN!` : `${pct(c)}% · peak ${pct(peak)}%`;
   const st = machine.stats();
-  setMeter('ram', st.ramUsed, 1536, `${st.ramUsed} / 1536 B`);
+  setMeter('ram', st.ramUsed, RAM_END, `${st.ramUsed} / ${RAM_END} B`);
   setMeter('stack', st.stack, 256, `${st.stack} / 256 B`);
-  setMeter('spr', st.sprites, 8, `${st.sprites} / 8 · peak ${st.peakSprites}`);
-  setMeter('snd', st.sound, 3, `${st.sound} / 3`);
-  setMeter('tile', st.tiles, 64, `${st.tiles} / 64`);
-  setMeter('ras', st.raster, 160, `${st.raster} / 160 lines`);
-  if (machine.frame % 10 === 0) colorCount = new Set(machine.screen).size;
-  setMeter('col', colorCount, 64, `${colorCount} / 64`);
+  setMeter('spr', st.sprites, SPR_COUNT, `${st.sprites} / ${SPR_COUNT} · peak ${st.peakSprites}` + (st.sprites16 ? ` · 16×16: ${st.sprites16}` : ''));
+  setMeter('line', st.lineUnits, LINE_UNITS, `${st.lineUnits} / ${LINE_UNITS} · peak ${st.peakLineUnits}` +
+    (st.overflowLines ? ` · ${st.overflowLines} lines DROP` : st.overflowFrames ? ` · drops: ${st.overflowFrames} fr.` : ''), st.overflowLines > 0);
+  setMeter('sfx', st.spritesFx, Math.max(1, st.sprites), `flip ${st.spritesFlipped} · behind ${st.spritesBehind}`);
+  setMeter('tile', st.tilesMain, 256, `${st.tilesMain} / 256 · peak ${st.peakTiles}` + (st.tilesHud && st.tiles !== st.tilesMain ? ` · HUD ${st.tilesHud}` : ''));
+  setMeter('mir', st.flipH + st.flipV + st.flipHV, Math.max(1, st.cells), `H ${st.flipH} · V ${st.flipV} · both ${st.flipHV}`);
+  setMeter('attr', st.attrCells, Math.max(1, st.cells), `page 1-3: ${st.pageCells} · pal: ${st.palCells} (${st.palettes}/3)`);
+  setMeter('rows', Math.max(st.peakRows, st.rowsUsed), NT_ROWS, `${st.rows} shown · peak ${st.peakRows} · used ${st.rowsUsed}/${NT_ROWS}`);
+  if (machine.booting) colorPeak = 0;
+  else if (machine.frame % 10 === 0) { colorCount = new Set(machine.screen).size; colorPeak = Math.max(colorPeak, colorCount); }
+  setMeter('col', colorCount, 64, `${colorCount} / 64 · peak ${colorPeak}`);
+  setMeter('ras', st.raster, H, `${st.raster} / ${H} lines`);
+  setMeter('snd', st.sound, SND_COUNT, `${st.sound} / ${SND_COUNT}`);
   $('cpuBar').style.width = Math.min(100, c / CYCLES_PER_FRAME * 100) + '%';
   $('cpuBar').style.background = machine.overrun ? 'var(--bad)' : c > CYCLES_PER_FRAME * 0.8 ? 'var(--bad)' : 'var(--good)';
   const h = (v, n = 2) => v.toString(16).toUpperCase().padStart(n, '0');

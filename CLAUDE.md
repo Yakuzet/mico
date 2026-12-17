@@ -12,8 +12,9 @@ than the NES. The game is written in MICO assembly and runs in the browser.
 
 ## Hard rules
 
-1. **Do not change the console.** Never edit `mico.js`, `asm.js` or `index.html`, and never work
-   around their limits (8 KB cartridge, 1.5 KB RAM, 8 sprites, 12288 cycles per frame, 64 tiles).
+1. **Do not change the console.** Never edit `mico.js`, `asm.js` or `index.html` by hand (only `node tools/update.js` replaces them, see "Engine updates"), and never work
+   around their limits (8 KB cartridge, 1.5 KB RAM, 32 sprites with 8 units per line, 12288 cycles
+   per frame, 256 tiles per bank).
    The game is a fair competition between people using the same console. If a limit is in the way,
    find a smarter technique instead.
 2. **The license line.** Every cartridge needs a 6-byte license line, or the console stops at the
@@ -45,6 +46,44 @@ than the NES. The game is written in MICO assembly and runs in the browser.
 - Keep an eye on the budget: report the cartridge size and peak CPU after changes. Stay below
   ~90% CPU in the busiest frame.
 
+## Engine updates
+
+MICO gets new engine versions. `tools/update.js` installs them, and it is the only allowed way to
+change `mico.js`, `asm.js`, `index.html` and the other engine files (never edit them by hand).
+
+- At the start of each session a hook (`.claude/settings.json`) runs `node tools/update.js --hook`.
+  When a newer version is published, or the engine was updated since the carts were last checked,
+  its message appears in your context. Check by hand any time with `node tools/update.js --check`.
+- **When an update is available, install it before starting new work:** `node tools/update.js --yes`.
+  It backs up every replaced file in `.mico-backup/<old version>/`, never touches the user's carts,
+  and if the user changed an example cart (`carts/hello.asm`, `carts/starter.asm`) it writes the new
+  one next to it as `<name>.asm.new`. In a git clone it updates with git instead (fast-forward).
+  If the user is in the middle of a change, finish that step first, then update.
+- After the update (also when the user updated with the button in the editor, the hook then says
+  "the carts have not been re-checked"):
+  1. Read what the updater printed: the changes and the migration notes of every version crossed
+     (`CHANGELOG.md` has them too). Re-read the parts of `HARDWARE.md` that changed: the limits in
+     rule 1 above may have changed with it, `HARDWARE.md` is the spec.
+  2. Run `node tools/check.js carts/<name>.asm --frames 120 --png shot.png` on **every** cart in
+     `carts/` (not the `.new` files) and look at the screenshots.
+  3. If a crossed version has breaking changes, fix the user's carts as its migration notes say.
+     Example, 3.x to 4.0: the sound registers moved from `$0850` to `$08C0`. A cart that uses the
+     register names (`SND0NOTE`, ...) only needs to be re-assembled; hardcoded `$085x` addresses
+     must be replaced with the names. `COLL` is gone (the assembler reports it as undefined):
+     replace it with a software bounding-box test, as the 4.0.0 migration notes show.
+  4. `node tools/build.js`, then `node tools/update.js --ack` (clears the reminder).
+  5. Tell the user in a few lines: old and new version, what is new for their game, what you
+     changed in their carts, and any `.new` example carts (do not overwrite their version without asking). If it wrote
+     `.claude/settings.json.new`, their own settings were kept: show them what the new file adds
+     (the update hook) and let them merge it.
+- Updates replace `CLAUDE.md`, the docs and `tools/` too. Do not keep project notes in `CLAUDE.md`;
+  use a file of the user's such as `NOTES.md`. If the updater reports hand edits it replaced, the old
+  copies are in `.mico-backup/`: tell the user, and move any notes from an old `CLAUDE.md` into
+  `NOTES.md` (never copy back changes to engine files).
+- If the update fails, or the new engine breaks a cart in a way you cannot fix quickly,
+  `node tools/update.js --rollback` restores the previous engine. Tell the user.
+- If the updater cannot reach GitHub, carry on with the installed version.
+
 ## MICO assembly pitfalls
 
 - It is 6502-like but not identical. No `V` flag, no decimal mode, no interrupts, no multiply or
@@ -54,6 +93,12 @@ than the NES. The game is written in MICO assembly and runs in the browser.
 - Always `CLC` before `ADC` and `SEC` before `SBC`.
 - Branches reach only ±127 bytes; use `JMP` for long jumps.
 - Video registers are read once at the end of the frame; only `RASTER` works per line.
+- At most 8 sprite units per line (8×8 = 1, 16×16 = 2, counted even at X ≥ 192). Extra rows are not
+  drawn; check `STAT` bit0 (`ST_OVER`) or the RESOURCES panel. Park unused sprites with `S_ON` clear.
+- There is no sprite-vs-sprite collision hardware (the NES has none either): test overlaps in
+  software with bounding boxes (`TUTORIAL.md`, "Collisions"). `STAT` bit1 (`ST_HIT0`) is only the
+  NES sprite 0 hit (sprite 0 drawn over a non-zero background pixel), readable after the frame.
+- Sound registers are at `$08C0`; always use the names (`SND0NOTE` ...), never raw addresses.
 - A tile bank must start on a 64-byte boundary (`.align 64`), and `CHR = address / 64`.
 - `RASTER` value `$00` means "no change", so slot 0 cannot be set to black through raster.
 - Every frame must end with `HLT`. Forgetting it makes every frame overrun.

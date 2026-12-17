@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node tools/update.js --hook", "timeout": 10 }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node tools/update.js:*)",
+      "Bash(node tools/check.js:*)",
+      "Bash(node tools/build.js:*)"
+    ]
+  }
+}

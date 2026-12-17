@@ -1,0 +1,201 @@
+{
+ "schema": 1,
+ "version": "4.0.0",
+ "date": "2026-12-17",
+ "ref": "v4.0.0",
+ "branch": "main",
+ "hashing": "sha256 of the file, CRLF counted as LF for text files",
+ "files": [
+  {
+   "path": ".claude/launch.json",
+   "kind": "config",
+   "size": 181,
+   "sha256": "0f62b2231e958932bb43bafebca0599e4f56058f67e97daa54e9b40a58baf33c",
+   "old": [
+    "46b6e7a8743ea906a8fb770f392c86b2a35f31df9b5ce01c9213561239c171a7"
+   ]
+  },
+  {
+   "path": ".claude/settings.json",
+   "kind": "config",
+   "size": 339,
+   "sha256": "024ea6b56665a08bd721c074b4cca6ed3925cb3d814b566c0332db7b5b5390cd"
+  },
+  {
+   "path": ".gitignore",
+   "kind": "engine",
+   "size": 116,
+   "sha256": "44b058a003629df924cf0f47f18d13a23f1bba897696e5d465ef82c8cd24d5c2"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "kind": "engine",
+   "size": 3035,
+   "sha256": "bfc6600b47b2a30c40c37c700325ca1c1b1763e55c59fbdb5b5cde47c14578f2"
+  },
+  {
+   "path": "CLAUDE.md",
+   "kind": "engine",
+   "size": 7127,
+   "sha256": "0f469ed6e9cfdb2755a462df343df686303191033240c7050a1e25315af11d68",
+   "old": [
+    "489a2ec89d8695f6ec75fae8952e2fe15cc8c7ab03fd944a31f998e380745fd9"
+   ]
+  },
+  {
+   "path": "HARDWARE.md",
+   "kind": "engine",
+   "size": 26713,
+   "sha256": "1f2d92dfc19b706b5d3625ae1acaa2cd43d66df859e6300f18cc2c92f29eb974",
+   "old": [
+    "56c3885e1fcb36956a15ebe05fec5e82f6cd8a5c84cba799f9d556b34e6721b1"
+   ]
+  },
+  {
+   "path": "MICO.cmd",
+   "kind": "engine",
+   "size": 745,
+   "sha256": "b1a8f9308b0a9da991b893d49dce8b20dbbe5d4bd2570a3c5fbfaa9a0f79a011",
+   "old": [
+    "b7432f2f9a040e54261bab6f3893b628342afa744a147a65d2f0ea916150103b"
+   ]
+  },
+  {
+   "path": "MICO.html",
+   "kind": "engine",
+   "size": 223,
+   "sha256": "b142e6392749d6a58415556af12e58dcdffa8564562756f7c137e52137699f20"
+  },
+  {
+   "path": "README.md",
+   "kind": "engine",
+   "size": 6058,
+   "sha256": "411bb26233306073a0ae61a451e366f2cbdb3c41b5f9eef75abdb8509874b8ee",
+   "old": [
+    "c53d37593dc9c82a360e26abed7ae7c1479bb6f04895344b204d354f17bc3cf2"
+   ]
+  },
+  {
+   "path": "TUTORIAL.md",
+   "kind": "engine",
+   "size": 12136,
+   "sha256": "f9c54846b48697aa75c36a28f15653800a59140d681f5764605ce673a3699056",
+   "old": [
+    "089a47f50fafe24c68626e01a31a5f3e3794ceff694e57849825803217fd5f70"
+   ]
+  },
+  {
+   "path": "asm.js",
+   "kind": "engine",
+   "size": 13288,
+   "sha256": "1d5715691223c808980a7a10be54272a8f2816872dce24f9e803b78e5b216144",
+   "old": [
+    "de8824e2894a35cb0cf2673c38c8fbb6fd781b486b97f5d02e48a79ac49deebe"
+   ]
+  },
+  {
+   "path": "carts/hello.asm",
+   "kind": "example",
+   "size": 1189,
+   "sha256": "262d23cf511e49cb838b5df6c630d332d1a48a09733ed7fe6c49d2abb2495006",
+   "old": [
+    "bbdc7e2f7207512a8d6999f3219f0d8f6e6f55c15065c8c30d67a91a09bcd136"
+   ]
+  },
+  {
+   "path": "carts/starter.asm",
+   "kind": "example",
+   "size": 6905,
+   "sha256": "df219bc2b007f04c0b99d953963e8f409f2cde7591fd709202ac676a743e4a13",
+   "old": [
+    "b8d1f37fa52fd5471c95960ebd065096fa6a73b7b78ba96566f15c4964f40ef2"
+   ]
+  },
+  {
+   "path": "examples.js",
+   "kind": "generated",
+   "size": 8516
+  },
+  {
+   "path": "index.html",
+   "kind": "engine",
+   "size": 29956,
+   "sha256": "bcbbcc31e15ac79643c198184c50f701a5978660242987b9d8cd26bf53a7d325",
+   "old": [
+    "f05312b04db6caa975b497252a205ab1f624705cdf0cdade0487c06d583b3bbc"
+   ]
+  },
+  {
+   "path": "mico.ico",
+   "kind": "engine",
+   "size": 2804,
+   "sha256": "85f1e6e83cbea8f9397effeb882fb1dcec4ab04af8c11e2b1469688f8de737d7"
+  },
+  {
+   "path": "mico.js",
+   "kind": "engine",
+   "size": 29822,
+   "sha256": "6bd19d348e46ad795e2183266863ef8e291ee8876fe1914787e4b96554b541ef",
+   "old": [
+    "b1480fc2bece475c80337e08f0cde55e651a2031ac955b4a7a79fc953831e059"
+   ]
+  },
+  {
+   "path": "tools/build.js",
+   "kind": "engine",
+   "size": 717,
+   "sha256": "50edccd7f00e8b217f340a61ee354c2a4dcb73c755ba3bb0d64f2e61bb79b214",
+   "old": [
+    "5626a07e0a7efd7a9d48698d58b6f3d8571e8568c027c085122a46529a65f40d"
+   ]
+  },
+  {
+   "path": "tools/check.js",
+   "kind": "engine",
+   "size": 4888,
+   "sha256": "6d61ad47355753f1937ba6fe2cf7553c59d43bd2da3c16229b7a704f41749680",
+   "old": [
+    "b43323d6df2df65c685e2be193895e4c848c39ea70068f19ccc30e0c710c5faf"
+   ]
+  },
+  {
+   "path": "tools/serve.js",
+   "kind": "engine",
+   "size": 9435,
+   "sha256": "cf67f305abf84a86426881fccaccc17d27c5cce7fc3596183ea2ce9c2f9b8498"
+  },
+  {
+   "path": "tools/update.js",
+   "kind": "engine",
+   "size": 37024,
+   "sha256": "d5208a7841f50a3235492802bce7f9fb965a465d5acaaad6fde1c832f533b3ce"
+  },
+  {
+   "path": "update-banner.js",
+   "kind": "engine",
+   "size": 8989,
+   "sha256": "6a4f303b954d590756406a3f79f8052f120c286192d76c661024187e3b3398bd"
+  }
+ ],
+ "notes": [
+  {
+   "version": "4.0.0",
+   "date": "2026-12-17",
+   "breaking": true,
+   "text": "- 32 sprites. Each line still shows at most 8 sprite units (an 8x8 sprite is 1, a 16x16 is 2),\n  like the NES; `STAT` reports when a line dropped some (`ST_OVER`).\n- Name table 32x24 tiles + attribute table `NTATTR` ($1300), 1.5 KB of screen memory together.\n  The attribute byte of each cell picks the tile page (256 tiles per bank) and the palette (the\n  line palette or `BPAL1`-`BPAL3`). Tile mirroring was already there.\n- Sprites can go behind the background (`S_BEHIND`).\n- Sprite 0 hit, as on the NES: `STAT` bit1 (`ST_HIT0`) is set after a frame in which an opaque\n  pixel of sprite 0 was drawn over a non-zero background pixel.\n- The hardware panel in the editor shows how many sprites, colours and mirrored tiles are in use.\n- Engine updates: `node tools/update.js`, the update bar at the top of the editor and a Claude Code\n  hook that reports new versions.\n- `MICO.cmd` starts `tools/serve.js` (Node.js) instead of Python; without Node.js it still uses Python.\n\nBreaking:\n- The sprite table grew from 8 to 32 entries, so the sound registers moved from `$0850` to `$08C0`.\n- `COLL` ($0803, hardware sprite-vs-sprite collision) is removed: the NES has no such thing. It is\n  replaced by `STAT` bit1 `ST_HIT0` (NES sprite 0 hit). `$0803` is now an unused byte, and a cart\n  that still uses `COLL` gets an \"Undefined symbol\" error from the assembler.\n- `SCY` now wraps at 192 lines (24 rows): rows 20-23 of the name table become visible when\n  scrolling vertically.\n- Sprite attribute bit1 is now `S_BEHIND` (behind the background): carts that set it by accident\n  will see those sprites hidden by non-zero background pixels."
+  },
+  {
+   "version": "3.0.0",
+   "date": null,
+   "breaking": false,
+   "text": "- First published kit."
+  }
+ ],
+ "migrations": [
+  {
+   "from": "3.0.0",
+   "to": "4.0.0",
+   "text": "Carts that use the register names (`SND0NOTE`, `SND0VOL`, `SND0WAVE`, `SND0DEC`, `SPR0X`, ...)\nonly need to be re-assembled: run tools/check.js on them. Search each cart for hardcoded sound\naddresses `$0850`-`$085B` and replace them with the names (channel c: NOTE = $08C0 + 4*c, VOL +1,\nWAVE +2, DEC +3). Code that clears or loops over the sprite table by address (`$0820` + 5 * 8\nbytes) still works for sprites 0-7; sprites 8-31 start off. Then check the screenshot and listen\nto the sound in the editor.\n\nReplace `COLL` with a software bounding-box test between the objects (see TUTORIAL.md,\n\"Collisions\"). For two 8x8 sprites at (PX, PY) and (CX, CY):\n\n```asm\n        LDA PX\n        SEC\n        SBC CX          ; A = PX - CX\n        CLC\n        ADC #7          ; overlap on X when PX - CX is -7..7, i.e. 0..14 now\n        CMP #15\n        BCS .miss\n        LDA PY\n        SEC\n        SBC CY\n        CLC\n        ADC #7\n        CMP #15\n        BCS .miss\n        ; ... the sprites touch\n.miss:\n```\n\nMake sure sprite attribute bit1 is clear unless you want `S_BEHIND`, and keep name-table rows\n20-23 empty (or meaningful) if the cart scrolls vertically."
+  }
+ ]
+}

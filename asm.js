@@ -25,23 +25,24 @@
 
   // Built-in symbols (hardware registers)
   const BUILTIN = {
-    BTN: 0x0800, FRAME: 0x0801, RND: 0x0802, COLL: 0x0803,
+    BTN: 0x0800, FRAME: 0x0801, RND: 0x0802,
     PAL0: 0x0804, PAL1: 0x0805, PAL2: 0x0806, PAL3: 0x0807,
     SCX: 0x0808, SCY: 0x0809, SPLIT: 0x080A, CTRL: 0x080B,
     SPAL0: 0x080C, SPAL1: 0x080F, CHR: 0x0812, CHRHUD: 0x0813,
-    RASTER: 0x0900, NT: 0x1000, ROM: 0x2000,
+    BPAL1: 0x0814, BPAL2: 0x0817, BPAL3: 0x081A, STAT: 0x081D,
+    RASTER: 0x0900, NT: 0x1000, NTATTR: 0x1300, ROM: 0x2000,
     B_LEFT: 1, B_RIGHT: 2, B_UP: 4, B_DOWN: 8, B_A: 16, B_B: 32,
-    S_ON: 0x80, S_FLIPX: 0x40, S_FLIPY: 0x20, S_16: 0x10, S_PAL1: 0x01,
-    C_MASKL: 0x01,
+    S_ON: 0x80, S_FLIPX: 0x40, S_FLIPY: 0x20, S_16: 0x10, S_BEHIND: 0x02, S_PAL1: 0x01,
+    C_MASKL: 0x01, ST_OVER: 0x01, ST_HIT0: 0x02,
     W_SQUARE: 0, W_TRI: 1, W_NOISE: 2, W_SAW: 3,
   };
-  for (let s = 0; s < 8; s++) {
+  for (let s = 0; s < 32; s++) {
     const b = 0x0820 + s * 5;
     BUILTIN[`SPR${s}X`] = b; BUILTIN[`SPR${s}Y`] = b + 1; BUILTIN[`SPR${s}A`] = b + 2;
     BUILTIN[`SPR${s}L`] = b + 3; BUILTIN[`SPR${s}H`] = b + 4;
   }
   for (let c = 0; c < 3; c++) {
-    const b = 0x0850 + c * 4;
+    const b = 0x08C0 + c * 4;
     BUILTIN[`SND${c}NOTE`] = b; BUILTIN[`SND${c}VOL`] = b + 1;
     BUILTIN[`SND${c}WAVE`] = b + 2; BUILTIN[`SND${c}DEC`] = b + 3;
   }

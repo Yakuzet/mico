@@ -1,0 +1,6 @@
+# written by tools/update.js
+.mico-backup/
+.mico-update-pending.json
+.mico-seen.json
+.mico-update.lock
+*.mico-tmp-*

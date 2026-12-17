@@ -3,31 +3,41 @@
 (function (root) {
   'use strict';
 
+  // Engine version (semver). Bump it for every published kit: the updater compares it.
+  const VERSION = '4.0.0';
+
   // ---- Hardware constants ------------------------------------------------
   const MEM_SIZE = 0x4000;          // 16 KB address space (upper bits ignored)
   const ADDR_MASK = 0x3FFF;
   const RAM_END = 0x0600;           // 1.5 KB RAM: $0000-$05FF
   const IO = 0x0800;                // I/O registers
   const RASTER = 0x0900;            // per-line palette table (160 bytes)
-  const NT = 0x1000;                // name table: 32 x 20 tiles = 256 x 160 pixels (640 bytes)
-  const NT_END = 0x1280;
-  const NT_COLS = 32, NT_ROWS = 20;
+  const NT = 0x1000;                // name table: 32 x 24 tiles = 256 x 192 pixels (768 bytes)
+  const NT_COLS = 32, NT_ROWS = 24;
+  const ATTR = 0x1300;              // attribute table: one byte per name-table cell (768 bytes)
+  const SCREEN_END = 0x1600;        // screen memory = name table + attributes = 1.5 KB ($1000-$15FF)
   const ROM = 0x2000;               // cartridge (read-only)
   const ROM_SIZE = 0x2000;          // 8 KB cartridge limit
-  const W = 192, H = 160, NT_W = 256;
+  const W = 192, H = 160, NT_W = 256, NT_H = NT_ROWS * 8;
   const FPS = 30;
   const CYCLES_PER_FRAME = 12288;   // ~369 kHz — ~1/5 of the NES
 
   // I/O offsets (IO + offset)
-  const R_BTN = 0x00, R_FRAME = 0x01, R_RND = 0x02, R_COLL = 0x03;
-  const R_PAL = 0x04;               // 4 bytes: background color slots 0-3
+  const R_BTN = 0x00, R_FRAME = 0x01, R_RND = 0x02;   // $03: unused (plain I/O byte)
+  const R_PAL = 0x04;               // 4 bytes: background color slots 0-3 (the line palette)
   const R_SCX = 0x08, R_SCY = 0x09, R_SPLIT = 0x0A, R_CTRL = 0x0B;
   const R_SPAL = 0x0C;              // 6 bytes: sprite palette 0 (colors 1-3), palette 1 (colors 1-3)
-  const R_CHR = 0x12;               // background tile bank: address = CHR * 64 (64 tiles x 16 bytes)
+  const R_CHR = 0x12;               // background tile bank: address = CHR * 64 (up to 256 tiles x 16 bytes)
   const R_CHRHUD = 0x13;            // tile bank for the (non-scrolling) lines above SPLIT
-  const R_SPR = 0x20, SPR_STRIDE = 5, SPR_COUNT = 8;
-  const R_SND = 0x50, SND_STRIDE = 4, SND_COUNT = 3;
+  const R_BPAL = 0x14;              // 9 bytes: extra background palettes 1-3 (colors 1-3 each)
+  const R_STAT = 0x1D;              // status, written by the video at the end of each frame
+  const R_SPR = 0x20, SPR_STRIDE = 5, SPR_COUNT = 32;
+  const R_SND = 0xC0, SND_STRIDE = 4, SND_COUNT = 3;
   const CTRL_MASKL = 0x01;
+  const SA_ON = 0x80, SA_FLIPX = 0x40, SA_FLIPY = 0x20, SA_16 = 0x10, SA_BEHIND = 0x02, SA_PAL1 = 0x01;
+  const STAT_OVERFLOW = 0x01;       // some line had more sprite rows than fit (8 units) and dropped some
+  const STAT_HIT0 = 0x02;           // sprite 0 hit: an opaque slot-0 pixel was drawn over a non-zero background pixel
+  const LINE_UNITS = 8;             // sprite units per line: 8x8 = 1, 16x16 = 2 (NES: 8 sprites x 8 px)
 
   // ---- 64-color master palette: 4 grays + 12 hues x 5 brightness levels ----
   function hsl(h, s, l) {
@@ -94,7 +104,11 @@
       this.mem = new Uint8Array(MEM_SIZE);
       this.rom = new Uint8Array(0);
       this.screen = new Uint32Array(W * H);
-      this.owner = new Uint8Array(W * H);   // sprite collision buffer
+      // renderer scratch (not part of the hardware)
+      this.cols = new Uint32Array(16);      // 4 background palettes x 4 colors for the current line
+      this.bgv = new Uint8Array(W);         // background pixel values (0-3) of the current line
+      this.claim = new Uint8Array(W);       // sprite pixel already decided on the current line
+      this.sprList = new Int32Array(SPR_COUNT);
       this.buttons = 0;
       this.reset();
     }
@@ -137,23 +151,72 @@
       this.minSp = 0xFF;                  // deepest point of the stack
       this.peakCycles = 0;
       this.peakSprites = 0;
+      this.peakLineUnits = 0;             // most sprite units seen on one line
+      this.overflowFrames = 0;            // frames in which some line dropped sprite rows
+      this.peakTiles = 0;
+      this.peakRows = 0;
+      // filled by render(): what the last frame actually showed
+      this.seenMain = new Uint8Array(NT_COLS * NT_ROWS);   // cells drawn in the scrolling region
+      this.seenHud = new Uint8Array(NT_COLS * NT_ROWS);    // cells drawn in the HUD strip (above SPLIT)
+      this.lineUnits = 0;                 // sprite units on the busiest line of the last frame
+      this.overflowLines = 0;             // lines that dropped sprite rows in the last frame
+      this.sprDrawn = 0;                  // bit mask: sprite slots with at least one row drawn
     }
 
-    // Current resource usage
+    // Current resource usage (for the developer panel; costs the cartridge nothing)
     stats() {
       const m = this.mem;
-      let spr = 0, snd = 0, ras = 0;
-      for (let s = 0; s < SPR_COUNT; s++) if (m[IO + R_SPR + s * SPR_STRIDE + 2] & 0x80) spr++;
+      let spr = 0, snd = 0, ras = 0, flipped = 0, behind = 0, big = 0, fx = 0;
+      for (let s = 0; s < SPR_COUNT; s++) {
+        const a = m[IO + R_SPR + s * SPR_STRIDE + 2];
+        if (!(a & SA_ON)) continue;
+        spr++;
+        if (a & SA_16) big++;
+        if (a & SA_BEHIND) behind++;
+        if ((a & (SA_FLIPX | SA_FLIPY)) && (this.sprDrawn >>> s) & 1) flipped++;
+        if ((a & (SA_FLIPX | SA_FLIPY | SA_BEHIND)) && (this.sprDrawn >>> s) & 1) fx++;
+      }
       for (let i = 0; i < SND_COUNT; i++) { const b = IO + R_SND + i * SND_STRIDE; if ((m[b] & 63) && (m[b + 1] & 15)) snd++; }
       for (let y = 0; y < H; y++) if (m[RASTER + y]) ras++;
-      const tiles = new Uint8Array(64);
-      let nt = 0;
-      for (let i = NT; i < NT_END; i++) if (!tiles[m[i] & 63]) { tiles[m[i] & 63] = 1; nt++; }
+      // background: every cell the last frame drew (scrolling region and HUD strip)
+      const tm = new Uint8Array(256), th = new Uint8Array(256), rowShown = new Uint8Array(NT_ROWS), pals = new Uint8Array(4);
+      let tilesMain = 0, tilesHud = 0, cells = 0, flipH = 0, flipV = 0, flipHV = 0, pageCells = 0, palCells = 0, attrCells = 0;
+      for (let i = 0; i < NT_COLS * NT_ROWS; i++) {
+        const sm = this.seenMain[i], sh = this.seenHud[i];
+        if (!sm && !sh) continue;
+        const e = m[NT + i], at = m[ATTR + i], t = ((at & 3) << 6) | (e & 63);
+        if (sm && !tm[t]) { tm[t] = 1; tilesMain++; }
+        if (sh && !th[t]) { th[t] = 1; tilesHud++; }
+        cells++;
+        rowShown[i >> 5] = 1;
+        const f = e & 0xC0;
+        if (f === 0x40) flipH++; else if (f === 0x80) flipV++; else if (f === 0xC0) flipHV++;
+        if (at & 3) pageCells++;
+        if (at & 0x0C) palCells++;
+        if (at & 0x0F) attrCells++;
+        pals[(at >> 2) & 3] = 1;
+      }
+      let rows = 0, rowsUsed = 0;
+      for (let r = 0; r < NT_ROWS; r++) {
+        if (rowShown[r]) rows++;
+        for (let c = 0; c < NT_COLS; c++) if (m[NT + r * NT_COLS + c] || m[ATTR + r * NT_COLS + c]) { rowsUsed++; break; }
+      }
+      const sameBank = m[IO + R_CHR] === m[IO + R_CHRHUD];
+      let tiles = tilesMain + tilesHud;
+      if (sameBank) { tiles = 0; for (let t = 0; t < 256; t++) if (tm[t] || th[t]) tiles++; }
       if (spr > this.peakSprites) this.peakSprites = spr;
+      if (tilesMain > this.peakTiles) this.peakTiles = tilesMain;
+      if (rows > this.peakRows) this.peakRows = rows;
       return {
         cycles: this.lastCycles, peakCycles: this.peakCycles, overrun: this.overrun,
         ramUsed: this.ramUsed, stack: 0xFF - this.minSp, rom: this.rom.length,
-        sprites: spr, peakSprites: this.peakSprites, sound: snd, raster: ras, tiles: nt,
+        sprites: spr, peakSprites: this.peakSprites, sprites16: big, spritesBehind: behind, spritesFlipped: flipped, spritesFx: fx,
+        lineUnits: this.lineUnits, peakLineUnits: this.peakLineUnits,
+        overflowLines: this.overflowLines, overflowFrames: this.overflowFrames,
+        sound: snd, raster: ras,
+        tiles, tilesMain, tilesHud, peakTiles: this.peakTiles,
+        cells, flipH, flipV, flipHV, pageCells, palCells, attrCells, palettes: pals[1] + pals[2] + pals[3],
+        rows, peakRows: this.peakRows, rowsUsed,
       };
     }
 
@@ -240,9 +303,9 @@
 
     write(addr, v) {
       addr &= ADDR_MASK;
-      // writable: RAM, I/O, raster table, VRAM. Everything else (gaps, ROM) is ignored.
+      // writable: RAM, I/O, raster table, name table + attributes. Everything else (gaps, ROM) is ignored.
       if (addr < RAM_END && !this.ramTouched[addr] && (addr & 0xFF00) !== 0x0100) { this.ramTouched[addr] = 1; this.ramUsed++; }
-      if (addr < RAM_END || (addr >= IO && addr < RASTER + 0x100) || (addr >= NT && addr < NT_END)) {
+      if (addr < RAM_END || (addr >= IO && addr < RASTER + 0x100) || (addr >= NT && addr < SCREEN_END)) {
         this.mem[addr] = v & 0xFF;
       }
     }
@@ -426,70 +489,100 @@
     }
 
     render() {
-      const m = this.mem, scr = this.screen, own = this.owner;
+      const m = this.mem, scr = this.screen, P = PALETTE_ABGR;
       const pal = [m[IO + R_PAL] & 63, m[IO + R_PAL + 1] & 63, m[IO + R_PAL + 2] & 63, m[IO + R_PAL + 3] & 63];
-      const col = new Uint32Array(4);
-      const scx = m[IO + R_SCX], scy = m[IO + R_SCY] % H, split = m[IO + R_SPLIT];
+      // cols[p*4 + v]: palette p (0 = line palette, 1-3 = BPAL1-3), pixel value v; v = 0 is always line slot 0
+      const cols = this.cols, bgv = this.bgv, claim = this.claim;
+      for (let p = 1; p < 4; p++) for (let v = 1; v < 4; v++) cols[p * 4 + v] = P[m[IO + R_BPAL + (p - 1) * 3 + v - 1] & 63];
+      const scx = m[IO + R_SCX], scy = m[IO + R_SCY] % NT_H, split = m[IO + R_SPLIT];
       const maskL = m[IO + R_CTRL] & CTRL_MASKL;
       const chrMain = m[IO + R_CHR] << 6, chrHud = m[IO + R_CHRHUD] << 6;
+      const seenMain = this.seenMain, seenHud = this.seenHud;
+      seenMain.fill(0); seenHud.fill(0);
+      // Sprites: enabled slots in priority order (slot 0 first = on top)
+      const list = this.sprList;
+      let nspr = 0;
+      for (let s = 0; s < SPR_COUNT; s++) if (m[IO + R_SPR + s * SPR_STRIDE + 2] & SA_ON) list[nspr++] = s;
+      const sp = [
+        [0, P[m[IO + R_SPAL] & 63], P[m[IO + R_SPAL + 1] & 63], P[m[IO + R_SPAL + 2] & 63]],
+        [0, P[m[IO + R_SPAL + 3] & 63], P[m[IO + R_SPAL + 4] & 63], P[m[IO + R_SPAL + 5] & 63]],
+      ];
+      let hit0 = 0, maxUnits = 0, overLines = 0, drawn = 0;
       for (let y = 0; y < H; y++) {
         const e = m[RASTER + y];
         if (e) pal[e >> 6] = e & 63;      // per-line palette change ($00 = no change)
-        for (let i = 0; i < 4; i++) col[i] = PALETTE_ABGR[pal[i]];
+        const c0 = P[pal[0]];
+        cols[0] = cols[4] = cols[8] = cols[12] = c0;
+        cols[1] = P[pal[1]]; cols[2] = P[pal[2]]; cols[3] = P[pal[3]];
         const scrolled = y >= split;
-        const fy = scrolled ? (y + scy) % H : y;
-        const sx = scrolled ? scx : 0;
+        const fy = scrolled ? (y + scy) % NT_H : y;
         const chr = scrolled ? chrMain : chrHud;
-        const ntRow = NT + (fy >> 3) * NT_COLS, ty = fy & 7, o = y * W;
-        for (let x = 0; x < W; x++) {
-          const fx = (x + sx) & 255;
-          const t = m[ntRow + (fx >> 3)];
-          const r = t & 0x80 ? 7 - ty : ty;
-          const c = t & 0x40 ? 7 - (fx & 7) : fx & 7;
-          const by = m[(chr + ((t & 63) << 4) + r * 2 + (c >> 2)) & ADDR_MASK];
-          scr[o + x] = col[(by >> (6 - ((c & 3) << 1))) & 3];
+        const seen = scrolled ? seenMain : seenHud;
+        const rowBase = (fy >> 3) * NT_COLS, ty = fy & 7, o = y * W;
+        // ---- background, one tile cell at a time
+        let x = 0, fx = scrolled ? scx : 0;
+        while (x < W) {
+          const cell = rowBase + ((fx >> 3) & 31);
+          const t = m[NT + cell], at = m[ATTR + cell];
+          seen[cell] = 1;
+          const ta = chr + (((((at & 3) << 6) | (t & 63)) << 4) + (t & 0x80 ? 7 - ty : ty) * 2);
+          const word = (m[ta & ADDR_MASK] << 8) | m[(ta + 1) & ADDR_MASK];
+          const pb = at & 0x0C, hf = t & 0x40;
+          let c = fx & 7;
+          const n = Math.min(8 - c, W - x);
+          for (let k = 0; k < n; k++, c++, x++) {
+            const v = (word >> (hf ? c << 1 : 14 - (c << 1))) & 3;
+            bgv[x] = v;
+            scr[o + x] = cols[pb + v];
+          }
+          fx += n;
         }
-        if (scrolled && maskL) for (let x = 0; x < 8; x++) scr[o + x] = col[0];
-      }
-      // Sprites: drawn in order 7 → 0, 0 on top. 2 bits/pixel, 0 = transparent.
-      own.fill(0);
-      const sp = [
-        [0, PALETTE_ABGR[m[IO + R_SPAL] & 63], PALETTE_ABGR[m[IO + R_SPAL + 1] & 63], PALETTE_ABGR[m[IO + R_SPAL + 2] & 63]],
-        [0, PALETTE_ABGR[m[IO + R_SPAL + 3] & 63], PALETTE_ABGR[m[IO + R_SPAL + 4] & 63], PALETTE_ABGR[m[IO + R_SPAL + 5] & 63]],
-      ];
-      let coll = 0;
-      for (let s = SPR_COUNT - 1; s >= 0; s--) {
-        const b = IO + R_SPR + s * SPR_STRIDE;
-        const a = m[b + 2];
-        if (!(a & 0x80)) continue;
-        const sx = m[b], sy = m[b + 1], ptr = m[b + 3] | (m[b + 4] << 8);
-        const fx = a & 0x40, fy = a & 0x20, size = a & 0x10 ? 16 : 8, rb = size >> 2;
-        const pc = sp[a & 1], bit = 1 << s;
-        for (let r = 0; r < size; r++) {
-          const py = (sy + r) & 0xFF;
-          if (py >= H) continue;
-          const rowAddr = ptr + (fy ? size - 1 - r : r) * rb;
+        if (scrolled && maskL) for (let k = 0; k < 8; k++) { bgv[k] = 0; scr[o + k] = c0; }
+        // ---- sprites: at most LINE_UNITS units per line (8x8 = 1, 16x16 = 2), lower slot first
+        let units = 0, dropped = false, claimed = false;
+        for (let i = 0; i < nspr; i++) {
+          const s = list[i], b = IO + R_SPR + s * SPR_STRIDE;
+          const a = m[b + 2], size = a & SA_16 ? 16 : 8;
+          const row = (y - m[b + 1]) & 0xFF;
+          if (row >= size) continue;
+          const need = size >> 3;
+          if (units + need > LINE_UNITS) { dropped = true; continue; }
+          units += need;
+          drawn |= 1 << s;
+          if (!claimed) { claim.fill(0); claimed = true; }
+          const sx = m[b], rb = size >> 2, fxp = a & SA_FLIPX, behind = a & SA_BEHIND;
+          const rowAddr = (m[b + 3] | (m[b + 4] << 8)) + (a & SA_FLIPY ? size - 1 - row : row) * rb;
+          const pc = sp[a & SA_PAL1], s0 = s === 0;
           for (let k = 0; k < size; k++) {
             const px = (sx + k) & 0xFF;
             if (px >= W) continue;
-            const kk = fx ? size - 1 - k : k;
+            const kk = fxp ? size - 1 - k : k;
             const v = (m[(rowAddr + (kk >> 2)) & ADDR_MASK] >> (6 - ((kk & 3) << 1))) & 3;
             if (!v) continue;
-            const idx = py * W + px;
-            const o = own[idx];
-            if (o) coll |= o | bit;
-            own[idx] = o | bit;
-            scr[idx] = pc[v];
+            // sprite 0 hit (NES rule): opaque slot-0 pixel over a non-zero background pixel, also with
+            // S_BEHIND; the masked left strip has bgv = 0, so it cannot hit there
+            if (s0 && bgv[px]) hit0 = STAT_HIT0;
+            if (claim[px]) continue;          // a higher-priority sprite already owns this pixel
+            claim[px] = 1;
+            if (behind && bgv[px]) continue;  // S_BEHIND: hidden behind non-zero background pixels
+            scr[o + px] = pc[v];
           }
         }
+        if (units > maxUnits) maxUnits = units;
+        if (dropped) overLines++;
       }
-      m[IO + R_COLL] = coll;
+      m[IO + R_STAT] = (overLines ? STAT_OVERFLOW : 0) | hit0;
+      this.lineUnits = maxUnits;
+      this.overflowLines = overLines;
+      this.sprDrawn = drawn >>> 0;
+      if (maxUnits > this.peakLineUnits) this.peakLineUnits = maxUnits;
+      if (overLines) this.overflowFrames++;
     }
   }
 
   const api = {
-    MICO, W, H, FPS, CYCLES_PER_FRAME, MEM_SIZE, IO, RASTER, NT, NT_COLS, NT_ROWS, ROM, ROM_SIZE, RAM_END,
-    PALETTE_RGB, HUE_NAMES, SND_COUNT, SPR_COUNT, hasLicense,
+    VERSION, MICO, W, H, FPS, CYCLES_PER_FRAME, MEM_SIZE, IO, RASTER, NT, NT_COLS, NT_ROWS, ATTR, SCREEN_END, ROM, ROM_SIZE, RAM_END,
+    PALETTE_RGB, HUE_NAMES, SND_COUNT, SPR_COUNT, LINE_UNITS, hasLicense,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MICOHW = api;

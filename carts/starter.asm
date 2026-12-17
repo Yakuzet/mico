@@ -1,7 +1,7 @@
 ; STARTER - a tiny complete MICO game to build on.
 ; A cat-shaped block runs and jumps on grass, collects coins and shows the score as coins in the
 ; top row. It uses every basic part of the console: tiles + name table, raster colours, two sprites,
-; buttons, gravity, sprite collision (COLL) and two sound channels.
+; buttons, gravity, a software collision test (bounding boxes) and two sound channels.
 ;
 ; Controls: left/right = run, A = jump.
 
@@ -95,10 +95,24 @@ start:
 ; ---------- main loop: one pass per frame ----------
 loop:   HLT                     ; wait for the next frame (30 per second)
 
-        ; --- coin pickup: COLL bit 0 = sprite 0 touched another sprite last frame ---
-        LDA COLL
-        AND #1
-        BEQ .nocoin
+        ; --- coin pickup: do the two 8x8 boxes (player, coin) overlap? ---
+        ; MICO, like the NES, has no sprite-vs-sprite collision hardware: compare positions.
+        ; Two 8x8 boxes overlap when PX-CX and PY-COINY are both in -7..7.
+        ; Adding 7 maps -7..7 to 0..14, so one unsigned compare (< 15) tests both ends.
+        LDA PX
+        SEC
+        SBC CX                  ; A = PX - CX (wraps below 0, that is fine)
+        CLC
+        ADC #7
+        CMP #15
+        BCS .nocoin             ; too far left or right
+        LDA PY
+        SEC
+        SBC #COINY              ; A = PY - COINY
+        CLC
+        ADC #7
+        CMP #15
+        BCS .nocoin             ; too far above or below
         LDA RND                 ; new coin X: 24..151
         AND #127
         CLC

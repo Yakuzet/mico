@@ -10,8 +10,9 @@ MICO is a fantasy console that is **weaker than the NES** on purpose:
 
 - 8-bit CPU with 12288 cycles per frame at 30 FPS (about 1/5 of a NES)
 - 1.5 KB RAM, **8 KB cartridge** (code and data together, no banking)
-- 192×160 screen, 64 tiles of 8×8 pixels, 4 colours per line
-- 8 sprites (8×8 or 16×16), 3 sound channels
+- 192×160 screen, up to 256 tiles of 8×8 pixels per bank, 4 colours per line (+ 3 extra
+  background palettes chosen per tile)
+- 32 sprites (8×8 or 16×16), at most 8 units per line (8×8 = 1, 16×16 = 2), 3 sound channels
 - no multiply, no divide, no font, no interrupts
 
 Its one trick: the **RASTER** table changes one palette slot on any line for free, so all 64
@@ -111,8 +112,8 @@ Tell the hardware where the bank is:
         STA CHR
 ```
 
-**Name table.** `NT` (`$1000`) holds 32×20 bytes, one per tile on screen: row `r`, column `c` is at
-`NT + r*32 + c`. Only 24 columns are visible; the rest are for scrolling. Writing a tile is 1 byte:
+**Name table.** `NT` (`$1000`) holds 32×24 bytes, one per tile on screen: row `r`, column `c` is at
+`NT + r*32 + c`. Only 24 columns and 20 rows are visible; the rest are for scrolling. Writing a tile is 1 byte:
 
 ```asm
         LDX #31
@@ -124,13 +125,30 @@ Tell the hardware where the bank is:
 
 Add 64 to a tile number to flip it horizontally, 128 to flip it vertically. That costs no CPU.
 
+**Attributes.** Every cell also has an attribute byte at `NTATTR + r*32 + c` (`$1300`). Leave it 0
+and nothing changes. Bits 0-1 pick a tile page (page 1 = tiles 64-127 of the bank, and so on) and
+bits 2-3 a background palette: 0 is the normal line palette, 1-3 use the colours in `BPAL1`,
+`BPAL2`, `BPAL3` (3 bytes each, colour 0 is shared). Use them for a few differently coloured
+objects on the same lines, such as a red block in a green field:
+
+```asm
+        LDA #2*4        ; palette 2, page 0
+        STA NTATTR+12*32+5
+        LDA #5
+        STA BPAL2       ; colours 1-3 of palette 2: dark red, light red, white
+        LDA #7
+        STA BPAL2+1
+        LDA #3
+        STA BPAL2+2
+```
+
 **Scrolling.** Write `SCX` (0-255) and `SCY`. The name table wraps around, so a side-scroller draws
 the next column just off screen and keeps increasing `SCX`. `SPLIT` keeps the top lines fixed for
 a HUD.
 
 ## 6. Sprites
 
-8 sprites, each 5 registers: `SPRnX`, `SPRnY`, `SPRnA` (attributes), `SPRnL`/`SPRnH` (address of the
+32 sprites, each 5 registers: `SPRnX`, `SPRnY`, `SPRnA` (attributes), `SPRnL`/`SPRnH` (address of the
 pixel data, low/high byte).
 
 ```asm
@@ -138,7 +156,7 @@ pixel data, low/high byte).
         STA SPR0L
         LDA #>cat
         STA SPR0H
-        LDA #S_ON       ; turn it on (S_16 = 16x16, S_FLIPX, S_FLIPY, S_PAL1 = second palette)
+        LDA #S_ON       ; turn it on (S_16 = 16x16, S_FLIPX, S_FLIPY, S_PAL1 = second palette, S_BEHIND)
         STA SPR0A
         ...
 cat:    .db $15,$54, $55,$55, $75,$5D, $55,$55, $5A,$A5, $55,$55, $15,$54, $20,$08
@@ -157,6 +175,11 @@ Sprite pixel 0 is transparent. 1-3 use the colours in `SPAL0` (3 bytes) or `SPAL
 
 Video registers are read once at the end of the frame, so set `SPR0X`/`SPR0Y` once per frame after
 you have moved things. X 192 or more or Y 160 or more hides a sprite.
+
+**Line limit.** Like the NES, a line can hold 8 units of sprite: an 8×8 sprite uses 1, a 16×16
+sprite 2. Lower slots win; rows that do not fit are not drawn and `STAT` bit0 (`ST_OVER`) is set.
+A sprite counts even when it is hidden at X ≥ 192, so turn unused ones off (`S_ON` clear).
+`S_BEHIND` puts a sprite behind the background: it only shows over background colour 0.
 
 ## 7. Buttons
 
@@ -204,13 +227,43 @@ For smoother motion use "fixed point": keep a second byte as the fraction and ad
 
 ## 9. Collisions
 
-**Sprite vs sprite:** the hardware does it. Bit `n` of `COLL` is 1 if sprite `n` touched another
-sprite in the last frame (only non-transparent pixels count):
+**Sprite vs sprite:** compare positions in software, like on the NES (there is no collision
+hardware for sprites). Two boxes overlap when they overlap on X **and** on Y. For two 8x8 sprites
+at (PX, PY) and (CX, CY) that means `PX - CX` and `PY - CY` are both in -7..7. Adding 7 turns
+-7..7 into 0..14, so one unsigned compare checks both ends:
 
 ```asm
-        LDA COLL
-        AND #1          ; sprite 0 hit something
-        BEQ .none
+        LDA PX
+        SEC
+        SBC CX          ; A = PX - CX (wraps below 0, that is fine)
+        CLC
+        ADC #7          ; -7..7 -> 0..14
+        CMP #15
+        BCS .none       ; too far left or right
+        LDA PY
+        SEC
+        SBC CY
+        CLC
+        ADC #7
+        CMP #15
+        BCS .none       ; too far above or below
+        ; ... the boxes touch
+.none:
+```
+
+For other sizes (box A at PX, box B at CX): add (width A - 1) instead of 7 and compare with
+(width A + width B - 1) instead of 15; the same with the heights for Y. A "hitbox" a bit smaller
+than the picture makes near misses feel fair. With many objects, test
+the player against each one in a loop (`LDX` over a table of X and Y positions).
+
+**Sprite 0 hit:** `STAT` bit1 (`ST_HIT0`) is 1 after a frame in which an opaque pixel of sprite 0
+was drawn over a background pixel that is not colour 0 (as on the NES; it also counts when sprite 0
+is behind the background). Only slot 0 has it, and it is read on the next frame:
+
+```asm
+        LDA STAT
+        AND #ST_HIT0
+        BEQ .nohit      ; sprite 0 did not touch the background
 ```
 
 **Sprite vs background:** turn the sprite's position into a name-table position and read the tile:

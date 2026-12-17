@@ -2,7 +2,8 @@
 // Usage: node tools/check.js carts/mygame.asm [--frames 120] [--png shot.png] [--hold right+a] [--from 60]
 //
 // Assembles the cartridge, reports errors, size, license status, then runs it without the browser
-// for N frames and reports CPU use per frame, frame overruns, crashes, RAM, stack and sprite use.
+// for N frames and reports CPU use per frame, frame overruns, crashes, RAM, stack, sprite use (incl. the
+// 8-units-per-line limit) and background feature use (mirroring, attributes).
 // --png saves the last frame as an image (192x160, scaled x3) so you can look at the result.
 // --hold presses buttons from frame --from (default 30) to the end: left right up down a b,
 // joined with '+'.
@@ -53,6 +54,10 @@ console.log(`ran       : ${frames} frames${hold ? ` (holding ${opt('hold')} from
 console.log(`cpu       : average ${pct(sum / frames)}, peak ${pct(peak)} of ${HW.CYCLES_PER_FRAME} cycles${overruns ? `, ${overruns} OVERRUN frames (slowdown)` : ', no overruns'}`);
 console.log(`ram       : ${s.ramUsed} bytes touched, stack depth ${s.stack}`);
 console.log(`video     : ${s.peakSprites} sprites peak, ${s.tiles} distinct tiles on screen, ${s.raster} raster lines`);
+console.log(`sprites   : busiest line ${s.peakLineUnits} / ${HW.LINE_UNITS} units` +
+  (s.overflowFrames ? `, ${s.overflowFrames} frames DROPPED sprite rows (more than ${HW.LINE_UNITS} units on a line)` : ', no dropped rows') +
+  `, ${s.spritesFlipped} flipped, ${s.spritesBehind} behind the background`);
+console.log(`background: mirrored cells H ${s.flipH} / V ${s.flipV} / both ${s.flipHV}, attribute cells: ${s.pageCells} tile page 1-3, ${s.palCells} extra palette; ${s.rowsUsed} / ${HW.NT_ROWS} name-table rows in use`);
 
 const out = opt('png');
 if (out) {
