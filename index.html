@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MICO Fantasy Console</title>
+<link rel="icon" href="mico.ico">
+<style>
+  :root { --bg:#0b0b14; --panel:#151525; --line:#2a2a44; --fg:#d8d8e8; --dim:#7a7a9a; --acc:#41a6f6; --bad:#ef7d57; --good:#a7f070; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.4 Consolas, "Cascadia Mono", monospace; height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:14px; margin:0 12px 0 0; letter-spacing:2px; color:var(--acc); }
+  button, select { background:var(--panel); color:var(--fg); border:1px solid var(--line); padding:5px 10px; font:inherit; cursor:pointer; border-radius:3px; }
+  button:hover, select:hover { border-color:var(--acc); }
+  button.primary { background:#1d2b53; border-color:var(--acc); }
+  main { flex:1; display:flex; min-height:0; }
+  #editorWrap { flex:1; display:flex; min-width:0; border-right:1px solid var(--line); }
+  #gutter { padding:8px 6px; color:var(--dim); text-align:right; user-select:none; overflow:hidden; white-space:pre; background:var(--panel); min-width:40px; }
+  #src { flex:1; background:var(--bg); color:var(--fg); border:0; outline:0; resize:none; padding:8px; font:inherit; white-space:pre; tab-size:8; }
+  #side { width:min(50vw, 900px); min-width:420px; display:flex; flex-direction:column; padding:12px; gap:10px; overflow:auto; }
+  body.noeditor #editorWrap { display:none; }
+  body.noeditor #side { flex:1; width:auto; min-width:0; flex-direction:row; }
+  #info { display:flex; flex-direction:column; gap:10px; padding-right:14px; }
+  body.noeditor #info { width:300px; flex:none; overflow:auto; }
+  /* Screen stage: fills the remaining space; JS scales the canvas to an integer multiple */
+  #stage { flex:1 1 0; min-height:164px; min-width:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #stage.fixed { overflow:auto; }
+  #stage:fullscreen, body.pseudofs #stage { background:#000; overflow:hidden; }
+  body.pseudofs #stage { position:fixed; inset:0; z-index:10; }
+  #stage:fullscreen #screen, body.pseudofs #screen { border-color:#000; }
+  #screen { width:384px; height:320px; flex:none; image-rendering:pixelated; image-rendering:crisp-edges; background:#000; border:2px solid var(--line); outline:0; margin:auto; }
+  #screen:focus { border-color:var(--acc); }
+  .meter { height:8px; background:var(--panel); border:1px solid var(--line); position:relative; }
+  .meter > div { height:100%; background:var(--good); width:0; }
+  .row { display:flex; justify-content:space-between; color:var(--dim); }
+  .row b { color:var(--fg); font-weight:normal; }
+  #log { white-space:pre-wrap; color:var(--bad); min-height:1em; }
+  #log.ok { color:var(--good); }
+  #log .err { cursor:pointer; text-decoration:underline dotted; }
+  .help { color:var(--dim); font-size:12px; border-top:1px solid var(--line); padding-top:8px; }
+  /* player mode: only the screen, scale and fullscreen */
+  body.player #run, body.player #examples, body.player #save,
+  body.player #editorBtn, body.player #regs { display:none; }
+  #resPanel { display:flex; flex-direction:column; gap:7px; }
+  #keysPanel { display:flex; flex-direction:column; gap:4px; }
+  #keysPanel .row { align-items:center; font-size:12px; }
+  .key { padding:1px 6px; min-width:44px; font-size:12px; }
+  .key.wait { border-color:var(--acc); color:var(--acc); }
+  #padText { color:var(--dim); }
+  #resPanel h2, #keysPanel h2, #shelf h2 { font-size:12px; margin:0; color:var(--dim); letter-spacing:2px; font-weight:normal; }
+  #resPanel .row { font-size:12px; }
+  /* cartridge shelf (player mode only) */
+  #shelf { display:none; flex-direction:column; gap:6px; }
+  body.player #shelf { display:flex; }
+  .cart { display:flex; justify-content:space-between; align-items:center; text-align:left; padding:8px 10px; }
+  .cart b { font-weight:normal; letter-spacing:1px; }
+  .cart small { color:var(--dim); }
+  .cart.on { border-color:var(--acc); background:#1d2b53; }
+  .cart.nolic small { color:var(--bad); }
+  kbd { border:1px solid var(--line); padding:0 4px; border-radius:2px; color:var(--fg); }
+  #regs { color:var(--dim); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MICO</h1>
+  <button class="primary" id="run" title="Ctrl+Enter">▶ Assemble &amp; run</button>
+  <button id="pause" title="P">⏸ Pause</button>
+  <button id="reset">↺ Reset</button>
+  <button id="eject" title="Eject cartridge">⏏ Eject cartridge</button>
+  <select id="examples"><option value="">— load example —</option></select>
+  <button id="save">Download cartridge (.mico)</button>
+  <button id="openBtn">Open cartridge</button>
+  <input type="file" id="open" accept=".mico,.asm" hidden>
+  <span style="flex:1"></span>
+  <span style="white-space:nowrap"><label for="scale" style="color:var(--dim)">Scale </label><select id="scale" title="Screen scale">
+    <option value="auto">Auto</option><option value="1">1x</option><option value="2">2x</option>
+    <option value="3">3x</option><option value="4">4x</option>
+  </select></span>
+  <button id="editorBtn" title="Hide/show the code panel">⇔ Hide editor</button>
+  <button id="fsBtn" title="Fullscreen (F)">⛶ Fullscreen</button>
+</header>
+<main>
+  <div id="editorWrap">
+    <div id="gutter"></div>
+    <textarea id="src" spellcheck="false"></textarea>
+  </div>
+  <div id="side">
+    <div id="stage"><canvas id="screen" width="192" height="160" tabindex="0"></canvas></div>
+    <div id="info">
+    <div id="shelf"><h2>CARTRIDGES</h2><div id="carts" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div id="resPanel">
+    <h2>RESOURCES</h2>
+    <div>
+      <div class="row"><span>CART (ROM)</span><b id="romText">0 / 8192 B</b></div>
+      <div class="meter"><div id="romBar"></div></div>
+    </div>
+    <div id="cpuBox">
+      <div class="row"><span title="includes the 2-second peak">CPU</span><b id="cpuText">0 / 12288 cycles</b></div>
+      <div class="meter"><div id="cpuBar"></div></div>
+    </div>
+    <div id="res" style="display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+    <div id="regs"></div>
+    <div id="log"></div>
+    <div id="keysPanel">
+      <h2>CONTROLS</h2>
+      <div id="keys"></div>
+      <div class="row"><small id="padText"></small><button id="keysReset" class="key" title="Default keys">defaults</button></div>
+    </div>
+    <div class="help">
+      To rebind, click a box above, then press the new key (Esc: cancel).<br>
+      Click the screen so keys go to the game. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> assemble &amp; run.<br>
+      <kbd>F</kbd> fullscreen (while the screen has focus), <kbd>Esc</kbd> exit · Scale: Auto = largest integer multiple that fits.<br><br>
+      192×160 pixels · tile background (64 tiles, mirroring) · 64-colour palette, per-line palettes · hardware scrolling · 8 sprites (8×8 / 16×16, 3 colours)<br>
+      16 KB address space · 1.5 KB RAM · 8 KB cartridge · 12288 cycles/frame (~369 kHz) · 30 FPS · 3 sound channels<br>
+      Details: README.md
+    </div>
+    </div>
+  </div>
+</main>
+<script>
+// During development, keep the browser from using a cached engine/carts: load fresh every time
+for (const f of ['mico.js', 'asm.js', 'examples.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+</script>
+<script>
+'use strict';
+const { MICO, W, H, FPS, CYCLES_PER_FRAME, ROM_SIZE, SND_COUNT } = MICOHW;
+const $ = id => document.getElementById(id);
+const src = $('src'), gutter = $('gutter'), log = $('log');
+const canvas = $('screen'), ctx = canvas.getContext('2d');
+const img = ctx.createImageData(W, H);
+const img32 = new Uint32Array(img.data.buffer);
+const machine = new MICO();
+let running = false, loaded = false, lastRom = null;
+
+// ---------- Editor ----------
+function updateGutter() {
+  const n = src.value.split('\n').length;
+  let s = '';
+  for (let i = 1; i <= n; i++) s += i + '\n';
+  gutter.textContent = s;
+  gutter.scrollTop = src.scrollTop;
+}
+src.addEventListener('input', () => { updateGutter(); localStorage.setItem('mico.src', src.value); });
+src.addEventListener('scroll', () => { gutter.scrollTop = src.scrollTop; });
+src.addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = src.selectionStart;
+    src.setRangeText('\t', s, src.selectionEnd, 'end');
+    src.dispatchEvent(new Event('input'));
+  }
+});
+function gotoLine(n) {
+  const lines = src.value.split('\n');
+  let pos = 0;
+  for (let i = 0; i < n - 1; i++) pos += lines[i].length + 1;
+  src.focus();
+  src.setSelectionRange(pos, pos + (lines[n - 1] || '').length);
+  const lh = parseFloat(getComputedStyle(src).lineHeight) || 18;
+  src.scrollTop = Math.max(0, (n - 5) * lh);
+}
+
+// ---------- Examples / files ----------
+const ex = window.MICO_EXAMPLES || {};
+for (const k of Object.keys(ex)) $('examples').add(new Option(k, k));
+$('examples').onchange = e => {
+  const k = e.target.value;
+  if (!k) return;
+  src.value = ex[k];
+  src.dispatchEvent(new Event('input'));
+  e.target.value = '';
+  build();
+};
+$('save').onclick = () => {
+  if (!lastRom && !build(false)) return;
+  const blob = new Blob([lastRom], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cart.mico';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('openBtn').onclick = () => $('open').click();
+$('open').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (f.name.endsWith('.asm')) {
+    src.value = await f.text();
+    src.dispatchEvent(new Event('input'));
+    build();
+  } else {
+    const rom = new Uint8Array(await f.arrayBuffer());
+    if (rom.length > ROM_SIZE) { showLog(`Cartridge too large: ${rom.length} bytes`); return; }
+    startRom(rom);
+    showLog(`${f.name} loaded (${rom.length} bytes, no source)`, true);
+  }
+  e.target.value = '';
+};
+
+// ---------- Assembly ----------
+function showLog(msg, good = false) { log.className = good ? 'ok' : ''; log.textContent = msg; }
+function build(run = true) {
+  const r = MICOASM.assemble(src.value);
+  setRomMeter(r.size);
+  if (r.errors.length) {
+    log.className = '';
+    log.innerHTML = '';
+    for (const e of r.errors.slice(0, 12)) {
+      const d = document.createElement('div');
+      d.className = 'err';
+      d.textContent = `line ${e.line}: ${e.msg}`;
+      d.onclick = () => gotoLine(e.line);
+      log.appendChild(d);
+    }
+    if (r.errors.length > 12) log.appendChild(document.createTextNode(`… ${r.errors.length - 12} more errors`));
+    return false;
+  }
+  lastRom = r.rom;
+  showLog(`Assembled: ${r.size} bytes, ${ROM_SIZE - r.size} bytes free`, true);
+  if (run) startRom(r.rom);
+  return true;
+}
+function setRomMeter(size) {
+  $('romText').textContent = `${size} / ${ROM_SIZE} B`;
+  const p = Math.min(1, size / ROM_SIZE);
+  $('romBar').style.width = (p * 100) + '%';
+  $('romBar').style.background = p > 0.9 ? 'var(--bad)' : 'var(--good)';
+}
+let haltShown = false, pendingRom = null;
+function startRom(rom) {
+  lastRom = rom;
+  haltShown = false;
+  pendingRom = null;
+  machine.load(rom);
+  machine.startBoot();                 // console boot logo, then the cartridge
+  loaded = true;
+  running = true;
+  $('pause').textContent = '⏸ Pause';
+  audio.start();
+  canvas.focus();
+}
+$('run').onclick = () => build();
+$('reset').onclick = () => { if (loaded) { machine.startBoot(); running = true; $('pause').textContent = '⏸ Pause'; canvas.focus(); } };
+$('pause').onclick = () => {
+  if (!loaded) return;
+  running = !running;
+  $('pause').textContent = running ? '⏸ Pause' : '▶ Resume';
+  if (!running) audio.silence();
+  canvas.focus();
+};
+canvas.addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !e.repeat) $('pause').click(); });
+// Eject: the machine empties and the screen says "no cartridge"; insert another from the shelf or by assembling
+$('eject').onclick = () => {
+  running = false; loaded = false; pendingRom = null; lastRom = null;
+  audio.silence();
+  machine.load(new Uint8Array(0));
+  $('pause').textContent = '⏸ Pause';
+  for (const b of document.querySelectorAll('.cart')) b.classList.remove('on');
+  const player = document.body.classList.contains('player');
+  if (player) { history.replaceState(null, '', '?play'); document.title = 'MICO'; }
+  screenMsg(player ? 'no cartridge · pick one on the right' : 'no cartridge');
+  setRomMeter(0);
+  showLog('Cartridge ejected.', true);
+};
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); build(); }
+});
+
+// ---------- Input ----------
+// Key bindings: each button has 2 keys (physical key codes, independent of keyboard layout). Saved in the browser.
+const ACTIONS = [['Left', 1], ['Right', 2], ['Up', 4], ['Down', 8], ['A · jump', 16], ['B · run / fire', 32]];
+const DEFAULT_KEYS = { 1: ['ArrowLeft', 'KeyA'], 2: ['ArrowRight', 'KeyD'], 4: ['ArrowUp', 'KeyW'], 8: ['ArrowDown', 'KeyS'], 16: ['KeyZ', 'KeyK'], 32: ['KeyX', 'KeyO'] };
+let keys = JSON.parse(localStorage.getItem('mico.keys') || 'null') || structuredClone(DEFAULT_KEYS);
+let KEYMAP = {};
+const keyName = c => !c ? '—' : c.startsWith('Key') ? c.slice(3) : c.startsWith('Digit') ? c.slice(5) :
+  ({ ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', Enter: 'Enter' })[c] || c;
+let rebinding = null;                    // [bit, slot] — the next key pressed goes here
+function applyKeys() {
+  KEYMAP = {};
+  for (const [, bit] of ACTIONS) for (const c of keys[bit]) if (c) KEYMAP[c] = bit;
+  localStorage.setItem('mico.keys', JSON.stringify(keys));
+  $('keys').innerHTML = ACTIONS.map(([label, bit]) => `<div class="row"><span>${label}</span><span>` +
+    [0, 1].map(i => `<button class="key${rebinding && rebinding[0] === bit && rebinding[1] === i ? ' wait' : ''}" data-bit="${bit}" data-slot="${i}">${rebinding && rebinding[0] === bit && rebinding[1] === i ? 'press a key…' : keyName(keys[bit][i])}</button>`).join(' ') +
+    `</span></div>`).join('');
+  for (const b of $('keys').querySelectorAll('.key')) b.onclick = () => { rebinding = [+b.dataset.bit, +b.dataset.slot]; applyKeys(); b.focus(); };
+}
+window.addEventListener('keydown', e => {
+  if (!rebinding) return;
+  e.preventDefault(); e.stopPropagation();
+  const [bit, slot] = rebinding;
+  rebinding = null;
+  if (e.code !== 'Escape') {
+    for (const k of Object.keys(keys)) keys[k] = keys[k].map(c => c === e.code ? '' : c);   // remove it from any other button
+    keys[bit][slot] = e.code;
+  }
+  applyKeys();
+  canvas.focus();
+}, true);
+$('keysReset').onclick = () => { keys = structuredClone(DEFAULT_KEYS); rebinding = null; applyKeys(); canvas.focus(); };
+// held: down now; latched: pressed at least once this frame (so short taps are not lost)
+let held = 0, latched = 0;
+canvas.addEventListener('keydown', e => { const b = KEYMAP[e.code]; if (b) { held |= b; latched |= b; e.preventDefault(); } });
+canvas.addEventListener('keyup', e => { const b = KEYMAP[e.code]; if (b) { held &= ~b; e.preventDefault(); } });
+canvas.addEventListener('blur', () => { held = 0; latched = 0; });
+// Gamepad (standard mapping): d-pad / left stick = direction, A·Y = A (jump), B·X = B (run/fire), Start = pause
+let padStart = false;
+function padBits() {
+  if (!navigator.getGamepads) return 0;
+  let b = 0, start = false;
+  for (const p of navigator.getGamepads()) {
+    if (!p) continue;
+    const B = i => p.buttons[i] && p.buttons[i].pressed;
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+    if (B(14) || ax < -0.5) b |= 1;
+    if (B(15) || ax > 0.5) b |= 2;
+    if (B(12) || ay < -0.5) b |= 4;
+    if (B(13) || ay > 0.5) b |= 8;
+    if (B(0) || B(3)) b |= 16;
+    if (B(1) || B(2)) b |= 32;
+    if (B(9)) start = true;
+  }
+  if (start && !padStart && loaded) $('pause').click();
+  padStart = start;
+  return b;
+}
+function padStatus() {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  $('padText').textContent = pads.length ? 'Gamepad: ' + pads[0].id.replace(/\(.*\)/, '').trim().slice(0, 32) : 'Gamepad: none (connect one and press a button)';
+}
+window.addEventListener('gamepadconnected', padStatus);
+window.addEventListener('gamepaddisconnected', padStatus);
+applyKeys();
+padStatus();
+
+// ---------- Screen scale / fullscreen / editor ----------
+const stage = $('stage'), scaleSel = $('scale');
+const BORDER = 2;
+function fitScreen() {
+  const fs = document.fullscreenElement === stage || document.body.classList.contains('pseudofs');
+  const mode = fs ? 'auto' : scaleSel.value;
+  let cssW, cssH;
+  if (mode === 'auto') {
+    // Integer multiple in device pixels: every game pixel covers the same number of screen pixels
+    const dpr = window.devicePixelRatio || 1;
+    const b = fs ? 0 : BORDER * 2;
+    const k = Math.max(1, Math.floor(Math.min((stage.clientWidth - b) * dpr / W, (stage.clientHeight - b) * dpr / H)));
+    cssW = k * W / dpr; cssH = k * H / dpr;
+  } else {
+    const k = +mode;
+    cssW = k * W; cssH = k * H;
+  }
+  stage.classList.toggle('fixed', mode !== 'auto');
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+}
+new ResizeObserver(fitScreen).observe(stage);
+window.addEventListener('resize', fitScreen);
+scaleSel.value = localStorage.getItem('mico.scale') || 'auto';
+if (!scaleSel.value) scaleSel.value = 'auto';
+scaleSel.onchange = () => { localStorage.setItem('mico.scale', scaleSel.value); fitScreen(); canvas.focus(); };
+
+function setEditor(show) {
+  document.body.classList.toggle('noeditor', !show);
+  $('editorBtn').textContent = show ? '⇔ Hide editor' : '⇔ Show editor';
+  localStorage.setItem('mico.editor', show ? '1' : '0');
+  fitScreen();
+}
+$('editorBtn').onclick = () => { setEditor(document.body.classList.contains('noeditor')); canvas.focus(); };
+setEditor(localStorage.getItem('mico.editor') !== '0');
+
+// If the browser refuses fullscreen (e.g. an embedded view), fall back to a window-filling CSS fullscreen
+function setPseudoFs(on) { document.body.classList.toggle('pseudofs', on); fitScreen(); canvas.focus(); }
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.body.classList.contains('pseudofs')) setPseudoFs(false);
+  else if (stage.requestFullscreen) {
+    stage.requestFullscreen().catch(() => setPseudoFs(true));
+    setTimeout(() => { if (!document.fullscreenElement) setPseudoFs(true); }, 400);
+  } else setPseudoFs(true);
+  canvas.focus();
+}
+canvas.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pseudofs')) setPseudoFs(false); });
+$('fsBtn').onclick = toggleFullscreen;
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) document.body.classList.remove('pseudofs'); fitScreen(); canvas.focus(); });
+canvas.addEventListener('keydown', e => {
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat) { e.preventDefault(); toggleFullscreen(); }
+});
+
+// ---------- Sound: 2 channels ----------
+const audio = {
+  ctx: null, ch: [],
+  start() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const c = this.ctx = new AC();
+    const master = c.createGain(); master.gain.value = 0.15; master.connect(c.destination);
+    const noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    let lfsr = 1;
+    for (let i = 0; i < nd.length; i++) { const b = (lfsr ^ (lfsr >> 1)) & 1; lfsr = (lfsr >> 1) | (b << 14); nd[i] = (lfsr & 1) * 2 - 1; }
+    for (let i = 0; i < SND_COUNT; i++) {
+      const osc = c.createOscillator();
+      const noise = c.createBufferSource(); noise.buffer = noiseBuf; noise.loop = true;
+      const og = c.createGain(), ng = c.createGain(); og.gain.value = 0; ng.gain.value = 0;
+      osc.connect(og); noise.connect(ng); og.connect(master); ng.connect(master);
+      osc.start(); noise.start();
+      this.ch.push({ osc, noise, og, ng, wave: -1 });
+    }
+  },
+  silence() { for (const k of this.ch) { k.og.gain.value = 0; k.ng.gain.value = 0; } },
+  update() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    for (let i = 0; i < this.ch.length; i++) {
+      const s = machine.sound(i), k = this.ch[i];
+      const v = s.note ? s.vol / 15 : 0;
+      const f = 65.41 * Math.pow(2, (s.note - 1) / 12);
+      if (s.wave === 2) {
+        k.og.gain.setTargetAtTime(0, t, 0.005);
+        k.ng.gain.setTargetAtTime(v, t, 0.005);
+        k.noise.playbackRate.setTargetAtTime(f / 262, t, 0.005);
+      } else {
+        if (k.wave !== s.wave) k.osc.type = ['square', 'triangle', 'square', 'sawtooth'][s.wave];
+        k.ng.gain.setTargetAtTime(0, t, 0.005);
+        k.og.gain.setTargetAtTime(s.wave === 1 ? v * 1.6 : v, t, 0.005);
+        k.osc.frequency.setTargetAtTime(f, t, 0.002);
+      }
+      k.wave = s.wave;
+    }
+  },
+};
+
+// ---------- Main loop: fixed 30 FPS ----------
+const STEP = 1000 / FPS;
+let acc = 0, prev = performance.now();
+function draw() {
+  img32.set(machine.screen);
+  ctx.putImageData(img, 0, 0);
+}
+// Resource meters: [id, label]
+const RES = [['ram', 'RAM (written)'], ['stack', 'STACK (deepest)'], ['spr', 'SPRITES'], ['snd', 'SOUND CH.'], ['tile', 'TILES (on screen)'], ['ras', 'RASTER (palette changes)'], ['col', 'COLOURS (on screen)']];
+$('res').innerHTML = RES.map(([id, label]) =>
+  `<div><div class="row"><span>${label}</span><b id="${id}Text">–</b></div><div class="meter"><div id="${id}Bar"></div></div></div>`).join('');
+function setMeter(id, used, max, text) {
+  const p = Math.min(1, used / max);
+  $(id + 'Text').textContent = text;
+  $(id + 'Bar').style.width = (p * 100) + '%';
+  $(id + 'Bar').style.background = p > 0.9 ? 'var(--bad)' : p > 0.7 ? '#ffcd75' : 'var(--good)';
+}
+const cpuHist = [];                      // last 60 frames (2 s): for the peak
+let colorCount = 0;
+function hud() {
+  const c = machine.lastCycles;
+  cpuHist.push(machine.overrun ? CYCLES_PER_FRAME : c); if (cpuHist.length > 60) cpuHist.shift();
+  const peak = Math.max(...cpuHist), pct = v => Math.round(v / CYCLES_PER_FRAME * 100);
+  $('cpuText').textContent = machine.overrun ? `${CYCLES_PER_FRAME} / ${CYCLES_PER_FRAME} — SLOWDOWN!` : `${pct(c)}% · peak ${pct(peak)}%`;
+  const st = machine.stats();
+  setMeter('ram', st.ramUsed, 1536, `${st.ramUsed} / 1536 B`);
+  setMeter('stack', st.stack, 256, `${st.stack} / 256 B`);
+  setMeter('spr', st.sprites, 8, `${st.sprites} / 8 · peak ${st.peakSprites}`);
+  setMeter('snd', st.sound, 3, `${st.sound} / 3`);
+  setMeter('tile', st.tiles, 64, `${st.tiles} / 64`);
+  setMeter('ras', st.raster, 160, `${st.raster} / 160 lines`);
+  if (machine.frame % 10 === 0) colorCount = new Set(machine.screen).size;
+  setMeter('col', colorCount, 64, `${colorCount} / 64`);
+  $('cpuBar').style.width = Math.min(100, c / CYCLES_PER_FRAME * 100) + '%';
+  $('cpuBar').style.background = machine.overrun ? 'var(--bad)' : c > CYCLES_PER_FRAME * 0.8 ? 'var(--bad)' : 'var(--good)';
+  const h = (v, n = 2) => v.toString(16).toUpperCase().padStart(n, '0');
+  const m = machine;
+  $('regs').textContent = `PC=${h(m.pc, 4)} A=${h(m.a)} X=${h(m.x)} Y=${h(m.y)} SP=${h(m.sp)} ${m.fn ? 'N' : '-'}${m.fz ? 'Z' : '-'}${m.fc ? 'C' : '-'}  frame ${m.frame}`;
+  if (m.halted && !haltShown) { haltShown = true; showLog('No license: the console refused to start the cartridge. Ask the MICO owner for the license line and paste it anywhere in the cartridge.'); }
+  if (m.error && running) { running = false; audio.silence(); showLog('Machine stopped: ' + m.error); }
+}
+function loop(now) {
+  acc += Math.min(250, now - prev);
+  prev = now;
+  if (running && loaded) {
+    let n = 0;
+    while (acc >= STEP && n < 4) {
+      machine.buttons = held | latched | padBits();
+      latched = 0;
+      machine.runFrame(); acc -= STEP; n++;
+    }
+    if (n) { draw(); audio.update(); hud(); }
+  } else acc = 0;
+  requestAnimationFrame(loop);
+}
+
+// ---------- Startup ----------
+// Player mode: index.html?play (cartridge shelf) or index.html?play=starter (that cartridge directly)
+const params = new URLSearchParams(location.search);
+function screenMsg(text) {
+  ctx.fillStyle = '#0c0a14'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#8a8898'; ctx.font = '8px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(text, W / 2, H / 2 + 3);
+}
+function insertCart(name) {
+  const r = MICOASM.assemble(ex[name]);
+  if (r.errors.length) { showLog(`${name} failed to assemble: line ${r.errors[0].line}: ${r.errors[0].msg}`); return; }
+  src.value = ex[name];
+  setRomMeter(r.size);
+  history.replaceState(null, '', '?play=' + encodeURIComponent(name));
+  document.title = name.toUpperCase() + ' — MICO';
+  for (const b of document.querySelectorAll('.cart')) b.classList.toggle('on', b.dataset.name === name);
+  showLog(`${name} — ${r.size} bytes`, true);
+  if (audio.ctx) startRom(r.rom);       // clicked on the shelf: start now
+  else {                                 // page just opened: the browser only allows audio after a click
+    pendingRom = r.rom; loaded = running = false;
+    screenMsg('\u23FB  click to power on');
+  }
+}
+canvas.addEventListener('pointerdown', () => { if (pendingRom) { const rom = pendingRom; pendingRom = null; startRom(rom); } });
+canvas.addEventListener('keydown', () => { if (pendingRom) { const rom = pendingRom; pendingRom = null; startRom(rom); } });
+if (params.has('play')) {
+  document.body.classList.add('player', 'noeditor');
+  fitScreen();
+  // shelf: every cartridge in carts/ (examples.js), its size and license status
+  for (const name of Object.keys(ex)) {
+    const r = MICOASM.assemble(ex[name]);
+    const lic = !r.errors.length && MICOHW.hasLicense(r.rom);
+    const b = document.createElement('button');
+    b.className = 'cart' + (lic ? '' : ' nolic');
+    b.dataset.name = name;
+    b.innerHTML = `<b>${name.toUpperCase()}</b><small>${r.errors.length ? 'does not assemble' : (r.size + ' bytes' + (lic ? '' : ' · unlicensed'))}</small>`;
+    b.onclick = () => { audio.start(); insertCart(name); };
+    $('carts').appendChild(b);
+  }
+  const want = params.get('play');
+  if (want && ex[want]) insertCart(want);
+  else { screenMsg('pick a cartridge on the right'); showLog('Insert a cartridge: pick one from the list on the right.', true); }
+} else {
+  src.value = localStorage.getItem('mico.src') || ex.hello || '';
+  updateGutter();
+  setRomMeter(0);
+  machine.render(); draw();
+  showLog('Press Assemble & run.', true);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

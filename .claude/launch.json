@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mico",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8088", "--bind", "127.0.0.1"],
+      "port": 8088
+    },
+    {
+      "name": "mico-sdk",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8089", "--bind", "127.0.0.1", "--directory", "dist/MICO-SDK"],
+      "port": 8089
+    }
+  ]
+}
