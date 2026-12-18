@@ -35,20 +35,21 @@ The **RESOURCES** panel shows how much of the cartridge, CPU, RAM and sprites yo
 
 ### The license line
 
-**Your cartridge needs a license from the publisher.** Without it the boot logo stops in the middle
-of the screen and the game never starts.
+**You don't need a license to make a game.** In the Dev tab, Assemble & run starts your cartridge
+in DEV MODE (the boot logo says so) with or without a license. **To play it on the console**
+(Home / Library), it needs a license from the publisher. Without one the boot logo stops in the
+middle of the screen with NO LICENSE and the game never starts.
 
-- Ask the publisher for a license. You get one line, made for you:
-  `license: .db $4D,$43,...` (51 bytes: a tag, your licensee number and a digital signature).
-- One license covers all your cartridges: there is no limit on how many you make with it.
-- Paste it anywhere in your cartridge (the examples have a marked spot near the data). It costs 51
-  bytes of your 8 KB.
-- The console checks the signature with the publisher's public key, so a license cannot be guessed
-  or edited, and every license is different. Keep yours to yourself: a leaked license can be
-  revoked in an engine update, and then every cartridge using it stops booting.
-- HELLO comes with a **cart-bound** license: it unlocks the console for that exact cartridge only.
-  If you change HELLO's code or data, or paste its line into your own cartridge, the console shows
-  the PIRATE screen. To experiment, copy HELLO into your own file and use your own license.
+- A license is made for **one game**: send the publisher your finished `carts/<name>.asm`
+  **together with `carts/<name>/cart.json`** (at least `title` and `developer`, ideally `year`
+  and `genre`). The publisher records your game from that file and sends the `.asm` back with the
+  license line in it: `license: .db $4D,$43,$FF,...` (51 bytes of your 8 KB).
+- The signature covers your whole cartridge, so the license works only for that exact game. **Don't
+  change the game afterwards:** a changed game shows the PIRATE screen on the console until the
+  publisher signs it again. (In the Dev tab it still runs, in DEV MODE.)
+- A license cannot be guessed, edited or moved: pasted into another cartridge it shows PIRATE.
+- HELLO comes with its own game license, so it runs on the console as it is. If you change HELLO's
+  code or data, or paste its line into your own cartridge, the console shows the PIRATE screen.
 
 ## 2. The shape of every program
 

@@ -24,13 +24,14 @@ $\color{gray}{\textsf{Made with AI}}$
 Keys: arrows / WASD, **Z** = A, **X** = B, **P** pause, **F** fullscreen. Gamepads work too.
 
 > [!IMPORTANT]
-> **Your cartridge needs a license from the publisher.** Without one the console stops at the boot
-> logo and the game never starts. Licenses are not in this repository: each one is a signed line made
-> for one person, so ask the publisher (the owner of this repository) for yours and paste it anywhere
-> in your cartridge. The console checks the signature; a license cannot be made up, and one that
-> leaks can be switched off. **One license covers all your cartridges:** there is no limit on how
-> many cartridges you make and license with it. The HELLO example runs as it is: it carries a
-> license bound to that exact cartridge, and copied into anything else it shows the PIRATE screen.
+> **You can make your game without a license:** in the **Dev** tab, Assemble & run starts any
+> cartridge in DEV MODE. **To play it on the console** (Home / Library) it needs a license from the
+> publisher; without one the console stops at the boot logo with NO LICENSE. **Each game gets its
+> own license:** send the publisher (the owner of this repository) the finished `.asm` together
+> with its `cart.json` (title, developer, year, genre); you get the file back with the license line
+> in it. The license is signed for that exact cartridge: it cannot be made up, a changed game needs
+> a new one, and copied into another cartridge it shows the PIRATE screen. The HELLO example runs as
+> it is: it carries its own license.
 
 ---
 
@@ -86,11 +87,20 @@ Adds every `carts/*.asm` to the Library and the editor's examples menu, with its
   the left, the front cartridge slot in the middle and **EJECT** on the right. On the right side are
   your **Favorites** and the last five games you played (**Recent**), as 3D cartridges: click one and
   that cartridge flies over and slides into the slot. Click the cartridge in the slot (or EJECT) to
-  take it out. Under the shelf, **Performance** shows FPS, CPU load, sprites and colours live.
-- **Library**: every cartridge as a boxed game. Hover a box for **Add to favorites** and **Play**;
-  click it to turn the box in 3D, read the back, see the screenshots and open the paper manual.
+  take it out. Under the shelf, **Performance** shows FPS, CPU load, sprites and colours live;
+  **Details** adds the full RESOURCES meters of the Dev tab. Both panels can be minimized, resized
+  (drag the line between them, or the shelf's left edge) or hidden (`»`). Under the cartridges, **Screen**
+  has the quick settings: **TV** / **Screen only** (the picture without the console around it, with
+  Power / Reset / Eject buttons), **Size** (double-click: as big as fits), **CRT** and **Fullscreen**. When the MICO is off its screen is dark; it is on when the page opens.
+- **Library**: every cartridge as a 3D game box. Hover a box for **Add to favorites** and **Play**
+  (the box opens and the cartridge flies to the console or the shelf); click it to turn the box,
+  read the back, see the screenshots, pick a genre and open the paper manual. Sort by title, genre,
+  developer or size, filter by genre. **Open .mico file** plays a file once; **Add .mico file**
+  keeps it in the Library (in this browser). The trash button removes a game; built-in ones come
+  back with **Show removed**.
 - **Dev**: the code editor, the screen, the RESOURCES meters and the developer buttons
-  (assemble and run, pause, examples, download `.mico`, screenshot).
+  (assemble and run, pause, examples, download `.mico`, screenshot). Drag the lines between the
+  editor, the screen, the log and the meters to resize them (double-click: default size).
 
 **Settings** (top right) keep the background colours, the screen scale, the CRT effect (scanlines
 and glow, off by default), the volume and the keys in the browser. `index.html?play=<name>` starts
@@ -154,6 +164,10 @@ MICO gets new engine versions now and then. You see them in three places:
   (Node.js) one press installs it and reloads the page;
 - Claude tells you at the start of a session and installs it for you (then re-checks your carts);
 - `node tools/update.js --check` in a terminal.
+
+After an update (however it was installed) MICO opens a **What's new** window with the notes of
+every version since the one you had. **Settings > Updates** shows your version, a *Check for
+updates* button and the notes of every release, so you never need to open GitHub to read them.
 
 To update by hand: `node tools/update.js --yes`. It replaces only the engine files (`mico.js`,
 `asm.js`, `index.html`, docs, tools), checks every download against the SHA-256 in

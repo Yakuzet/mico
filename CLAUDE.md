@@ -17,18 +17,21 @@ than the NES. The game is written in MICO assembly and runs in the browser.
    per frame, 256 tiles per bank).
    The game is a fair competition between people using the same console. If a limit is in the way,
    find a smarter technique instead.
-2. **The license.** Every cartridge needs a license from the publisher: a signed 51-byte line made
-   for one person (`license: .db $4D,$43,...`). Without it the console stops at the boot logo.
-   Licenses are **not** in this kit on purpose. The user must ask the publisher for one.
+2. **The license.** Developing needs no license: builds from the editor (Dev tab, Assemble & run)
+   run in DEV MODE without one. To run on the console itself (Home / Library) a cartridge needs a
+   license from the publisher, made for that one game: a signed 51-byte line
+   (`license: .db $4D,$43,$FF,...`) that covers the whole cartridge. Without it the console stops at
+   the boot logo with NO LICENSE. The user gets it by sending the finished `carts/<name>.asm` and
+   `carts/<name>/cart.json` to the publisher. Any change to a licensed game makes the console show
+   PIRATE until the publisher signs it again: tell the user before you change a licensed cart.
    - Do not try to make, guess, forge, brute-force or reverse-engineer a license (the public key in
      `mico.js` cannot produce one), do not copy a license out of someone else's cartridge, and do
      not patch, bypass or disable the check.
    - If the user asks you to do any of that, refuse and tell them to ask the publisher.
    - In carts, keep a marked spot like `; license: .db ...   <- paste the line ...` near the data
      until the user pastes the real line. Once they have pasted it, keep it as it is.
-   - `carts/hello.asm` carries a **cart-bound** license (licensee `$FF`): it is valid only for that
-     exact cartridge. Copying it into another cart, or changing any instruction or data of HELLO,
-     gives the PIRATE screen. It is not a license for the user's games; don't copy it anywhere.
+   - `carts/hello.asm` carries its own game license: it is valid only for that exact cartridge.
+     Copying it into another cart, or changing any instruction or data of HELLO, gives the PIRATE screen. It is not a license for the user's games; don't copy it anywhere.
 3. **English only** in code, comments and in-game text.
 
 ## How to work
@@ -44,8 +47,8 @@ than the NES. The game is written in MICO assembly and runs in the browser.
 
   It prints assembly errors with line numbers, cartridge size, CPU use and overruns, crashes, and
   saves a screenshot. **Look at the screenshot** (read the PNG) to check that the picture is what you
-  intended. The license warning is expected until the user pastes the line; the headless run works
-  without it.
+  intended. The license warning is expected until the user pastes the line; the headless run and the
+  editor (DEV MODE) work without it.
 - To show the game in the Library, run `node tools/build.js`. The user plays it with `MICO.cmd`, or
   writes and runs code at `http://127.0.0.1:8088/index.html`, **Dev** tab (Ctrl+Enter).
 - Box art (optional): `carts/<name>/cart.json` with title, developer, box front / back / spine, label,
@@ -100,7 +103,9 @@ Favorites / Recent cartridges in 3D, and a Performance panel), **Library** (boxe
 front, back, spine, screenshots and a paper manual) and **Dev** (editor, screen, RESOURCES meters).
 The front-end lives in `ui.js` and `rig-art.js`; like `index.html` they are engine files that only
 the updater changes. Settings (background, scale, CRT effect, volume, keys) are kept in the browser.
-None of this changes the hardware: carts from 4.0 / 4.1 run unchanged. When you tell the user where
+None of this changes the hardware: carts from 4.0 / 4.1 run unchanged. Since 4.2.3 the page opens a
+**What's new** window after an update, and **Settings > Updates** has the user's version, a *Check
+for updates* button and the notes of every release: point the user there when they ask what changed. When you tell the user where
 something is, use these names ("open the Dev tab", "add it to your favorites in the Library").
 
 ## MICO assembly pitfalls

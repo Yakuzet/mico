@@ -3,6 +3,49 @@
 Newest first. `node tools/update.js --check` shows the entries newer than your version, and the
 update bar in the editor shows them under "What's new".
 
+## 4.2.3 - 2026-12-18
+
+- **Dev mode:** make games without a license. Assemble & run in the Dev tab starts any cartridge,
+  licensed or not, and the boot logo shows DEV MODE. The console itself (Home / Library, carts
+  loaded from a file) still asks for a license, so only finished, licensed games play there.
+- **One license per game:** every license is now made for one exact game: it is signed together
+  with the cartridge, so it cannot be copied into another game or kept after the game changes. To
+  play your game on the console, send the finished `carts/<name>.asm` and its
+  `carts/<name>/cart.json` (title, developer, year, genre) to the publisher; you get the file back
+  with the license line in it. A changed game shows PIRATE on the console until it is signed again.
+- `tools/check.js` explains the license in plain words: licensed, PIRATE, or none (runs in DEV MODE).
+- **Release notes in MICO:** after an update a **What's new** window shows the notes of every
+  version since the one you had. **Settings > Updates** shows your version, a *Check for updates*
+  button and the notes of every release. The update bar's "What's new" shows them formatted.
+- Home: a **Screen** section under the cartridges with quick settings: **TV** / **Screen only**
+  (the picture without the MICO around it), picture **Size**, **CRT** and **Fullscreen**; a bigger
+  picture in auto scale. The MICO is switched on when the page opens, and its
+  screen stays dark while it is off. Shelf cartridges turn to follow the mouse. The Cartridges and
+  Performance panels can be resized, minimized or hidden; Performance > **Details** shows the full
+  RESOURCES meters.
+- Library: real 3D boxes that open on the spine (the cartridge rises out and flies to the console
+  or the shelf); genres (pick one in the box viewer), sorting by title, genre, developer or size,
+  a genre filter; **Open .mico file** (play once) and **Add .mico file** (keep it in the Library);
+  remove games (built-in ones come back with **Show removed**).
+- Manual: pages turn in 3D without mirrored text, and a page whose text is too long gets a slightly
+  smaller type instead of running into the page number.
+- The TV is drawn without its old shadow and fills its space on Home.
+- Dev: the editor, screen, log and RESOURCES panes are resizable.
+
+### Breaking
+
+- The per-person licenses of MICO 4.0 - 4.2 are no longer accepted: a cartridge that carries one
+  stops at NO LICENSE on the console. It still runs in the Dev tab (DEV MODE).
+
+### Migration
+
+Nothing changes in the hardware: every cart assembles and runs as before. If a cart carries an old
+per-person license line (`license: .db $4D,$43,$NN,...` with `$NN` not `$FF`), tools/check.js now
+says "none". Tell the user: the game runs in the Dev tab, and to play it on the console they send
+the finished cart and its `carts/<name>/cart.json` to the publisher for a game license. Keep the
+old line until the new one arrives (same size, 51 bytes), then replace it. Never change a cart
+after it got its game license without telling the user: it would show PIRATE until signed again.
+
 ## 4.2.2 - 2026-12-18
 
 - Cart-bound licenses: licensee id `$FF` is reserved for a license signed for one exact

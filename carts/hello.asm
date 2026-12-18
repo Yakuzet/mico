@@ -45,5 +45,5 @@ loop:   HLT
 ; LICENSE: this example ships with a cart-bound license: it unlocks the console for this exact
 ; cartridge only. Change any byte of HELLO, or paste the line into another cartridge, and the console
 ; shows the PIRATE screen. For your own games you need your own license from the publisher.
-license: .db $4D,$43,$FF,$88,$CE,$C8,$DF,$84,$37,$F0,$C6,$26,$30,$73,$17,$C3,$B0,$1B,$40,$10,$AE,$9E,$7E,$08,$41,$3B,$DC,$78,$53,$0B,$66,$BD,$47,$EC,$2E,$A5,$AD,$59,$7B,$6D,$E2,$C3,$9C,$AE,$B2,$36,$FF,$4F,$1E,$B1,$0C   ; MICO cart-bound license (works only for this exact hello cartridge)
+license: .db $4D,$43,$FF,$83,$C9,$69,$21,$BF,$4E,$F9,$DC,$61,$B1,$26,$83,$E4,$DA,$FC,$36,$70,$9F,$80,$1D,$8B,$35,$62,$FC,$CF,$19,$87,$7A,$B8,$9C,$7A,$BA,$07,$87,$4B,$30,$4A,$C8,$04,$B6,$D1,$DF,$2D,$B5,$00,$EA,$24,$0B   ; MICO license for "Hello" by MICO Team (only this exact cartridge)
 box:    .db $55,$55, $6A,$A9, $6F,$F9, $6F,$F9, $6F,$F9, $6F,$F9, $6A,$A9, $55,$55

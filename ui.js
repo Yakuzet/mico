@@ -133,10 +133,21 @@
   //  Cartridges: metadata, ROMs, favourites, recent
   // =====================================================================
   const infoCache = {}, romCache = {};
+  // games added with "Add .mico file" ({ title, src } or { title, rom: base64 }), built-in games removed
+  // from the Library, and genres picked in the box viewer: all kept in this browser
+  let USER = LS.get('mico.userCarts', {});
+  if (!USER || typeof USER !== 'object') USER = {};
+  let hidden = LS.get('mico.hidden', []);
+  const genreOf = LS.get('mico.genres', {});
+  const has = n => USER[n] != null || (SRC[n] != null && !hidden.includes(n));
+  const GENRES = ['Action', 'Adventure', 'Demo', 'Platformer', 'Puzzle', 'Racing', 'Rhythm', 'RPG', 'Shooter', 'Sports', 'Strategy', 'Other'];
   const hashHue = s => { let x = 7; for (const ch of s) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x % 12; };
   function romOf(name) {
     if (romCache[name] !== undefined) return romCache[name];
-    const r = SRC[name] != null ? MICOASM.assemble(SRC[name]) : null;
+    const u = USER[name];
+    if (u && u.rom) { const b = atob(u.rom), x = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) x[k] = b.charCodeAt(k); return (romCache[name] = x); }
+    const text = u ? u.src : SRC[name];
+    const r = text != null ? MICOASM.assemble(text) : null;
     if (!r || r.errors.length) { romCache[name] = null; if (r) APP.showLog(`${name} failed to assemble: line ${r.errors[0].line}: ${r.errors[0].msg}`); return null; }
     return (romCache[name] = r.rom);
   }
@@ -156,12 +167,17 @@
     }
     return i;
   }
-  const info = name => infoCache[name] || (infoCache[name] = makeInfo(name, META[name]));
-  const names = () => Object.keys(SRC);
+  function metaOf(n) {
+    const m = Object.assign({}, USER[n] ? { title: USER[n].title, developer: USER[n].developer || '' } : META[n] || {});
+    if (genreOf[n]) m.genre = genreOf[n];
+    return m;
+  }
+  const info = name => infoCache[name] || (infoCache[name] = makeInfo(name, metaOf(name)));
+  const names = () => [...Object.keys(SRC).filter(n => !hidden.includes(n)), ...Object.keys(USER)];
   let favs = LS.get('mico.favs', null);
   if (!Array.isArray(favs)) { favs = names().filter(n => META[n]); LS.set('mico.favs', favs); }   // first visit: carts with box art
-  favs = favs.filter(n => SRC[n] != null);
-  let recent = LS.get('mico.recent', []).filter(n => SRC[n] != null);
+  favs = favs.filter(has);
+  let recent = LS.get('mico.recent', []).filter(has);
   const isFav = n => favs.includes(n);
   function setFav(n, on) {
     favs = favs.filter(x => x !== n); if (on) favs.unshift(n);
@@ -282,6 +298,7 @@
     APP.audio.setVolume(S.vol);
     $('bgC1').value = S.bg[0]; $('bgC2').value = S.bg[1]; $('bgC3').value = S.bg[2];
     $('bgPattern').value = S.pattern; $('optCrt').checked = !!S.crt; $('optVol').value = S.vol;
+    if ($('qCrt')) $('qCrt').classList.toggle('on', !!S.crt);
     for (const b of $('bgPresets').children) b.classList.toggle('on', b.dataset.k === S.bg.join());
   }
   function saveSettings() { LS.set('mico.settings', S); applySettings(); }
@@ -327,6 +344,7 @@
     if (APP.canvas.parentElement !== glass) glass.prepend(APP.canvas);
     if (t === 'library' && !libBuilt) buildLibrary();
     if (t === 'home') renderShelf();
+    placeRes();
     APP.fitScreen();
   }
   for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => showTab(b.dataset.tab);
@@ -340,6 +358,9 @@
   const stage = $('stage'), layer = $('cartLayer'), glass = $('tvGlass');
   if (RIG) stage.style.backgroundImage = `url('${RIG.img}')`;
   let K = 0.6;                                // render pixels -> CSS pixels
+  let homeZoom = Math.max(0.3, Math.min(1, +LS.get('mico.homeZoom', 1) || 1));   // the resize grip (1 = as big as fits)
+  const isBare = () => document.body.classList.contains('bare');
+  let held = null;                            // a cartridge on its way from a Library box (its shelf spot stays empty)
   let slotNode = null, slotInfo = null, flying = false;
   const cartNodes = {};                       // one 3D cartridge per game, reused everywhere
   const nodeOf = i => (i.dev || i.file) ? cart3d(i) : (cartNodes[i.name] || (cartNodes[i.name] = cart3d(i)));
@@ -386,14 +407,28 @@
     // scale the render so its screen rectangle holds the picture at the chosen scale
     layout(mode = $('scale').value) {
       if (!RIG || tab !== 'home') return;
-      const rig = $('rig'), cap = rig.querySelector('.rigCap');
-      const aw = rig.clientWidth - 36, ah = rig.clientHeight - 24 - cap.offsetHeight;
+      const rig = $('rig'), cap = rig.querySelector('.rigCap'), bare = isBare(), S = RIG.screen;
+      const aw = rig.clientWidth - 40, ah = rig.clientHeight - 24 - (bare ? 44 : cap.offsetHeight + 14);
       if (aw <= 0 || ah <= 0) return;
-      const dpr = window.devicePixelRatio || 1, maxW = RIG.screen.w * Math.min(aw / RIG.w, ah / RIG.h);
-      const cssW = mode === 'fit' ? maxW : +mode ? +mode * HW.W : Math.max(1, Math.floor(maxW * dpr / HW.W)) * HW.W / dpr;
-      K = cssW / RIG.screen.w;
+      const dpr = window.devicePixelRatio || 1;
+      const maxW = (bare ? Math.min(aw, ah * HW.W / HW.H) : S.w * Math.min(aw / RIG.w, ah / RIG.h)) * homeZoom;
+      let cssW;
+      if (mode === 'fit') cssW = maxW;
+      else if (+mode) cssW = +mode * HW.W;
+      else {                                  // auto: whole pixels, unless that would leave a lot of room unused
+        const k = Math.floor(maxW * dpr / HW.W);
+        cssW = k >= 1 && k * HW.W / dpr >= maxW * 0.94 ? k * HW.W / dpr : maxW;
+      }
+      cssW = Math.max(96, cssW);
+      if (bare) {
+        const cssH = cssW * HW.H / HW.W;
+        Object.assign(stage.style, { width: cssW + 'px', height: cssH + 'px' });
+        Object.assign(glass.style, { left: '0px', top: '0px', width: cssW + 'px', height: cssH + 'px' });
+        if (APP.canvas.parentElement === glass) { APP.canvas.style.width = cssW + 'px'; APP.canvas.style.height = cssH + 'px'; }
+        return;
+      }
+      K = cssW / S.w;
       Object.assign(stage.style, { width: RIG.w * K + 'px', height: RIG.h * K + 'px' });
-      const S = RIG.screen;
       Object.assign(glass.style, { left: S.x * K + 'px', top: S.y * K + 'px', width: S.w * K + 'px', height: S.h * K + 'px' });
       if (APP.canvas.parentElement === glass) { APP.canvas.style.width = S.w * K + 'px'; APP.canvas.style.height = S.h * K + 'px'; }
       for (const [id, b] of [['conPower', RIG.power], ['conReset', RIG.reset], ['conEject', RIG.eject]]) {
@@ -418,9 +453,7 @@
       cv.classList.add(a.powered ? 'crtOn' : 'crtOff');
       lastPowered = a.powered;
     }
-    const hint = $('tvHint');
-    hint.textContent = a.powered ? '' : a.cart ? 'PRESS POWER' : 'INSERT A CARTRIDGE';
-    hint.classList.toggle('show', !a.powered);
+    $('tvHint').classList.remove('show');            // a switched-off screen shows nothing
     document.title = a.cart ? `${a.cart.title} — MICO` : 'MICO: Mini Entertainment Computer';
   });
   APP.canvas.addEventListener('animationend', e => { if (e.animationName === 'crtOn') APP.canvas.classList.remove('crtOn'); });
@@ -429,30 +462,45 @@
   $('conPower').onclick = () => { press('conPower'); APP.power(); if (APP.powered && APP.cart) APP.canvas.focus(); };
   $('conReset').onclick = () => { press('conReset'); APP.reset(); APP.canvas.focus(); };
   $('conEject').onclick = () => { press('conEject'); eject(); };
-
-  // ---------- flat flying cartridge (out of a Library box) ----------
-  function flyer(i) {
-    const f = el('div', 'fly'); f.style.width = CW + 'px'; f.style.height = CH + 'px';
-    const face = cartFace(i); face.style.left = face.style.top = '0'; f.append(face);
-    $('fx').append(f); return f;
+  // screen only (no MICO around the picture), fullscreen, and the resize grip
+  $('bPower').onclick = () => { APP.power(); if (APP.powered && APP.cart) APP.canvas.focus(); };
+  $('bReset').onclick = () => { APP.reset(); APP.canvas.focus(); };
+  $('bEject').onclick = () => eject();
+  $('homeFs').onclick = () => APP.toggleFullscreen();
+  function setView(v) {
+    document.body.classList.toggle('bare', v === 'bare');
+    LS.set('mico.view', v);
+    for (const b of $('viewSeg').children) b.classList.toggle('on', b.dataset.v === v);
+    if (slotNode && !flying && v !== 'bare') { requestAnimationFrame(() => { UI.layout(); }); }
+    APP.fitScreen();
   }
-  const T = (r, tilt = 0) => `translate(${r.left}px, ${r.top}px) scale(${r.width / CW}, ${r.height / CH}) translateY(${CH}px) perspective(700px) rotateX(${tilt}deg) translateY(${-CH}px)`;
+  for (const b of $('viewSeg').children) b.onclick = () => setView(b.dataset.v);
+  // Screen quick settings (under the cartridges): picture size and the CRT look
+  const qSize = $('qSize');
+  function showZoom() { qSize.value = Math.round(homeZoom * 100); $('qSizeV').textContent = qSize.value + '%'; }
+  qSize.oninput = () => { homeZoom = +qSize.value / 100; showZoom(); UI.layout('fit'); };
+  qSize.onchange = () => { LS.set('mico.homeZoom', homeZoom); UI.layout(); };
+  qSize.ondblclick = () => { homeZoom = 1; LS.set('mico.homeZoom', 1); showZoom(); UI.layout(); };
+  showZoom();
+  $('qCrt').onclick = () => { $('optCrt').checked = !$('optCrt').checked; $('optCrt').onchange({ target: $('optCrt') }); };
+
   const rectOf = n => { const r = n.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
   const fitRect = (r, w = CW, h = CH) => { const s = Math.min(r.width / w, r.height / h); return { left: r.left + (r.width - w * s) / 2, top: r.top + (r.height - h * s) / 2, width: w * s, height: h * s }; };
-  const homeOnScreen = () => tab === 'home' && !document.hidden && !!RIG;
+  const homeOnScreen = () => tab === 'home' && !document.hidden && !!RIG && !isBare();
   const clunk = () => { stage.classList.remove('clunk'); void stage.offsetWidth; stage.classList.add('clunk'); };
 
   let busy = false;
-  // Insert a cartridge. from: { cell } (a shelf cell: its own cartridge flies), { rect, flat } (a screen
-  // rectangle, e.g. a cartridge just taken out of its box), or nothing (no animation).
+  // Insert a cartridge. from: { cell } (a shelf cell: its own cartridge flies), { rect } (a screen
+  // rectangle, e.g. the label side of a cartridge just taken out of its box), or nothing (no animation).
   async function insert(i, from, rom) {
     if (busy) return;
     rom = rom || romOf(i.name);
-    if (!rom) { alert(`${i.title} could not be loaded (see the Dev tab log).`); if (from && from.flat) from.flat.remove(); return; }
+    if (!rom) { alert(`${i.title} could not be loaded (see the Dev tab log).`); if (held) { held.remove(); held = null; renderShelf(); } return; }
     busy = true;
     try {
       if (APP.cart) await eject(true);
       const node = nodeOf(i);
+      node.classList.remove('tilt'); clearTimeout(node._t);
       UI.layout();
       if (homeOnScreen() && from) {
         let start;
@@ -463,8 +511,8 @@
         }
         flying = true; setClip(false);
         node.style.transform = tf(start);
-        layer.append(node);                     // the cartridge itself leaves the shelf
-        if (from.flat) from.flat.remove();
+        layer.append(node);                     // the cartridge itself leaves the shelf (or the box)
+        held = null;
         slotNode = node; slotInfo = i;
         if (from.cell) renderShelf();
         const front = { ...slotPose(0), y: slotPose(0).y - 6 * K };
@@ -474,8 +522,7 @@
         clunk();
         flying = false;
       } else {
-        if (from && from.flat) from.flat.remove();
-        layer.append(node); slotNode = node; slotInfo = i;
+        layer.append(node); slotNode = node; slotInfo = i; held = null;
         node.style.transform = tf(slotPose(1)); setClip(true);
       }
       node.onclick = e => { e.stopPropagation(); eject(); };
@@ -500,11 +547,18 @@
         await move(node, [{ transform: tf(slotPose(1)) }, { transform: tf(slotPose(-0.12)) }], { duration: 360, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
         setClip(false);
         slotNode = null; slotInfo = null;
+        const shelfShown = () => !document.body.classList.contains('shelfOff') && !document.body.classList.contains('rackMin') && $('rack').offsetParent;
+        const cellOf = () => i && $('rack').querySelector(`.rackItem[data-name="${CSS.escape(i.name)}"]`);
         renderShelf(node);                       // its shelf spot comes back, still empty
-        const cell = i && $('rack').querySelector(`.rackItem[data-name="${CSS.escape(i.name)}"]`);
-        const cr = cell && cell.getBoundingClientRect(), rr = $('rack').getBoundingClientRect();
+        // not on the shelf page that is showing (e.g. not a favourite): it goes back to Recent
+        if (!cellOf() && i && recent.includes(i.name) && shelfShown()) { shelfMode = 'recent'; renderShelf(node); }
+        let cell = shelfShown() ? cellOf() : null;
+        if (cell) {
+          const rr = $('rack').getBoundingClientRect(), c0 = cell.getBoundingClientRect();
+          if (c0.top < rr.top || c0.bottom > rr.bottom) { cell.scrollIntoView({ block: 'nearest' }); await frame(); }
+        }
         const out = slotPose(-0.12);
-        if (cell && cr.top >= rr.top - 20 && cr.bottom <= rr.bottom + 20) {
+        if (cell) {
           await move(node, arc(out, shelfPoseInLayer(cell), Math.max(90, stage.clientHeight * 0.3)), { duration: 950 });
           node.remove(); renderShelf();
           const back = $('rack').querySelector(`.rackItem[data-name="${CSS.escape(i.name)}"]`);
@@ -521,7 +575,11 @@
   }
   APP.eject = () => eject();
   APP.insertDev = rom => insert({ ...makeInfo('dev', { title: 'Dev build', developer: 'you', hue: 1, shell: '#9aa0b4', accent: '#5a6078' }, rom), dev: true }, null, rom);
-  APP.insertFile = (rom, name) => insert({ ...makeInfo(name, { title: name }, rom), file: true }, null, rom);
+  // a cartridge file: it drops in from above the MICO
+  APP.insertFile = (rom, name) => {
+    const r = stage.getBoundingClientRect(), w = Math.max(80, r.width * 0.2);
+    insert({ ...makeInfo(name, { title: name }, rom), file: true }, homeOnScreen() ? { rect: { left: r.left + r.width / 2 - w / 2, top: r.top - w * 1.4, width: w, height: w * CH / CW } } : null, rom);
+  };
 
   // =====================================================================
   //  Home shelf: favourites / recent as standing 3D cartridges. Click one: it goes into the console.
@@ -531,7 +589,7 @@
   // away: a cartridge node that is flying back right now (its spot stays empty until it lands)
   function renderShelf(away) {
     for (const b of document.querySelectorAll('#shelfTabs button')) b.classList.toggle('on', b.dataset.shelf === shelfMode);
-    const rack = $('rack'), list = (shelfMode === 'fav' ? favs : recent).filter(n => SRC[n] != null);
+    const rack = $('rack'), list = (shelfMode === 'fav' ? favs : recent).filter(has);
     for (const c of rack.querySelectorAll('.cart3d')) c.remove();          // keep the nodes alive, just detach them
     rack.innerHTML = '';
     if (!list.length) {
@@ -546,8 +604,19 @@
       const i = info(n), it = el('div', 'rackItem');
       it.dataset.name = n;
       const inside = slotInfo && slotInfo.name === n, node = cartNodes[n];
-      if (inside || (away && node === away)) it.append(el('div', 'hole', inside ? 'IN THE<br>CONSOLE' : ''));
-      else { const c = nodeOf(i); c.onclick = null; c.title = ''; c.style.opacity = ''; it.append(c); cells.push([it, c]); }
+      if (inside || (away && node === away) || (held && node === held)) it.append(el('div', 'hole', inside ? 'IN THE<br>CONSOLE' : ''));
+      else {
+        const c = nodeOf(i); c.onclick = null; c.title = ''; c.style.opacity = ''; c.classList.remove('tilt'); it.append(c); cells.push([it, c]);
+        // the cartridge turns to follow the mouse
+        it.onpointermove = e => {
+          if (c.parentElement !== it || flying) return;
+          const r = it.getBoundingClientRect(), mx = ((e.clientX - r.left) / r.width - 0.5) * 2, my = ((e.clientY - r.top) / r.height - 0.4) * 2;
+          const p = shelfPose(it);
+          clearTimeout(c._t); c.classList.add('tilt');
+          c.style.transform = tf({ ...p, y: p.y - 8, z: 34, ry: p.ry + mx * 36, rx: p.rx - my * 24, s: p.s * 1.04 });
+        };
+        it.onpointerleave = () => { if (c.parentElement !== it) return; c.style.transform = tf(shelfPose(it)); c._t = setTimeout(() => c.classList.remove('tilt'), 200); };
+      }
       it.append(el('div', 'cap', esc(i.title)));
       it.title = inside ? 'In the console: click to eject' : `Play ${i.title}`;
       it.onclick = () => { if (slotInfo && slotInfo.name === n) eject(); else insert(i, { cell: it }); };
@@ -555,6 +624,10 @@
     }
     for (const [it, c] of cells) c.style.transform = tf(shelfPose(it));
   }
+  function reposeShelf() {
+    for (const it of $('rack').querySelectorAll('.rackItem')) { const c = it.querySelector('.cart3d'); if (c && !c.classList.contains('tilt')) c.style.transform = tf(shelfPose(it)); }
+  }
+  new ResizeObserver(() => reposeShelf()).observe($('rack'));
 
   // ---------- performance (right panel, under the shelf) ----------
   const perf = { hist: [], f: 0, t: performance.now() };
@@ -567,7 +640,7 @@
     perf.hist.push(cpu); if (perf.hist.length > 60) perf.hist.shift();
     if (tab !== 'home') return;
     const peak = Math.max(0, ...perf.hist.slice(-8));
-    $('perfState').textContent = !APP.powered ? 'off' : !APP.cart ? 'no cartridge' : m.halted ? (m.pirate ? 'pirate copy' : 'no license') : m.booting ? 'booting' : APP.running ? 'running' : 'paused';
+    $('perfState').textContent = !APP.powered ? 'off' : !APP.cart ? 'no cartridge' : m.halted ? (m.pirate ? 'pirate copy' : 'no license') : m.booting ? 'booting' : APP.running ? (m.devBoot ? 'running (dev mode)' : 'running') : 'paused';
     $('perfFps').textContent = live ? `${Math.round(Math.min(HW.FPS, fps))} / ${HW.FPS}` : '–';
     $('perfCpu').textContent = live ? (m.overrun ? 'SLOWDOWN' : `${Math.round(cpu * 100)}% · peak ${Math.round(peak * 100)}%`) : '–';
     const bar = $('perfCpuBar');
@@ -586,48 +659,144 @@
     c.lineTo(w, h); c.closePath(); c.fill();
   }, 250);
 
+  // ---------- pane sizes and minimize buttons (kept in this browser) ----------
+  // A drag handle sets a pane's width or height; double-click puts the default back.
+  function splitter(h, target, o) {
+    const prop = o.axis === 'x' ? 'width' : 'height', key = 'mico.size.' + o.key;
+    const saved = LS.get(key, null);
+    if (saved) target.style[prop] = saved + 'px';
+    h.addEventListener('pointerdown', e => {
+      e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('drag'); document.body.classList.add('resizing');
+      const at = o.axis === 'x' ? e.clientX : e.clientY, s0 = prop === 'width' ? target.offsetWidth : target.offsetHeight;
+      const mv = ev => {
+        const d = (o.axis === 'x' ? ev.clientX : ev.clientY) - at;
+        const v = Math.round(Math.max(o.min(), Math.min(o.max(), s0 - d)));
+        target.style[prop] = v + 'px'; LS.set(key, v); if (o.after) o.after();
+      };
+      const up = () => {
+        h.classList.remove('drag'); document.body.classList.remove('resizing');
+        h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+        if (o.after) o.after();
+      };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    });
+    h.ondblclick = () => { target.style[prop] = ''; LS.set(key, null); if (o.after) o.after(); };
+  }
+  const fit = () => APP.fitScreen();
+  splitter($('shelfSplit'), $('shelf'), { axis: 'x', key: 'shelf', min: () => 240, max: () => Math.min(720, innerWidth * 0.6), after: () => { reposeShelf(); fit(); } });
+  splitter($('perfSplit'), $('perf'), { axis: 'y', key: 'perf', min: () => 70, max: () => $('shelf').clientHeight - 150 });
+  splitter($('splitEd'), $('devSide'), { axis: 'x', key: 'devSide', min: () => 320, max: () => $('dev').clientWidth - 300, after: fit });
+  splitter($('splitInfo'), $('info'), { axis: 'x', key: 'info', min: () => 200, max: () => 620, after: fit });
+  splitter($('splitLog'), $('devLog'), { axis: 'y', key: 'log', min: () => 34, max: () => $('devStageWrap').clientHeight - 150, after: fit });
+
+  const bodyFlag = (cls, on) => { document.body.classList.toggle(cls, on); LS.set('mico.' + cls, on); };
+  function syncPanels() {
+    const b = document.body.classList;
+    $('rackMin').innerHTML = b.contains('rackMin') ? '+' : '&ndash;'; $('rackMin').title = b.contains('rackMin') ? 'Show the cartridges' : 'Minimize';
+    $('perfMin').innerHTML = b.contains('perfMin') ? '+' : '&ndash;'; $('perfMin').title = b.contains('perfMin') ? 'Show the performance meters' : 'Minimize';
+    requestAnimationFrame(() => { reposeShelf(); fit(); });
+  }
+  for (const k of ['rackMin', 'perfMin', 'shelfOff', 'perfDetail']) document.body.classList.toggle(k, !!LS.get('mico.' + k, false));
+  $('rackMin').onclick = () => { bodyFlag('rackMin', !document.body.classList.contains('rackMin')); syncPanels(); };
+  $('perfMin').onclick = () => { bodyFlag('perfMin', !document.body.classList.contains('perfMin')); syncPanels(); };
+  $('shelfHide').onclick = () => { bodyFlag('shelfOff', true); syncPanels(); };
+  $('shelfRail').onclick = () => { bodyFlag('shelfOff', false); syncPanels(); };
+  $('perfMore').onclick = () => {
+    bodyFlag('perfDetail', !document.body.classList.contains('perfDetail'));
+    if (document.body.classList.contains('perfMin')) bodyFlag('perfMin', false);
+    placeRes(); syncPanels();
+  };
+  // the Dev tab's RESOURCES meters: shown under Performance when Details is on
+  function placeRes() {
+    const w = $('resWrap'), detail = document.body.classList.contains('perfDetail');
+    $('perfMore').classList.toggle('on', detail);
+    if (tab === 'home' && detail) { if (w.parentElement !== $('perfDetail')) $('perfDetail').append(w); }
+    else if (w.parentElement !== $('info')) $('info').insertBefore(w, $('info').querySelector('.help'));
+  }
+  syncPanels();
+
   // =====================================================================
   //  Library: boxed cartridges
   // =====================================================================
   let libFilter = 'all';
+  const sizeOf = n => { const r = romOf(n); return r ? r.length : 0; };
+  const sizeText = b => b >= 1024 ? (b / 1024).toFixed(1) + ' KB' : b + ' B';
+  const genreName = i => i.genre || 'No genre', devName = i => i.developer || 'Unknown developer';
   function buildLibrary() {
     libBuilt = true;
     const grid = $('libGrid');
+    for (const c of grid.querySelectorAll('.cart3d')) c.remove();      // keep cartridge nodes alive
     grid.innerHTML = '';
     for (const n of names()) {
       const i = info(n);
       const g = el('div', 'game'); g.dataset.name = n;
       const w = el('div', 'boxWrap'); w.tabIndex = 0;
-      w.innerHTML = `<div class="spineEdge" style="background-image:url('${i.art.spine}')"></div><div class="cover" style="background-image:url('${i.art.front}')"></div><div class="glare"></div><div class="star">&#9733;</div>`;
+      const box = el('div', 'box');
+      box.innerHTML = `<div class="bBack" style="background-image:url('${i.art.back}')"></div><div class="bSpine" style="background-image:url('${i.art.spine}')"></div>` +
+        `<div class="bSide"></div><div class="bTop"></div><div class="bBot"></div><div class="bTray"></div>` +
+        `<div class="lid"><div class="cover" style="background-image:url('${i.art.front}')"></div><div class="lidIn"></div></div>`;
+      w.append(box);
+      w.insertAdjacentHTML('beforeend', '<div class="star">&#9733;</div>');
+      const del = el('button', 'del', '&#128465;'); del.title = 'Remove from the Library';
+      del.onclick = e => { e.stopPropagation(); removeGame(i); };
       const hov = el('div', 'hov');
       const bf = el('button', 'btn fav'), bp = el('button', 'btn hot', '&#9654; Play');
       const favLabel = () => { bf.classList.toggle('on', isFav(n)); bf.innerHTML = isFav(n) ? '&#9733; Favorite' : '&#9734; Add to favorites'; };
       favLabel(); bf._sync = favLabel;
       bf.onclick = e => { e.stopPropagation(); if (isFav(n)) setFav(n, false); else favFromLibrary(i, w); };
       bp.onclick = e => { e.stopPropagation(); playFromLibrary(i, w); };
-      hov.append(bf, bp); w.append(hov);
-      w.onclick = () => openViewer(i, w);
+      hov.append(bf, bp); w.append(del, hov);
+      w.onclick = () => { if (!w.classList.contains('busy')) openViewer(i, w); };
       w.onkeydown = e => { if (e.key === 'Enter') openViewer(i, w); };
-      w.onpointermove = e => { const r = w.getBoundingClientRect(); w.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100) + '%'); w.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100) + '%'); };
-      g.append(w, el('div', 'meta', `<b>${esc(i.title)}</b><small>${esc([i.developer, i.genre].filter(Boolean).join(' · ') || 'MICO cartridge')}</small>`));
+      // the box turns towards the mouse
+      w.onpointermove = e => {
+        const r = w.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        w.style.setProperty('--mx', ((x - 0.5) * 2).toFixed(3)); w.style.setProperty('--my', ((y - 0.5) * 2).toFixed(3));
+        w.style.setProperty('--gx', x * 100 + '%'); w.style.setProperty('--gy', y * 100 + '%');
+      };
+      w.onpointerleave = () => { w.style.setProperty('--mx', 0); w.style.setProperty('--my', 0); };
+      const sz = sizeOf(n);
+      g.append(w, el('div', 'meta', `<b>${esc(i.title)}</b><small>${esc([i.developer, i.genre, sz ? sizeText(sz) : ''].filter(Boolean).join(' · ') || 'MICO cartridge')}</small>`));
       grid.append(g);
     }
+    // genre filter: the genres of the games in the Library
+    const gsel = $('libGenre'), keep = gsel.value;
+    const gs = [...new Set(names().map(n => genreName(info(n))))].sort((a, b) => (a === 'No genre') - (b === 'No genre') || a.localeCompare(b));
+    gsel.innerHTML = '<option value="">All genres</option>' + gs.map(g => `<option>${esc(g)}</option>`).join('');
+    gsel.value = gs.includes(keep) ? keep : '';
+    const hid = hidden.filter(n => SRC[n] != null).length;
+    $('libRestore').hidden = !hid; $('libRestore').textContent = `Show removed (${hid})`;
     sortLibrary(); refreshFavMarks();
   }
   function sortLibrary() {
-    const grid = $('libGrid'), k = $('libSort').value, q = $('libSearch').value.trim().toLowerCase();
-    const items = [...grid.children].sort((a, b) => {
+    const grid = $('libGrid'), k = $('libSort').value, q = $('libSearch').value.trim().toLowerCase(), gf = $('libGenre').value;
+    for (const h of grid.querySelectorAll('.libGroup')) h.remove();
+    const byTitle = (A, B) => A.title.localeCompare(B.title);
+    const items = [...grid.querySelectorAll('.game')].sort((a, b) => {
       const A = info(a.dataset.name), B = info(b.dataset.name);
-      return k === 'dev' ? (A.developer || '~').localeCompare(B.developer || '~') || A.title.localeCompare(B.title) : A.title.localeCompare(B.title);
+      if (k === 'dev') return devName(A).localeCompare(devName(B)) || byTitle(A, B);
+      if (k === 'genre') return (genreName(A) === 'No genre') - (genreName(B) === 'No genre') || genreName(A).localeCompare(genreName(B)) || byTitle(A, B);
+      if (k === 'size') return sizeOf(B.name) - sizeOf(A.name) || byTitle(A, B);
+      return byTitle(A, B);
     });
-    let shown = 0;
-    for (const g of items) {
+    const hits = items.filter(g => {
       const i = info(g.dataset.name);
-      const hit = (!q || (i.title + ' ' + i.developer + ' ' + i.genre).toLowerCase().includes(q)) && (libFilter === 'all' || isFav(i.name));
-      g.classList.toggle('hidden', !hit); shown += hit;
+      return (!q || (i.title + ' ' + i.developer + ' ' + i.genre).toLowerCase().includes(q)) && (libFilter === 'all' || isFav(i.name)) && (!gf || genreName(i) === gf);
+    });
+    const groupOf = g => { const i = info(g.dataset.name); return k === 'genre' ? genreName(i) : k === 'dev' ? devName(i) : null; };
+    let last = null;
+    for (const g of items) {
+      const hit = hits.includes(g);
+      g.classList.toggle('hidden', !hit);
+      const key = hit ? groupOf(g) : null;
+      if (key != null && key !== last) {
+        last = key;
+        const n = hits.filter(x => groupOf(x) === key).length;
+        grid.append(el('div', 'libGroup', `${esc(key)} <small>${n}</small>`));
+      }
       grid.append(g);
     }
-    $('libCount').textContent = `${shown} of ${items.length} game${items.length === 1 ? '' : 's'}`;
+    $('libCount').textContent = `${hits.length} of ${items.length} game${items.length === 1 ? '' : 's'}`;
   }
   function refreshFavMarks() {
     for (const g of document.querySelectorAll('#libGrid .game')) {
@@ -637,62 +806,118 @@
     if (libFilter === 'fav') sortLibrary();
   }
   $('libSort').onchange = sortLibrary;
+  $('libGenre').onchange = sortLibrary;
   $('libSearch').oninput = sortLibrary;
   for (const b of document.querySelectorAll('#libFilter button')) b.onclick = () => {
     libFilter = b.dataset.f;
     for (const x of document.querySelectorAll('#libFilter button')) x.classList.toggle('on', x === b);
     sortLibrary();
   };
-  $('libOpen').onclick = () => $('open').click();
+  // Remove a game: a built-in one is only hidden ("Show removed" brings it back), an added file is deleted
+  async function removeGame(i) {
+    const own = USER[i.name] != null;
+    if (!confirm(own ? `Remove ${i.title} from the Library?\nIt was added from a file, so it is deleted from this browser.`
+      : `Remove ${i.title} from the Library?\n"Show removed" brings it back.`)) return;
+    if (slotInfo && slotInfo.name === i.name) await eject();
+    if (own) { delete USER[i.name]; LS.set('mico.userCarts', USER); delete romCache[i.name]; delete infoCache[i.name]; delete cartNodes[i.name]; }
+    else { hidden = [...new Set([...hidden, i.name])]; LS.set('mico.hidden', hidden); }
+    favs = favs.filter(has); LS.set('mico.favs', favs);
+    recent = recent.filter(has); LS.set('mico.recent', recent);
+    closeModal('viewer'); buildLibrary();
+  }
+  $('libRestore').onclick = () => { hidden = []; LS.set('mico.hidden', hidden); buildLibrary(); };
+  // Open .mico file: play it once. Add .mico file: keep it in the Library (this browser).
+  async function readCart(f) {
+    if (/\.asm$/i.test(f.name)) {
+      const text = await f.text(), r = MICOASM.assemble(text);
+      if (r.errors.length) throw new Error(`${f.name}: line ${r.errors[0].line}: ${r.errors[0].msg}`);
+      return { src: text, rom: r.rom };
+    }
+    const rom = new Uint8Array(await f.arrayBuffer());
+    if (rom.length > HW.ROM_SIZE) throw new Error(`${f.name}: ${rom.length} bytes, more than a ${HW.ROM_SIZE}-byte cartridge`);
+    return { rom };
+  }
+  const titleOf = f => f.name.replace(/\.(mico|asm)$/i, '').replace(/[-_]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()) || 'Cartridge';
+  $('libOpen').onclick = () => $('libOpenFile').click();
+  $('libOpenFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    let c; try { c = await readCart(f); } catch (err) { alert(err.message); return; }
+    showTab('home'); await frame();
+    APP.insertFile(c.rom, titleOf(f));
+  };
+  $('libAdd').onclick = () => $('libAddFile').click();
+  $('libAddFile').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    const added = [], bad = [];
+    for (const f of files) {
+      let c; try { c = await readCart(f); } catch (err) { bad.push(err.message); continue; }
+      let bin = ''; if (!c.src) for (const x of c.rom) bin += String.fromCharCode(x);
+      const base = 'my-' + (f.name.replace(/\.(mico|asm)$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'game');
+      let name = base, k = 2;
+      while (USER[name] != null || SRC[name] != null) name = base + '-' + k++;
+      USER[name] = c.src ? { title: titleOf(f), src: c.src, added: Date.now() } : { title: titleOf(f), rom: btoa(bin), added: Date.now() };
+      added.push(name);
+    }
+    try { LS.set('mico.userCarts', USER); }
+    catch { for (const n of added) delete USER[n]; alert('This browser has no room left to keep these files.'); return; }
+    if (bad.length) alert('Not added:\n' + bad.join('\n'));
+    if (!added.length) return;
+    buildLibrary();
+    const g = $('libGrid').querySelector(`.game[data-name="${CSS.escape(added[0])}"]`);
+    if (g) { g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); for (const n of added) { const x = $('libGrid').querySelector(`.game[data-name="${CSS.escape(n)}"]`); if (x) x.classList.add('flash'); } }
+  };
 
-  // The box opens, the cartridge slides out. Returns the cartridge flyer and where it is.
+  // The box opens (the cover swings round on the spine) and the 3D cartridge inside rises out of it.
+  // The cartridge is the game's own node; it ends up held in #fx, at the same place on screen.
   async function openBox(i, w) {
-    const r = rectOf(w.querySelector('.cover'));
-    const fx = $('fx');
-    const tray = el('div', 'openBox'); Object.assign(tray.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-    tray.append(el('div', 'tray'));
-    const cartR = fitRect({ left: r.left + r.width * 0.1, top: r.top + r.height * 0.14, width: r.width * 0.8, height: r.height * 0.72 });
-    const lidBox = el('div', 'openBox'); Object.assign(lidBox.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-    const pivot = el('div', 'lidPivot'), lid = el('div', 'lid'); lid.style.backgroundImage = `url('${i.art.front}')`;
-    pivot.append(lid, el('div', 'lidBack')); lidBox.append(pivot);
-    fx.append(tray);
-    const f = flyer(i); f.style.transform = T(cartR);
-    fx.append(lidBox);
-    w.style.visibility = 'hidden';
-    await anim(pivot, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(-160deg)' }], { duration: 600, easing: 'cubic-bezier(.3,.7,.3,1)' });
-    const out = { left: cartR.left + r.width * 0.25, top: cartR.top - r.height * 0.22, width: cartR.width * 1.15, height: cartR.height * 1.15 };
-    await anim(f, [{ transform: T(cartR) }, { transform: T(out) }], { duration: 450, easing: 'cubic-bezier(.2,.8,.3,1.2)' });
-    anim(tray, [{ opacity: 1 }, { opacity: 0 }], 300).then(() => tray.remove());
-    anim(lidBox, [{ opacity: 1 }, { opacity: 0 }], 300).then(() => { lidBox.remove(); w.style.visibility = ''; });
-    await wait(160);
-    return { fly: f, rect: out };
+    const box = w.querySelector('.box'), W = box.clientWidth, H = box.clientHeight;
+    const node = nodeOf(i);
+    node.classList.remove('tilt'); clearTimeout(node._t); node.onclick = null; node.style.opacity = '';
+    held = node;
+    const s = W * 0.74 / CW, inBox = { x: W / 2, y: H / 2, z: -11 + 13 * s, rx: 0, ry: 0, s };
+    node.style.transform = tf(inBox);
+    box.append(node);
+    w.classList.add('busy'); box.classList.add('open');
+    await wait(620);
+    const up = { ...inBox, y: H * 0.34, z: inBox.z + 90, rx: -10 };
+    await move(node, [{ transform: tf(inBox) }, { transform: tf(up) }], { duration: 430, easing: 'cubic-bezier(.2,.8,.3,1.1)' });
+    const r = rectOf(node.querySelector('.cartFace'));
+    const pose = { x: r.left + r.width / 2, y: r.top + r.height / 2, z: 0, rx: -10, ry: 0, s: r.width / CW };
+    node.style.transform = tf(pose);
+    $('fx').append(node);
+    setTimeout(() => { box.classList.remove('open'); w.classList.remove('busy'); }, 300);
+    return { node, rect: r, pose };
   }
   async function playFromLibrary(i, w) {
-    if (busy) return;
-    const got = await openBox(i, w);
+    if (busy || flying) return;
+    if (slotInfo && slotInfo.name === i.name) { showTab('home'); return; }       // it is in the console already
+    busy = true;
+    let got;
+    try { got = await openBox(i, w); } finally { busy = false; }
     showTab('home'); await frame();
-    await insert(i, { rect: got.rect, flat: got.fly });
+    await insert(i, { rect: got.rect });
   }
   async function favFromLibrary(i, w) {
-    if (busy) return;
+    if (busy || flying) return;
+    if (slotInfo && slotInfo.name === i.name) { setFav(i.name, true); shelfMode = 'fav'; showTab('home'); return; }
     busy = true;
     try {
       const got = await openBox(i, w);
       setFav(i.name, true);
       shelfMode = 'fav';
+      for (const k of ['shelfOff', 'rackMin']) if (document.body.classList.contains(k)) bodyFlag(k, false);
+      syncPanels();
       showTab('home'); await frame();
       const item = [...document.querySelectorAll('.rackItem')].find(n => n.dataset.name === i.name);
-      const c = item && item.querySelector('.cart3d');
-      if (!c) { got.fly.remove(); return; }
+      if (!item) { got.node.remove(); held = null; renderShelf(); return; }
       item.scrollIntoView({ block: 'nearest' }); await frame();
-      c.style.visibility = 'hidden';
-      const cr = c.querySelector('.cartFace').getBoundingClientRect();
-      const to = { left: cr.left, top: cr.top, width: cr.width, height: cr.height };
-      const mid = { left: (got.rect.left + to.left) / 2, top: Math.min(got.rect.top, to.top) - 120, width: (got.rect.width + to.width) / 2, height: (got.rect.height + to.height) / 2 };
-      await anim(got.fly, [{ transform: T(got.rect, 0) }, { transform: T(mid, -20) }, { transform: T(to, 0) }], { duration: 850, easing: 'ease-in-out' });
-      got.fly.remove();
-      c.style.visibility = '';
-      item.classList.add('flash');
+      const r = item.getBoundingClientRect(), p = shelfPose(item);
+      await move(got.node, arc(got.pose, { ...p, x: r.left + p.x, y: r.top + p.y }, 150), { duration: 950 });
+      held = null;
+      renderShelf();
+      const back = $('rack').querySelector(`.rackItem[data-name="${CSS.escape(i.name)}"]`);
+      if (back) { back.classList.remove('flash'); void back.offsetWidth; back.classList.add('flash'); }
     } finally { busy = false; }
   }
 
@@ -723,6 +948,17 @@
     const acts = v.querySelector('.vActs');
     const bp = el('button', 'btn hot', '&#9654; Play'), bf = el('button', 'btn fav' + (isFav(i.name) ? ' on' : ''), isFav(i.name) ? '&#9733; Favorite' : '&#9734; Add to favorites');
     const bm = el('button', 'btn pink', '&#128214; Manual');
+    const gl = el('label', 'vGenre', 'Genre '), gs = el('select', 'btn sel');
+    gs.innerHTML = [...new Set([...GENRES, ...(i.genre ? [i.genre] : [])])].map(g => `<option${g === i.genre ? ' selected' : ''}>${esc(g)}</option>`).join('');
+    if (!i.genre) gs.insertAdjacentHTML('afterbegin', '<option value="" selected>No genre</option>');
+    gs.onchange = () => {
+      if (gs.value) genreOf[i.name] = gs.value; else delete genreOf[i.name];
+      LS.set('mico.genres', genreOf); delete infoCache[i.name];
+      const ni = info(i.name); if (libBuilt) buildLibrary(); openViewer(ni, vFrom && document.contains(vFrom) ? vFrom : $('libGrid').querySelector(`.game[data-name="${CSS.escape(i.name)}"] .boxWrap`));
+    };
+    gl.append(gs);
+    const brm = el('button', 'btn', '&#128465; Remove'); brm.title = 'Remove from the Library';
+    brm.onclick = () => removeGame(i);
     if (!i.manual) { bm.disabled = true; bm.style.opacity = 0.45; bm.title = 'This game has no manual'; }
     bp.onclick = () => {
       const r = rectOf(box3d.querySelector('.f'));
@@ -736,7 +972,7 @@
       if (vFrom && tab === 'library') favFromLibrary(i, vFrom); else { setFav(i.name, true); renderShelf(); }
     };
     bm.onclick = () => openManual(i);
-    acts.append(bp, bf, bm);
+    acts.append(bp, bf, bm, gl, brm);
     openModal('viewer');
   }
   function navOn(k) { for (const b of $('boxNav').children) b.classList.toggle('on', b.dataset.v === k); }
@@ -791,10 +1027,21 @@
     p.innerHTML = `<div class="hdr"><span>${esc(book.title)}</span><span>Instruction booklet</span></div>${book.pages[k]}<div class="num">${k + 1}</div>`;
     return p;
   }
+  // a page whose text runs into the page number gets a slightly smaller type (down to 12px)
+  function fitPage(p) {
+    const num = p.querySelector('.num'); if (!num) return;
+    const last = () => { let e = num.previousElementSibling; return e && !e.classList.contains('hdr') ? e : null; };
+    for (let fs = 15; fs > 12; fs -= 0.5) {
+      const e = last(); if (!e) return;
+      if (e.offsetTop + e.offsetHeight <= num.offsetTop - 6) return;
+      p.style.fontSize = (fs - 0.5) + 'px';
+    }
+  }
   function renderSpread() {
     const b = $('book'); b.innerHTML = '';
     if (book.single) b.append(pageEl(book.at, 'right'));
     else b.append(pageEl(book.at, 'left'), pageEl(book.at + 1, 'right'));
+    for (const p of b.children) fitPage(p);
     const per = book.single ? 1 : 2;
     $('pgInfo').textContent = book.single ? `Page ${book.at + 1} of ${book.pages.length}` : `Pages ${book.at + 1}–${Math.min(book.at + 2, book.pages.length)} of ${book.pages.length}`;
     $('pgPrev').disabled = book.at === 0; $('pgNext').disabled = book.at + per >= book.pages.length;
@@ -809,12 +1056,32 @@
     if (to < 0 || to >= book.pages.length) return;
     if (book.single) { book.at = to; renderSpread(); return; }
     book.busy = true;
-    const b = $('book'), [L, R] = b.children, pw = R.offsetWidth;
-    const t = el('div', 'turn'); Object.assign(t.style, { width: pw + 'px', height: R.offsetHeight + 'px' });
-    if (dir > 0) { t.append(pageEl(book.at + 1, 'right'), Object.assign(pageEl(to, 'left back'), {})); b.replaceChild(pageEl(to + 1, 'right'), R); }
-    else { t.style.left = '0'; t.style.right = 'auto'; t.style.transformOrigin = 'right center'; t.append(pageEl(book.at, 'left'), pageEl(to + 1, 'right back')); b.replaceChild(pageEl(to, 'left'), L); }
-    b.append(t);
-    await anim(t, [{ transform: 'rotateY(0)' }, { transform: `rotateY(${dir > 0 ? -180 : 180}deg)` }], { duration: 650, easing: 'cubic-bezier(.4,.1,.3,1)' });
+    const b = $('book'), [L, R] = b.children, pw = R.offsetWidth, ph = R.offsetHeight;
+    // A 3D page turn without nested 3D (no preserve-3d, no backface-visibility, no parent perspective,
+    // which the book's shadow filter flattens in some browsers): the leaf is two flat faces, each with
+    // its own perspective() rotateY(). The front lifts off and stands on edge at the spine (90deg),
+    // then the back comes down from the edge onto the other side.
+    const leaf = (page, onRight) => {
+      const t = el('div', 'turn'); t.append(page);
+      Object.assign(t.style, { width: pw + 'px', height: ph + 'px', left: onRight ? 'auto' : '0', right: onRight ? '0' : 'auto',
+        transformOrigin: onRight ? 'left center' : 'right center' });
+      const d = el('div', 'shade'); page.append(d); t.shade = d;
+      return t;
+    };
+    let front, back;
+    if (dir > 0) { front = leaf(pageEl(book.at + 1, 'right'), true); back = leaf(pageEl(to, 'left'), false); b.replaceChild(pageEl(to + 1, 'right'), R); }
+    else { front = leaf(pageEl(book.at, 'left'), false); back = leaf(pageEl(to + 1, 'right'), true); b.replaceChild(pageEl(to, 'left'), L); }
+    const P = 'perspective(1800px) ', up = dir > 0 ? -90 : 90;   // the free edge comes towards the reader
+    back.style.visibility = 'hidden'; back.style.transform = P + `rotateY(${-up}deg)`;
+    b.append(front, back);
+    for (const p of [...front.children, ...back.children, ...b.children]) if (p.classList.contains('page')) fitPage(p);
+    await Promise.all([
+      anim(front, [{ transform: P + 'rotateY(0deg)' }, { transform: P + `rotateY(${up}deg)` }], { duration: 340, easing: 'cubic-bezier(.45,.05,.8,.6)' }),
+      anim(front.shade, [{ opacity: 0 }, { opacity: 0.5 }], { duration: 340, easing: 'ease-in' })]);
+    front.style.visibility = 'hidden'; back.style.visibility = '';
+    await Promise.all([
+      anim(back, [{ transform: P + `rotateY(${-up}deg)` }, { transform: P + 'rotateY(0deg)' }], { duration: 340, easing: 'cubic-bezier(.2,.4,.55,.95)' }),
+      anim(back.shade, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 340, easing: 'ease-out' })]);
     book.at = to; renderSpread(); book.busy = false;
   }
   $('pgPrev').onclick = () => turn(-1);
@@ -831,8 +1098,9 @@
   const hash = location.hash.slice(1);
   let first = ['home', 'library', 'dev'].includes(hash) ? hash : params.has('play') ? 'home' : params.has('dev') ? 'dev' : LS.get('mico.tab', 'home');
   showTab(first);
+  setView(LS.get('mico.view', 'tv') === 'bare' ? 'bare' : 'tv');
   const want = params.get('play');
-  if (want && SRC[want] != null) {
+  if (want && has(want)) {
     const i = info(want), rom = romOf(want);
     if (rom) {
       const node = nodeOf(i); layer.append(node); slotNode = node; slotInfo = i;
@@ -840,6 +1108,7 @@
       APP.setCart({ name: want, title: i.title, rom, info: i }); addRecent(want); renderShelf();
     }
   }
+  if (!APP.powered) APP.power(true);          // the console is on when the page opens
   APP.emit();
   APP.fitScreen();
   requestAnimationFrame(() => APP.fitScreen());

@@ -4,7 +4,7 @@
   'use strict';
 
   // Engine version (semver). Bump it for every published kit: the updater compares it.
-  const VERSION = '4.2.2';
+  const VERSION = '4.2.3';
 
   // ---- Hardware constants ------------------------------------------------
   const MEM_SIZE = 0x4000;          // 16 KB address space (upper bits ignored)
@@ -75,19 +75,19 @@
   ];
   const BOOT_WIDTHS = [5, 3, 5, 5];
   // ---- License ------------------------------------------------------------
-  // Every cartridge must contain a 51-byte license block issued by the publisher, one per licensee:
-  //   "MC" (2 bytes), licensee id (1 byte), e (16 bytes), s (32 bytes)
+  // Every cartridge must contain a 51-byte license block issued by the publisher for that game:
+  //   "MC" (2 bytes), $FF (1 byte), e (16 bytes), s (32 bytes)
   // (e, s) is a Schnorr signature over the Ed25519 curve with a 128-bit challenge. The console holds
   // only the public key, so it can check a license but nobody can make one without the publisher's
   // private key. Otherwise the logo comes to the middle, no sound plays and the console stops there.
   // Do not try to forge, brute-force or patch this: ask the publisher for a license.
   const LICENSE_PUB = '042da3dcc9adfd9d5d9d2373d16f2649ed1d54b9d0180de90a578cbf9c17588d';
-  const LICENSE_REVOKED = [];             // licensee ids whose license leaked; listed here, refused
   const LICENSE_LEN = 51, LICENSE_TAG = 'MICO license v1';
-  // Licensee id $FF is reserved for cart-bound licenses, made for one exact cartridge (the public
-  // examples). Their signature also covers SHA-256 of the whole ROM with the license bytes zeroed, so
-  // the block only unlocks the console for that cartridge, byte for byte. Copied into anything else it
-  // no longer verifies and the console treats the cartridge as a pirate copy.
+  // A license is made for one exact cartridge: the signature also covers SHA-256 of the whole ROM with
+  // the license bytes zeroed, so the block only unlocks the console for that cartridge, byte for byte.
+  // Copied into anything else, or left in a changed game, it no longer verifies and the console treats
+  // the cartridge as a pirate copy. The third byte is always $FF (LICENSE_CART); blocks with another
+  // value there (the per-person licenses of MICO 4.0 - 4.2) are no longer accepted.
   const LICENSE_CART = 0xFF, CART_TAG = 'MICO cart v1';
   const lic = (() => {
     const P = 2n ** 255n - 19n, L = 2n ** 252n + 27742317777372353535851937790883648493n;
@@ -172,24 +172,23 @@
     }
     return { P, L, BASE, ZERO, add, mul, encode, decode, le, sha256, challenge, cartExtra, verify };
   })();
-  // Finds a valid license block: { id, offset, revoked, bound } or null. When there is no valid block
-  // but a cart-bound one that fails (an example's license copied into another cartridge, or a forged
-  // one), it returns { id: 255, offset, copied: true }.
+  // Finds a valid license block: { id: 255, offset, bound: true } or null. When there is no valid block
+  // but one that fails (a license copied from another cartridge, a changed game, or a forged one), it
+  // returns { id: 255, offset, copied: true }.
   function licenseInfo(rom) {
     let copied = null;
     for (let i = 0; i + LICENSE_LEN <= rom.length; i++) {
-      if (rom[i] !== 0x4D || rom[i + 1] !== 0x43 || rom[i + 50] > 0x10) continue;   // "MC", s < 2^253 quick test
-      const id = rom[i + 2];
-      if (lic.verify(rom, i)) return { id, offset: i, revoked: LICENSE_REVOKED.includes(id), bound: id === LICENSE_CART };
-      if (id === LICENSE_CART && !copied) copied = { id, offset: i, copied: true };
+      if (rom[i] !== 0x4D || rom[i + 1] !== 0x43 || rom[i + 2] !== LICENSE_CART || rom[i + 50] > 0x10) continue;   // "MC" $FF, s < 2^253 quick test
+      if (lic.verify(rom, i)) return { id: LICENSE_CART, offset: i, bound: true };
+      if (!copied) copied = { id: LICENSE_CART, offset: i, copied: true };
     }
     return copied;
   }
-  function hasLicense(rom) { const l = licenseInfo(rom); return !!l && !l.revoked && !l.copied; }
-  // 'ok', 'none' (no license block: NO LICENSE screen) or 'pirate' (a copied or revoked license)
-  function licenseState(rom) { const l = licenseInfo(rom); return !l ? 'none' : l.revoked || l.copied ? 'pirate' : 'ok'; }
+  function hasLicense(rom) { const l = licenseInfo(rom); return !!l && !l.copied; }
+  // 'ok', 'none' (no license block: NO LICENSE screen) or 'pirate' (a license that is not this cartridge's)
+  function licenseState(rom) { const l = licenseInfo(rom); return !l ? 'none' : l.copied ? 'pirate' : 'ok'; }
   // 3x5 letters for the lockout screens
-  const LOCK_FONT = { A: 0x7BED, C: 0x7927, E: 0x79E7, I: 0x7497, L: 0x4927, N: 0x6B6D, O: 0x7B6F, P: 0x7BE4, R: 0x7BF5, S: 0x79CF, T: 0x7492 };
+  const LOCK_FONT = { D: 0x6B6E, M: 0x5F6D, V: 0x5B6A, A: 0x7BED, C: 0x7927, E: 0x79E7, I: 0x7497, L: 0x4927, N: 0x6B6D, O: 0x7B6F, P: 0x7BE4, R: 0x7BF5, S: 0x79CF, T: 0x7492 };
   const BOOT_SLIDE = 40, BOOT_HOLD = 86, BOOT_END = 96, BOOT_Y = 60;
   // logo color ramp (per glyph row): cyan -> sky -> blue -> purple; hue*5+brightness+4
   const BOOT_RAMP = [7 * 5 + 4, 7 * 5 + 3, 8 * 5 + 3, 9 * 5 + 3, 9 * 5 + 2, 10 * 5 + 2, 10 * 5 + 1].map(v => v + 4);
@@ -240,7 +239,8 @@
       this.bootSkip = false;
       this.licensed = true;
       this.halted = false;                // license lockout: logo frozen in the middle
-      this.pirate = false;                // copied or revoked license: glitch screen with PIRATE
+      this.pirate = false;                // a license that is not this cartridge's: glitch screen with PIRATE
+      this.devBoot = false;               // unlicensed cartridge started in dev mode (editor build)
       // resource metrics (for the developer panel; not part of the hardware)
       this.ramTouched = new Uint8Array(RAM_END);
       this.ramUsed = 0;                   // RAM bytes written at least once (excluding the stack)
@@ -317,10 +317,14 @@
     }
 
     // Starts the boot screen (used by the browser; tests start directly with the cartridge).
-    startBoot() {
+    // Dev mode (opts.dev: a build from the editor) runs any cartridge, licensed or not, and marks
+    // the boot with DEV MODE. On the console itself (Home / Library) a cartridge needs a license.
+    startBoot(opts = {}) {
       this.reset(); this.bootT = 0;
       const st = licenseState(this.rom);
-      this.licensed = st === 'ok'; this.pirate = st === 'pirate'; this.lockT = 0; this.glitch = 0x5EED;
+      this.devBoot = !!opts.dev && st !== 'ok';
+      this.licensed = st === 'ok' || this.devBoot; this.pirate = !this.devBoot && st === 'pirate';
+      this.lockT = 0; this.glitch = 0x5EED;
     }
     get booting() { return this.bootT >= 0; }
 
@@ -333,7 +337,7 @@
       } else if (this.buttons) this.bootSkip = true;
       else if (this.bootSkip && this.bootT > 4) this.bootT = BOOT_END;
       const t = this.licensed ? this.bootT++ : this.bootT, m = this.mem;
-      if (t >= BOOT_END) { this.reset(); this.render(); return; }
+      if (t >= BOOT_END) { const dev = this.devBoot; this.reset(); this.devBoot = dev; this.render(); return; }
       // sound: short low note + long, decaying high note (square wave), with a triangle bass underneath
       const snd = (ch, note, vol, wave, dec) => {
         const b = IO + R_SND + ch * SND_STRIDE;
@@ -379,8 +383,18 @@
         for (let x = -half; x < half; x++) put((W >> 1) + x, BOOT_Y + 25, shade(2));
       }
       if (this.halted) this.lockScreen(put, P);
+      else if (this.devBoot && t >= BOOT_SLIDE && !fade) this.lockText('DEV MODE', BOOT_Y + 32, 2, P[4 + 2 * 5 + 3], put);
       this.lastCycles = 0;
       this.overrun = false;
+    }
+
+    lockText(str, y, sc, col, put) {     // centred 3x5 text, scaled by sc
+      const x0 = (W - (str.length * 4 - 1) * sc) >> 1;
+      [...str].forEach((ch, k) => {
+        const g = LOCK_FONT[ch]; if (!g) return;
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g >> (14 - r * 3 - c) & 1)
+          for (let dy = 0; dy < sc; dy++) for (let dx = 0; dx < sc; dx++) put(x0 + (k * 4 + c) * sc + dx, y + r * sc + dy, col);
+      });
     }
 
     // Lockout screens, drawn over the frozen logo. NO LICENSE: the text blinks in under the logo.
@@ -388,14 +402,7 @@
     lockScreen(put, P) {
       const t = this.lockT++, scr = this.screen;
       const rnd = () => { let s = this.glitch; s ^= s << 7; s &= 0xFFFF; s ^= s >> 9; s ^= s << 8; s &= 0xFFFF; this.glitch = s || 1; return s; };
-      const text = (str, y, sc, col) => {
-        const x0 = (W - (str.length * 4 - 1) * sc) >> 1;
-        [...str].forEach((ch, k) => {
-          const g = LOCK_FONT[ch]; if (!g) return;
-          for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g >> (14 - r * 3 - c) & 1)
-            for (let dy = 0; dy < sc; dy++) for (let dx = 0; dx < sc; dx++) put(x0 + (k * 4 + c) * sc + dx, y + r * sc + dy, col);
-        });
-      };
+      const text = (str, y, sc, col) => this.lockText(str, y, sc, col, put);
       if (!this.pirate) {
         if (t > 20 && (t < 60 || (t >> 4) & 1)) text('NO LICENSE', BOOT_Y + 40, 2, P[3]);
         return;
@@ -725,7 +732,7 @@
 
   const api = {
     VERSION, MICO, W, H, FPS, CYCLES_PER_FRAME, MEM_SIZE, IO, RASTER, NT, NT_COLS, NT_ROWS, ATTR, SCREEN_END, ROM, ROM_SIZE, RAM_END,
-    PALETTE_RGB, HUE_NAMES, SND_COUNT, SPR_COUNT, LINE_UNITS, LICENSE_LEN, LICENSE_REVOKED, LICENSE_CART, hasLicense, licenseInfo, licenseState, licCrypto: lic,
+    PALETTE_RGB, HUE_NAMES, SND_COUNT, SPR_COUNT, LINE_UNITS, LICENSE_LEN, LICENSE_CART, hasLicense, licenseInfo, licenseState, licCrypto: lic,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MICOHW = api;
