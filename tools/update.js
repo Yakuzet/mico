@@ -7,8 +7,9 @@
 //   node tools/update.js --ack      mark the last update as handled (carts re-checked)
 //   node tools/update.js --hook     for Claude Code's SessionStart hook (prints JSON only when needed)
 //
-// What it updates: the engine files listed in mico-version.json (mico.js, asm.js, index.html, the
-// launchers, docs, tools). It never touches your own carts. The example carts (carts/hello.asm,
+// What it updates: the engine files listed in mico-version.json (mico.js, asm.js, the MICO app's
+// source in native/ and its assets/, the launcher, docs, tools). The app is rebuilt the next time
+// MICO.cmd starts it. It never touches your own carts. The example carts (carts/hello.asm,
 // carts/starter.asm) are only replaced if you never changed them; otherwise the new version is
 // written next to yours as <name>.asm.new.
 //
@@ -67,7 +68,7 @@ function isSourceProject(dir = KIT) {
 // ---------------------------------------------------------------- hashing
 
 // Text files are hashed with CRLF turned into LF, so a git checkout with autocrlf still matches.
-const TEXT = /\.(js|json|html|md|cmd|asm|txt|sh)$|(^|\/)\.gitignore$/i;
+const TEXT = /\.(js|json|html|md|cmd|asm|txt|sh|cs|xaml|csproj|sln|hlsl|ps1)$|(^|\/)\.gitignore$/i;
 function hashOf(buf, rel) {
   if (TEXT.test(rel)) buf = Buffer.from(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
   return crypto.createHash('sha256').update(buf).digest('hex');
@@ -89,7 +90,10 @@ function pathProblem(p, kind) {
   if (!DOT_FILES.has(p) && !segs.every(s => SEG.test(s))) return 'has characters or hidden parts that are not allowed';
   const top = segs.length === 1;
   const okPlace = {
-    engine: (top && /\.(js|html|md|cmd|ico|json|txt|sh)$/.test(p)) || (segs.length === 2 && segs[0] === 'tools' && /\.js$/.test(p)) || p === '.gitignore',
+    engine: (top && /\.(js|html|md|cmd|ico|json|txt|sh)$/.test(p)) || (segs.length === 2 && segs[0] === 'tools' && /\.js$/.test(p)) || p === '.gitignore' ||
+      // the MICO app: its source (built by MICO.cmd, never bin/ or obj/) and what it reads at run time
+      (segs[0] === 'native' && segs.length >= 3 && segs.length <= 5 && !segs.some(s => /^(bin|obj)$/i.test(s)) && /\.(cs|xaml|csproj|hlsl|ps1)$/.test(p)) ||
+      (segs[0] === 'assets' && segs.length >= 2 && segs.length <= 3 && /\.(json|mp3|md)$/.test(p)),
     generated: p === 'examples.js',
     example: segs.length === 2 && segs[0] === 'carts' && /\.asm$/.test(p),
     config: p === '.claude/settings.json' || p === '.claude/launch.json',
@@ -181,6 +185,12 @@ function crossedMigrations(m, from) {
   return (m.migrations || []).filter(x => SEMVER.test(x.to) && cmpVer(x.to, from) > 0 && cmpVer(x.to, m.version) <= 0)
     .sort((a, b) => cmpVer(a.to, b.to));
 }
+// Update levels: X.0.0 is a major update, X.Y.0 a normal update, X.Y.Z a patch.
+function levelOf(v) { const p = String(v).split('.').map(Number); return p[2] ? 'patch' : p[1] ? 'normal update' : 'major update'; }
+function levelBetween(from, to) {
+  const a = String(from).split('.').map(Number), b = String(to).split('.').map(Number);
+  return a[0] !== b[0] ? 'major update' : a[1] !== b[1] ? 'normal update' : 'patch';
+}
 function indent(text, pad = '    ') { return String(text).trim().split(/\r?\n/).map(l => pad + l).join('\n'); }
 
 async function status(timeoutMs = 10000) {
@@ -208,8 +218,8 @@ function describe(s) {
   else if (s.error) lines.push(`MICO ${s.local} installed. Could not check for updates (${s.error}). That is fine offline.`);
   else if (!s.update) lines.push(`MICO ${s.local} is up to date (latest published: ${s.latest}).`);
   else {
-    lines.push(`MICO ${s.latest} is available (${s.date || 'new'}); you have ${s.local}.`);
-    for (const n of s.notes) lines.push(`  ${n.version}${n.date ? ' (' + n.date + ')' : ''}${n.breaking ? '  [BREAKING]' : ''}\n${indent(n.text)}`);
+    lines.push(`MICO ${s.latest} is available: ${levelBetween(s.local, s.latest)} (${s.date || 'new'}); you have ${s.local}.`);
+    for (const n of s.notes) lines.push(`  ${n.version}${n.date ? ' (' + n.date + ')' : ''}  [${levelOf(n.version).toUpperCase()}]${n.breaking ? ' [BREAKING]' : ''}\n${indent(n.text)}`);
     for (const x of s.migrations) lines.push(`  Migration to ${x.to}:\n${indent(x.text)}`);
     lines.push('Update with:  node tools/update.js --yes   (replaced files are backed up, your carts are not touched)');
   }
@@ -531,6 +541,11 @@ async function applyFiles(m, from, log, stage) {
       fs.rmSync(path.join(KIT, f.path));
       log(`  removed ${f.path} (no longer part of MICO, kept in the backup)`);
     }
+    // the generated examples.js of the browser kits (before the app): gone once nothing lists it
+    if (old && Array.isArray(old.files) && old.files.some(f => f.path === 'examples.js') && !nowPaths.has('examples.js') && fs.existsSync(path.join(KIT, 'examples.js'))) {
+      fs.rmSync(path.join(KIT, 'examples.js'));
+      log('  removed examples.js (the MICO app reads carts/ itself)');
+    }
     backup(MANIFEST); saveRecord(dir, rec);
     writeAtomic(path.join(KIT, MANIFEST), Buffer.from(JSON.stringify(m, null, 1) + '\n'));
     for (const s of skipped) log(`  ${s}: you deleted it, left it deleted`);
@@ -594,9 +609,9 @@ async function apply(opts, log = console.log) {
       breaking: notes.some(n => n.breaking) || migrations.length > 0, migrations, newFiles: r.newFiles, localEdits: r.localEdits };
     fs.writeFileSync(path.join(KIT, PENDING), JSON.stringify(pending, null, 1));
     markSeen(to);
-    log(`\nMICO updated: ${realFrom} -> ${to}. Backup: ${BACKUP_DIR}/${r.backup}/ (undo with: node tools/update.js --rollback)`);
+    log(`\nMICO updated (${levelBetween(realFrom, to)}): ${realFrom} -> ${to}. Backup: ${BACKUP_DIR}/${r.backup}/ (undo with: node tools/update.js --rollback)`);
     if (r.localEdits.length) log(`Hand edits to engine files were replaced (copies in the backup): ${r.localEdits.join(', ')}`);
-    if (notes.length) log('\nWhat changed:\n' + notes.map(n => `  ${n.version}${n.breaking ? '  [BREAKING]' : ''}\n${indent(n.text)}`).join('\n'));
+    if (notes.length) log('\nWhat changed:\n' + notes.map(n => `  ${n.version}  [${levelOf(n.version).toUpperCase()}]${n.breaking ? ' [BREAKING]' : ''}\n${indent(n.text)}`).join('\n'));
     if (migrations.length) log('\nMigration notes (check your carts):\n' + migrations.map(x => `  to ${x.to}:\n${indent(x.text)}`).join('\n'));
     log('\nNext: re-check every cart with  node tools/check.js carts/<name>.asm  and then run  node tools/update.js --ack');
     return { updated: true, from: realFrom, to, ...r, breaking: pending.breaking };

@@ -1,0 +1,53 @@
+<Window x:Class="Mico.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Mico.App.Views"
+        xmlns:sh="clr-namespace:Mico.App.Shell"
+        xmlns:c="clr-namespace:Mico.App.Controls"
+        Title="MICO: Mini Entertainment Computer" Icon="mico.ico"
+        Width="1280" Height="860" MinWidth="640" MinHeight="480" Background="#3B1C71"
+        FontFamily="{StaticResource Ui}" FontSize="14" Foreground="{StaticResource Fg}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+    <Grid x:Name="Root">
+        <!-- body background: linear-gradient(bgAngle, bg1, bg2 62%, bg3) and the pattern over it -->
+        <Rectangle x:Name="Bg" IsHitTestVisible="False"/>
+        <Rectangle x:Name="Pattern" IsHitTestVisible="False" Opacity="0.9"/>
+
+        <DockPanel x:Name="Shell">
+            <ContentControl x:Name="UpdateHost" DockPanel.Dock="Top"/>
+            <!-- header: logo + tabs on the left, a line under it -->
+            <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="22,10">
+                <DockPanel>
+                    <sh:MicoLogo x:Name="Logo" DockPanel.Dock="Left" Margin="0,0,22,0"/>
+                    <Button x:Name="SettingsButton" DockPanel.Dock="Right" Style="{StaticResource SettingsBtn}" Content="Settings" ToolTip="Settings" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton x:Name="TabHome" Style="{StaticResource TabBtn}" Tag="{StaticResource Pink}" Content="Home" GroupName="tabs"/>
+                        <RadioButton x:Name="TabLibrary" Style="{StaticResource TabBtn}" Tag="{StaticResource Cyan}" Content="Library" GroupName="tabs"/>
+                        <Border Width="2" Margin="16,7" CornerRadius="1" Background="#52FFFFFF" BorderBrush="#33000000" BorderThickness="0,0,1,0"/>
+                        <RadioButton x:Name="TabDev" Style="{StaticResource TabBtn}" Tag="{StaticResource Lime}" Content="Dev" GroupName="tabs"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Rectangle DockPanel.Dock="Top" Height="1" Fill="#2E000000" Margin="0,0,0,-1" Panel.ZIndex="1" IsHitTestVisible="False"/>
+            <!-- footer: the console's name, bottom left -->
+            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="22,5,22,7">
+                <StackPanel Orientation="Horizontal">
+                    <c:SpacedText x:Name="FootTitle" Text="MICO: Mini Entertainment Computer" Upper="True" Spacing="1.5" FontSize="11" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="FootVer" FontSize="11" Foreground="{StaticResource Dim}" Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="MICO engine version"/>
+                </StackPanel>
+            </Border>
+            <Grid x:Name="Pages">
+                <v:HomeView x:Name="HomePage"/>
+                <v:LibraryView x:Name="LibraryPage" Visibility="Collapsed"/>
+                <v:DevView x:Name="DevPage" Visibility="Collapsed"/>
+            </Grid>
+        </DockPanel>
+
+        <!-- cartridges in flight between views -->
+        <Canvas x:Name="Fx" IsHitTestVisible="False"/>
+        <!-- dialogs (Settings, What's new) -->
+        <Grid x:Name="ModalHost"/>
+        <!-- fullscreen picture -->
+        <Grid x:Name="FsHost" Background="Black" Visibility="Collapsed"/>
+    </Grid>
+</Window>

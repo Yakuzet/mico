@@ -23,11 +23,11 @@ If you don't, this tutorial covers what you need.
 
 ## 1. Running the console
 
-1. Install Python 3 (it is only used as a tiny local web server).
-2. Double-click `MICO.cmd`. It starts the server and opens the cartridge shelf. Click a cartridge
+1. Install the .NET 9 SDK (it builds the MICO app) and Node.js (it runs the tools).
+2. Double-click `MICO.cmd`. It builds the MICO app when needed and starts it. Click a cartridge
    to play it.
-3. To write code, open `http://127.0.0.1:8088/index.html` instead and pick the **Dev** tab. Write code on the left and press
-   **Ctrl+Enter** to assemble and run. Click the screen so it gets the keys.
+3. To write code, pick the **Dev** tab. Write code on the left and press **Ctrl+Enter** to
+   assemble and run. Click the screen so it gets the keys.
 
 Keys: arrows or WASD, **Z** = A, **X** = B, **P** = pause, **F** = fullscreen. Gamepads work too.
 
@@ -305,7 +305,7 @@ table of notes and write one every few frames.
 
 Every read of `RND` gives a new random byte. `AND #127` limits it to 0-127, then add an offset.
 
-## 12. Checking your game without the browser
+## 12. Checking your game without the app
 
 ```powershell
 node tools/check.js carts/mygame.asm --frames 120 --png shot.png --hold right+a
@@ -315,8 +315,8 @@ This assembles the cartridge, tells you its size and whether the license line is
 headless (holding the given buttons) and saves a screenshot. Use it to catch crashes, slowdown and
 a full cartridge. It needs Node.js.
 
-To put your game on the cartridge shelf, save it as `carts/<name>.asm` and run
-`node tools/build.js`.
+To put your game on the cartridge shelf, save it as `carts/<name>.asm`: MICO shows it in the
+Library the next time it starts.
 
 ## 13. Making it fit: the art of 8 KB
 

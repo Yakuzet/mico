@@ -4,3 +4,7 @@
 .mico-seen.json
 .mico-update.lock
 *.mico-tmp-*
+
+# build output of the MICO app (MICO.cmd builds it)
+native/**/bin/
+native/**/obj/

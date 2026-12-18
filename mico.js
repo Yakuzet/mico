@@ -4,7 +4,7 @@
   'use strict';
 
   // Engine version (semver). Bump it for every published kit: the updater compares it.
-  const VERSION = '4.2.3';
+  const VERSION = '5.0.0';
 
   // ---- Hardware constants ------------------------------------------------
   const MEM_SIZE = 0x4000;          // 16 KB address space (upper bits ignored)

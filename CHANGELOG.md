@@ -3,6 +3,44 @@
 Newest first. `node tools/update.js --check` shows the entries newer than your version, and the
 update bar in the editor shows them under "What's new".
 
+## 5.0.0 - 2026-12-18
+
+- **MICO is now a Windows desktop app.** The browser page is gone: double-click `MICO.cmd` and MICO
+  opens in its own window. The app comes as source (C# / WPF, in `native/`); `MICO.cmd` builds it
+  the first time (a few seconds) and after every update, so you need the **.NET 9 SDK**
+  (dotnet.microsoft.com/download) next to Node.js. Home, Library and Dev work as before.
+- The console itself is unchanged: every cartridge assembles and runs exactly as in 4.2.3, and the
+  app's core is checked against `mico.js` instruction by instruction.
+- **Console sounds:** POWER, RESET and EJECT, the TV switching on and off, a cartridge sliding in
+  and out, the game box and the manual's pages have real recorded sounds (CC0, credits in
+  `assets/sfx/CREDITS.md`). They follow the volume; **Settings > Console sounds** turns them off.
+- **Volume** slider on Home under Size: 0 shows *Muted*; click the label (or double-click the
+  slider) to mute and unmute.
+- **CRT:** a new picture tube simulation with a phosphor mask that comes out closer the bigger the
+  picture (in fullscreen you can see the red, green and blue dots), and on a 120 Hz or faster
+  monitor a rolling scan like a real tube.
+- **Update levels:** every update says how big it is: X.0.0 is a **major update**, X.Y.0 a **normal
+  update**, X.Y.Z a **patch**. The update bar, the What's new window, Settings > Updates and
+  `tools/update.js` show it next to the version.
+- `MICO.cmd --play <name>` starts with a cartridge in the slot; `--library` / `--dev` open a tab.
+- Settings, favorites and added `.mico` files are kept in `%APPDATA%\MICO`. Those of the browser
+  version are not carried over: set them again once.
+
+### Breaking
+
+- The browser version is removed: `index.html`, `ui.js`, `tools/serve.js` and the other page files
+  are gone, and MICO needs the .NET 9 SDK to build the app. **Coming from 4.2.3, download the new
+  kit** (`MICO.zip` from the latest release) instead of updating in place: the 4.2.3 updater can't
+  install the app. Copy your `carts/` folder into the new kit.
+
+### Migration
+
+Nothing changes in the hardware or the assembler: carts need no changes. Open MICO with `MICO.cmd`
+(not a browser). If `MICO.cmd` says that `dotnet` is missing, tell the user to install the .NET 9
+SDK. If the user still has a 4.2.3 kit, tell them to download the 5.0.0 kit and copy their
+`carts/` folder (with each cart's folder of box art) into it; an update in place stops with an
+error. The engine files now include `native/` and `assets/`: never edit them by hand.
+
 ## 4.2.3 - 2026-12-18
 
 - **Dev mode:** make games without a license. Assemble & run in the Dev tab starts any cartridge,

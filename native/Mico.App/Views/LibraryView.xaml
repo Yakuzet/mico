@@ -1,0 +1,39 @@
+<UserControl x:Class="Mico.App.Views.LibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lib="clr-namespace:Mico.App.Library"
+             FontFamily="Trebuchet MS, Segoe UI" FontSize="14" Foreground="#f6f1ff">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/MICO;component/Library/LibraryStyles.xaml"/>
+    </UserControl.Resources>
+    <!-- #library: boxed cartridges (padding 6px 22px 0) -->
+    <DockPanel Margin="22,6,22,0">
+        <!-- .libHead -->
+        <DockPanel DockPanel.Dock="Top" Margin="4,8,4,14" LastChildFill="False">
+            <lib:LetterText DockPanel.Dock="Left" Text="Library" FontSize="26" FontWeight="Black" Spacing="1" Shadow="#4D000000" ShadowOffset="0,3" VerticalAlignment="Center"/>
+            <TextBlock DockPanel.Dock="Left" x:Name="Count" Margin="12,0,0,0" Foreground="{StaticResource Dim}" FontWeight="Bold" VerticalAlignment="Center"/>
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                <RadioButton x:Name="FilterAll" Style="{StaticResource Chip}" Content="All" GroupName="libFilter" IsChecked="True" Checked="Filter_Checked"/>
+                <RadioButton x:Name="FilterFav" Style="{StaticResource Chip}" Content="&#9733; Favorites" GroupName="libFilter" Margin="6,0,0,0" Checked="Filter_Checked"/>
+            </StackPanel>
+            <ComboBox DockPanel.Dock="Left" x:Name="Genre" Style="{StaticResource Sel}" Margin="12,0,0,0" MinWidth="155" ToolTip="Show one genre" SelectionChanged="Genre_Changed"/>
+            <Button DockPanel.Dock="Right" x:Name="AddBtn" Style="{StaticResource BtnHot}" Margin="12,0,0,0" Content="&#65291; Add .mico file" ToolTip="Add .mico or .asm files to the Library (kept on this computer)" Click="Add_Click" VerticalAlignment="Center"/>
+            <Button DockPanel.Dock="Right" x:Name="OpenBtn" Style="{StaticResource Btn}" Margin="12,0,0,0" Content="Open .mico file" ToolTip="Play a .mico or .asm file once, without adding it to the Library" Click="Open_Click" VerticalAlignment="Center"/>
+            <ComboBox DockPanel.Dock="Right" x:Name="Sort" Style="{StaticResource Sel}" Margin="12,0,0,0" MinWidth="143" ToolTip="Sort" SelectionChanged="Sort_Changed">
+                <ComboBoxItem Tag="az" IsSelected="True">Sort: A–Z</ComboBoxItem>
+                <ComboBoxItem Tag="genre">Sort: Genre</ComboBoxItem>
+                <ComboBoxItem Tag="dev">Sort: Developer</ComboBoxItem>
+                <ComboBoxItem Tag="size">Sort: Size</ComboBoxItem>
+            </ComboBox>
+            <TextBox DockPanel.Dock="Right" x:Name="Search" Style="{StaticResource Search}" Tag="Search games…" Width="210" Margin="12,0,0,0" VerticalAlignment="Center" TextChanged="Search_Changed"/>
+            <Button DockPanel.Dock="Right" x:Name="Restore" Style="{StaticResource BtnSm}" Margin="12,0,0,0" Content="Show removed" ToolTip="Bring back the games you removed" Visibility="Collapsed" Click="Restore_Click" VerticalAlignment="Center"/>
+        </DockPanel>
+        <!-- #libGrid (padding 10px 8px 40px) -->
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinBar}"/>
+            </ScrollViewer.Resources>
+            <lib:LibraryGrid x:Name="Grid" Margin="8,10,8,40"/>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

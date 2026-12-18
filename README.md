@@ -4,22 +4,19 @@ $\color{gray}{\textsf{Made with AI}}$
 
 ## How to open it
 
+MICO is a Windows desktop app (C# / WPF). It comes as source code and builds itself the first time
+you start it.
+
 1. **Download** `MICO.zip` from the [latest release](../../releases/latest) and unzip it
    (or clone this repository).
-2. Install **Node.js** (LTS, from nodejs.org) if you don't have it: it runs a tiny local web server
-   and the tools. (Python 3 also works for playing, but then updates only work from a terminal.)
-3. **Windows:** double-click `MICO.cmd`. It starts the server and opens the cartridge shelf in your
-   browser. Click a cartridge to play it.
+2. Install the **.NET 9 SDK** (from dotnet.microsoft.com/download) if you don't have it: it builds
+   the app. Install **Node.js** (LTS, from nodejs.org) too: it runs the tools and the updates.
+3. Double-click `MICO.cmd`. It builds the MICO app when needed (a few seconds the first time) and
+   starts it. Click a cartridge to play it.
+4. **To write code**, pick the **Dev** tab: write on the left, press **Ctrl+Enter** to assemble and
+   run, click the screen to give it the keys.
 
-   **macOS / Linux:** open a terminal in the folder and run
-
-   ```sh
-   node tools/serve.js
-   ```
-
-   then open <http://127.0.0.1:8088/MICO.html>.
-4. **To write code**, open <http://127.0.0.1:8088/index.html> and pick the **Dev** tab: write on
-   the left, press **Ctrl+Enter** to assemble and run, click the screen to give it the keys.
+The tools (`node tools/check.js`) also run on macOS and Linux; the app itself needs Windows.
 
 Keys: arrows / WASD, **Z** = A, **X** = B, **P** pause, **F** fullscreen. Gamepads work too.
 
@@ -73,15 +70,12 @@ node tools/check.js carts/mygame.asm --frames 120 --png shot.png
 
 Assembles the cartridge, reports errors, size, CPU use and crashes, and saves a screenshot.
 
-```sh
-node tools/build.js
-```
-
-Adds every `carts/*.asm` to the Library and the editor's examples menu, with its box art.
+Every `carts/*.asm` is in the Library and the Dev tab's examples, with its box art, the next time
+MICO starts: there is nothing to build.
 
 ## The console screen: Home, Library, Dev
 
-`index.html` has three tabs next to the MICO logo:
+The MICO app has three tabs next to the MICO logo:
 
 - **Home**: the MICO (one piece: screen on top, console below) with **POWER** and **RESET** on
   the left, the front cartridge slot in the middle and **EJECT** on the right. On the right side are
@@ -91,20 +85,20 @@ Adds every `carts/*.asm` to the Library and the editor's examples menu, with its
   **Details** adds the full RESOURCES meters of the Dev tab. Both panels can be minimized, resized
   (drag the line between them, or the shelf's left edge) or hidden (`»`). Under the cartridges, **Screen**
   has the quick settings: **TV** / **Screen only** (the picture without the console around it, with
-  Power / Reset / Eject buttons), **Size** (double-click: as big as fits), **CRT** and **Fullscreen**. When the MICO is off its screen is dark; it is on when the page opens.
+  Power / Reset / Eject buttons), **Size** (double-click: as big as fits), **CRT** and **Fullscreen**. When the MICO is off its screen is dark; it is on when the app opens.
 - **Library**: every cartridge as a 3D game box. Hover a box for **Add to favorites** and **Play**
   (the box opens and the cartridge flies to the console or the shelf); click it to turn the box,
   read the back, see the screenshots, pick a genre and open the paper manual. Sort by title, genre,
   developer or size, filter by genre. **Open .mico file** plays a file once; **Add .mico file**
-  keeps it in the Library (in this browser). The trash button removes a game; built-in ones come
+  keeps it in the Library. The trash button removes a game; built-in ones come
   back with **Show removed**.
 - **Dev**: the code editor, the screen, the RESOURCES meters and the developer buttons
-  (assemble and run, pause, examples, download `.mico`, screenshot). Drag the lines between the
+  (assemble and run, pause, examples, download cartridge (`.mico`), screenshot). Drag the lines between the
   editor, the screen, the log and the meters to resize them (double-click: default size).
 
 **Settings** (top right) keep the background colours, the screen scale, the CRT effect (scanlines
-and glow, off by default), the volume and the keys in the browser. `index.html?play=<name>` starts
-with that cartridge in the slot; `#library` / `#dev` open a tab.
+and glow, off by default), the volume and the keys (saved in `%APPDATA%\MICO`).
+`MICO.cmd --play <name>` starts with that cartridge in the slot; `--library` / `--dev` open a tab.
 
 ## Cartridge box art and manual
 
@@ -147,8 +141,7 @@ carts/mygame/art/front.png  back.png  spine.png  label.png  shot1.png ...
   `**bold**`, `*italic*`, `` `code` `` and pictures `![caption](art/shot1.png)`. Text and pictures only.
 - Images are PNG, JPEG, GIF or WebP inside the cart's folder; keep each under ~300 KB.
 
-Run `node tools/build.js` afterwards: it packs the art into `examples.js` next to the code.
-A cartridge without art still gets a box: MICO draws a cover, spine and label in its own palette and
+MICO reads the art when it starts. A cartridge without art still gets a box: MICO draws a cover, spine and label in its own palette and
 takes screenshots by running the game for a few seconds. `carts/hello/` is a complete example.
 
 ## Using Claude
@@ -160,17 +153,22 @@ want. `CLAUDE.md` tells Claude the rules, which docs to read and how to test.
 
 MICO gets new engine versions now and then. You see them in three places:
 
-- the editor shows a bar at the top: **MICO vX available — What's new · Update**. With `MICO.cmd`
-  (Node.js) one press installs it and reloads the page;
+- the app shows a bar at the top: **MICO vX available — What's new · Update**. With Node.js
+  installed one press installs it; **Restart** then rebuilds and starts the new version;
 - Claude tells you at the start of a session and installs it for you (then re-checks your carts);
 - `node tools/update.js --check` in a terminal.
+
+Every update says how big it is: **X.0.0 is a major update** (big changes, read its notes and its
+breaking changes), **X.Y.0 a normal update** (new features), **X.Y.Z a patch** (fixes). The bar, the
+What's new window and the release list in Settings show the level next to the version.
 
 After an update (however it was installed) MICO opens a **What's new** window with the notes of
 every version since the one you had. **Settings > Updates** shows your version, a *Check for
 updates* button and the notes of every release, so you never need to open GitHub to read them.
+After an update by hand, start MICO again with `MICO.cmd`: it rebuilds the app.
 
 To update by hand: `node tools/update.js --yes`. It replaces only the engine files (`mico.js`,
-`asm.js`, `index.html`, docs, tools), checks every download against the SHA-256 in
+`asm.js`, the app's source in `native/` and its `assets/`, docs, tools), checks every download against the SHA-256 in
 `mico-version.json`, backs up what it replaces in `.mico-backup/`, and never touches your carts.
 If you changed `carts/hello.asm` or `carts/starter.asm`, the new version is written next to yours
 as `.asm.new`. `node tools/update.js --rollback` undoes the last update. If you cloned this
@@ -200,15 +198,12 @@ in CLAUDE.md" (it re-checks your carts). After that, updates come by themselves.
 
 | File | Contents |
 |---|---|
-| `mico.js` | The machine: CPU, memory, video, sound (the definition of the hardware) |
+| `mico.js` | The machine: CPU, memory, video, sound (the definition of the hardware; the tools run it) |
 | `asm.js` | The assembler |
-| `index.html` | The console: Home, Library and Dev tabs, screen, sound, input |
-| `ui.js` | The console front-end: shelf, Library boxes, manual reader, cartridge animations |
-| `rig-art.js` | The MICO picture (rendered in Blender) with the positions of its screen, slot and buttons |
+| `MICO.cmd` | Builds the MICO app when needed and starts it |
+| `native/` | The MICO app (C# / WPF): Home, Library and Dev tabs, screen, sound, input. `Mico.Core` is the machine and assembler, exactly like `mico.js` / `asm.js` |
+| `assets/` | What the app shows and plays: the MICO picture (`rig.json`, rendered in Blender) and the console sounds (`sfx/`, credits in `sfx/CREDITS.md`) |
 | `carts/hello/` | HELLO's box art, label, screenshots and manual (`cart.json`): an example of the format |
-| `MICO.html`, `MICO.cmd` | Player shortcut / Windows launcher |
-| `examples.js` | Embedded copy of `carts/` (generated by `node tools/build.js`) |
 | `tools/check.js` | Headless checker and screenshot tool |
 | `tools/update.js` | Engine updater (`--check`, `--yes`, `--rollback`) |
-| `tools/serve.js` | Local server started by `MICO.cmd` (also installs updates from the editor) |
 | `mico-version.json`, `CHANGELOG.md` | Installed version with file hashes / what changed in each version |

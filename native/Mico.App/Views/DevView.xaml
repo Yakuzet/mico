@@ -1,0 +1,167 @@
+<UserControl x:Class="Mico.App.Views.DevView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Trebuchet MS, Segoe UI" FontSize="14" Foreground="#F6F1FF">
+    <!-- DEV: assembler, screen, resources (#dev in index.html) -->
+    <UserControl.Resources>
+        <!-- .panel: translucent card with a soft shadow; the shadow is a sibling so text keeps ClearType -->
+        <Style x:Key="Panel" TargetType="ContentControl">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Grid>
+                            <Border CornerRadius="20" Background="#40000000" Margin="0,10,0,-10">
+                                <Border.Effect><BlurEffect Radius="30" KernelType="Gaussian"/></Border.Effect>
+                            </Border>
+                            <Border CornerRadius="20" Background="{TemplateBinding Background}" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Background" Value="#9E120C28"/>
+        </Style>
+
+        <!-- .devBar button -->
+        <Style x:Key="BarButton" TargetType="ButtonBase">
+            <Setter Property="Foreground" Value="#F6F1FF"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontFamily" Value="Trebuchet MS, Segoe UI Symbol, Segoe UI"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ButtonBase">
+                        <Border x:Name="b" CornerRadius="10" Background="#4D000000" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="11,6" SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center" TextBlock.LineHeight="18.85"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#A7F070"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- .devBar button.primary -->
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
+            <Setter Property="Foreground" Value="#173300"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border CornerRadius="10" Background="#3F7A1A" Margin="0,2,0,-2"/>
+                            <Border x:Name="b" CornerRadius="10" Padding="11,6" SnapsToDevicePixels="True">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#C6FF8A" Offset="0"/><GradientStop Color="#7FD94A" Offset="1"/></LinearGradientBrush>
+                                </Border.Background>
+                                <ContentPresenter VerticalAlignment="Center" TextBlock.LineHeight="18.85"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- #log .err: an assembler error, click goes to its line -->
+        <Style x:Key="ErrLine" TargetType="TextBlock">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#EF7D57"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="Root" Margin="22,0,22,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- devBar -->
+        <ContentControl Style="{StaticResource Panel}" Padding="12,10">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="EditorBtn" Style="{StaticResource BarButton}" ToolTip="Hide/show the code panel" Content="&#8660; Hide editor"/>
+                    <Button x:Name="FsBtn" Style="{StaticResource BarButton}" ToolTip="Fullscreen (F)" Content="&#9974; Fullscreen" Margin="0"/>
+                </StackPanel>
+                <WrapPanel x:Name="BarLeft" VerticalAlignment="Center">
+                    <Button x:Name="RunBtn" Style="{StaticResource PrimaryButton}" ToolTip="Ctrl+Enter" Content="&#9654; Assemble &amp; run"/>
+                    <Button x:Name="PauseBtn" Style="{StaticResource BarButton}" ToolTip="P" Content="&#9208; Pause"/>
+                    <Button x:Name="ResetBtn" Style="{StaticResource BarButton}" Content="&#8634; Reset"/>
+                    <Button x:Name="EjectBtn" Style="{StaticResource BarButton}" ToolTip="Eject cartridge" Content="&#9167; Eject"/>
+                    <ToggleButton x:Name="ExamplesBtn" Style="{StaticResource BarButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="— load example —"/>
+                            <Path Data="M0,0 L4,4 L8,0" Stroke="#F6F1FF" StrokeThickness="1.6" Margin="9,1,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ToggleButton>
+                    <Popup x:Name="ExamplesPop" PlacementTarget="{Binding ElementName=ExamplesBtn}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                           IsOpen="{Binding IsChecked, ElementName=ExamplesBtn, Mode=TwoWay}">
+                        <Border Background="#241A44" BorderBrush="#1FFFFFFF" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,4,0,0" MinWidth="150">
+                            <StackPanel x:Name="ExamplesList"/>
+                        </Border>
+                    </Popup>
+                    <Button x:Name="SaveBtn" Style="{StaticResource BarButton}" Content="Download cartridge (.mico)"/>
+                    <Button x:Name="OpenBtn" Style="{StaticResource BarButton}" Content="Open cartridge"/>
+                    <Button x:Name="ShotBtn" Style="{StaticResource BarButton}" ToolTip="Save the screen as a 192x160 PNG (for cart.json screenshots)" Content="&#128247; Screenshot"/>
+                </WrapPanel>
+            </DockPanel>
+        </ContentControl>
+
+        <!-- devMain: editor | split | devSide -->
+        <Grid x:Name="DevMain" Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="EdCol" Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition x:Name="SideCol" Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ContentControl x:Name="EditorWrap" Style="{StaticResource Panel}" Background="#C7080614" Padding="0"/>
+            <ContentControl x:Name="SplitEdHost" Grid.Column="1" Focusable="False"/>
+            <Grid x:Name="DevSide" Grid.Column="2" MinWidth="320">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <!-- devStageWrap: screen | split | log -->
+                <Grid x:Name="StageWrap">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="180"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <ContentControl x:Name="DevStage" Style="{StaticResource Panel}" Padding="12">
+                        <ScrollViewer x:Name="StageScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                            <Grid x:Name="StageCenter">
+                                <!-- .glass -->
+                                <Border x:Name="Glass" Background="#06060B" CornerRadius="10" BorderBrush="#0A0912" BorderThickness="2" Padding="4"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True">
+                                    <Grid x:Name="ScreenSlot" Background="Black" ClipToBounds="True"/>
+                                </Border>
+                            </Grid>
+                        </ScrollViewer>
+                    </ContentControl>
+                    <ContentControl x:Name="SplitLogHost" Grid.Row="1" Focusable="False"/>
+                    <ContentControl x:Name="DevLogPanel" Grid.Row="2" Style="{StaticResource Panel}" Padding="0,4,0,6" MinHeight="34">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                            <StackPanel>
+                                <StackPanel x:Name="LogBox" Margin="12,10" MinHeight="17" TextBlock.FontFamily="Consolas, Cascadia Mono, Courier New" TextBlock.FontSize="12"/>
+                                <TextBlock x:Name="Regs" Margin="4,0" Foreground="#B7AED6" FontFamily="Consolas, Cascadia Mono, Courier New" FontSize="12" TextWrapping="Wrap" LineHeight="17.4"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </ContentControl>
+                </Grid>
+                <ContentControl x:Name="SplitInfoHost" Grid.Column="1" Focusable="False"/>
+                <!-- info: RESOURCES -->
+                <ContentControl x:Name="Info" Grid.Column="2" Style="{StaticResource Panel}" Padding="0" Width="300" MinWidth="200">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <StackPanel x:Name="InfoStack" Margin="14" TextBlock.FontFamily="Consolas, Cascadia Mono, Courier New" TextBlock.FontSize="12"/>
+                    </ScrollViewer>
+                </ContentControl>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

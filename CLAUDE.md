@@ -1,7 +1,8 @@
 # MICO game project: instructions for Claude
 
 You are helping someone write a game for **MICO**, a fantasy console that is deliberately weaker
-than the NES. The game is written in MICO assembly and runs in the browser.
+than the NES. The game is written in MICO assembly and runs in the MICO app (a Windows desktop app,
+C# / WPF, source in `native/`, built and started by `MICO.cmd`).
 
 ## Read first
 
@@ -12,7 +13,7 @@ than the NES. The game is written in MICO assembly and runs in the browser.
 
 ## Hard rules
 
-1. **Do not change the console.** Never edit `mico.js`, `asm.js` or `index.html` by hand (only `node tools/update.js` replaces them, see "Engine updates"), and never work
+1. **Do not change the console.** Never edit `mico.js`, `asm.js`, the app in `native/` or `assets/` by hand (only `node tools/update.js` replaces them, see "Engine updates"), and never work
    around their limits (8 KB cartridge, 1.5 KB RAM, 32 sprites with 8 units per line, 12288 cycles
    per frame, 256 tiles per bank).
    The game is a fair competition between people using the same console. If a limit is in the way,
@@ -49,8 +50,9 @@ than the NES. The game is written in MICO assembly and runs in the browser.
   saves a screenshot. **Look at the screenshot** (read the PNG) to check that the picture is what you
   intended. The license warning is expected until the user pastes the line; the headless run and the
   editor (DEV MODE) work without it.
-- To show the game in the Library, run `node tools/build.js`. The user plays it with `MICO.cmd`, or
-  writes and runs code at `http://127.0.0.1:8088/index.html`, **Dev** tab (Ctrl+Enter).
+- Every `carts/*.asm` shows up in the Library the next time MICO starts (nothing to build). The
+  user plays it with `MICO.cmd` (`MICO.cmd --play <name>` starts with it in the slot), or writes and
+  runs code in the app's **Dev** tab (Ctrl+Enter).
 - Box art (optional): `carts/<name>/cart.json` with title, developer, box front / back / spine, label,
   screenshots and a `manual.md`. The format is in README.md, "Cartridge box art and manual";
   `carts/hello/` is a full example. Art is the user's: make it only when they ask, from real
@@ -61,8 +63,12 @@ than the NES. The game is written in MICO assembly and runs in the browser.
 ## Engine updates
 
 MICO gets new engine versions. `tools/update.js` installs them, and it is the only allowed way to
-change `mico.js`, `asm.js`, `index.html` and the other engine files (never edit them by hand).
+change `mico.js`, `asm.js`, the app (`native/`, `assets/`) and the other engine files (never edit them by hand).
+After an update the app is rebuilt the next time `MICO.cmd` starts it.
 
+- Versions say how big a change is: X.0.0 is a **major update** (may have breaking changes: read
+  its migration notes), X.Y.0 a **normal update** (new features), X.Y.Z a **patch** (fixes). The
+  updater prints the level; use the same words when you tell the user about an update.
 - At the start of each session a hook (`.claude/settings.json`) runs `node tools/update.js --hook`.
   When a newer version is published, or the engine was updated since the carts were last checked,
   its message appears in your context. Check by hand any time with `node tools/update.js --check`.
@@ -83,7 +89,7 @@ change `mico.js`, `asm.js`, `index.html` and the other engine files (never edit 
      register names (`SND0NOTE`, ...) only needs to be re-assembled; hardcoded `$085x` addresses
      must be replaced with the names. `COLL` is gone (the assembler reports it as undefined):
      replace it with a software bounding-box test, as the 4.0.0 migration notes show.
-  4. `node tools/build.js`, then `node tools/update.js --ack` (clears the reminder).
+  4. `node tools/update.js --ack` (clears the reminder).
   5. Tell the user in a few lines: old and new version, what is new for their game, what you
      changed in their carts, and any `.new` example carts (do not overwrite their version without asking). If it wrote
      `.claude/settings.json.new`, their own settings were kept: show them what the new file adds
@@ -98,12 +104,12 @@ change `mico.js`, `asm.js`, `index.html` and the other engine files (never edit 
 
 ## The console screen (MICO 4.2)
 
-Since 4.2 `index.html` has three tabs: **Home** (the MICO with a front cartridge slot, the user's
+The MICO app has three tabs: **Home** (the MICO with a front cartridge slot, the user's
 Favorites / Recent cartridges in 3D, and a Performance panel), **Library** (boxed games with
 front, back, spine, screenshots and a paper manual) and **Dev** (editor, screen, RESOURCES meters).
-The front-end lives in `ui.js` and `rig-art.js`; like `index.html` they are engine files that only
-the updater changes. Settings (background, scale, CRT effect, volume, keys) are kept in the browser.
-None of this changes the hardware: carts from 4.0 / 4.1 run unchanged. Since 4.2.3 the page opens a
+The app (`native/`, with the MICO picture and sounds in `assets/`) is engine code that only the
+updater changes. Settings (background, scale, CRT effect, volume, keys) are kept in `%APPDATA%\MICO`.
+None of this changes the hardware: carts from 4.0 / 4.1 run unchanged. The app opens a
 **What's new** window after an update, and **Settings > Updates** has the user's version, a *Check
 for updates* button and the notes of every release: point the user there when they ask what changed. When you tell the user where
 something is, use these names ("open the Dev tab", "add it to your favorites in the Library").

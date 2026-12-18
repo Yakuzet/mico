@@ -11,8 +11,7 @@
   "permissions": {
     "allow": [
       "Bash(node tools/update.js:*)",
-      "Bash(node tools/check.js:*)",
-      "Bash(node tools/build.js:*)"
+      "Bash(node tools/check.js:*)"
     ]
   }
 }

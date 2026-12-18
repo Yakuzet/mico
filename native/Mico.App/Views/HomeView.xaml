@@ -1,0 +1,6 @@
+<UserControl x:Class="Mico.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- built in code (HomeView.xaml.cs): the MICO on the left, cartridges / screen / performance on the right -->
+    <Grid x:Name="Root"/>
+</UserControl>
