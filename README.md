@@ -24,9 +24,11 @@ Keys: arrows / WASD, **Z** = A, **X** = B, **P** pause, **F** fullscreen. Gamepa
 > **You can make your game without a license:** in the **Dev** tab, Assemble & run starts any
 > cartridge in DEV MODE. **To play it on the console** (Home / Library) it needs a license from the
 > publisher; without one the console stops at the boot logo with NO LICENSE. **Each game gets its
-> own license:** send the publisher (the owner of this repository) the finished `.asm` together
-> with its `cart.json` (title, developer, year, genre); you get the file back with the license line
-> in it. The license is signed for that exact cartridge: it cannot be made up, a changed game needs
+> own license:** run `node tools/pack.js carts/<name>.asm --source` and send the publisher (the
+> owner of this repository) the `<name>-source.mico` it makes (the game, its `cart.json` with title,
+> developer, year and genre, its box art and its source). You get back `<name>.mico`: the licensed
+> game with its box art, without the source, ready to give to players. Leave **51 free bytes** in the
+> cartridge for the license (`pack.js` checks it). The license is signed for that exact cartridge: it cannot be made up, a changed game needs
 > a new one, and copied into another cartridge it shows the PIRATE screen. The HELLO example runs as
 > it is: it carries its own license.
 
@@ -172,6 +174,11 @@ art/...      the pictures, and the manual cart.json names
   label and sides come from the file.
 - The box viewer shows **Game** (the cartridge's bytes) and **Box art** apart: pictures never make a
   game bigger, and the game's size is always visible on its own.
+- **Getting a license:** `node tools/pack.js carts/<name>.asm --source` makes `<name>-source.mico`
+  with the game's source inside. Send that one to the publisher only, never to players. The
+  publisher signs it and sends back `<name>.mico`, licensed, with the box art and without the source.
+  The license takes 51 bytes of the cartridge: `--source` refuses a game without that much room and
+  says how many bytes to cut.
 - The license is in the cartridge (game.rom), so it travels inside the `.mico`. Changing the box art
   needs no new license; changing the game does.
 - A `.mico` without box art (the Dev tab's **Download cartridge**, older files) is the bare cartridge

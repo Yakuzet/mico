@@ -3,6 +3,22 @@
 Newest first. `node tools/update.js --check` shows the entries newer than your version, and the
 update bar in the editor shows them under "What's new".
 
+## 5.0.3 - 2026-12-18
+
+- **Licensing with one file:** `node tools/pack.js carts/<name>.asm --source` makes
+  `<name>-source.mico`, the game with its box art and its source. Send it to the publisher, who
+  signs it and sends back `<name>.mico`: licensed, with the box art, without the source, ready for
+  players. No more sending the `.asm` and `cart.json` separately and packing again.
+- The license takes 51 bytes of the cartridge. `pack.js --source` checks that the game leaves that
+  much room and says how many bytes to cut if not.
+- `pack.js` reported assembly errors wrongly; fixed.
+
+### Migration
+
+Nothing to change in carts. When the user wants a license, run `node tools/pack.js
+carts/<name>.asm --source` and tell them to send `carts/<name>-source.mico` to the publisher (never
+to players: it holds the source). Keep at least 51 bytes of the cartridge free for the license.
+
 ## 5.0.1 - 2026-12-18
 
 - **Console sounds play at once:** the buttons, the cartridge sliding in and the tube switching on

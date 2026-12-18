@@ -22,8 +22,11 @@ C# / WPF, source in `native/`, built and started by `MICO.cmd`).
    run in DEV MODE without one. To run on the console itself (Home / Library) a cartridge needs a
    license from the publisher, made for that one game: a signed 51-byte line
    (`license: .db $4D,$43,$FF,...`) that covers the whole cartridge. Without it the console stops at
-   the boot logo with NO LICENSE. The user gets it by sending the finished `carts/<name>.asm` and
-   `carts/<name>/cart.json` to the publisher. Any change to a licensed game makes the console show
+   the boot logo with NO LICENSE. The user gets it by running
+   `node tools/pack.js carts/<name>.asm --source` and sending the `carts/<name>-source.mico` it makes
+   (game, cart.json with title and developer, box art, source) to the publisher, who sends back
+   `<name>.mico`, licensed and without the source: that is the file for players. The license takes
+   51 bytes of the cartridge: keep at least 51 bytes free when the game is meant for a license. Any change to a licensed game makes the console show
    PIRATE until the publisher signs it again: tell the user before you change a licensed cart.
    - Do not try to make, guess, forge, brute-force or reverse-engineer a license (the public key in
      `mico.js` cannot produce one), do not copy a license out of someone else's cartridge, and do

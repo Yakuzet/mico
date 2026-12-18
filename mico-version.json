@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "5.0.1",
+ "version": "5.0.3",
  "date": "2026-12-18",
- "ref": "v5.0.1",
+ "ref": "v5.0.3",
  "branch": "main",
  "hashing": "sha256 of the file, CRLF counted as LF for text files",
  "files": [
@@ -27,27 +27,29 @@
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 12832,
-   "sha256": "c770cd062c46954a895905a38b8c893fde1aa77f8f207b1e30ec0210e9c248cd",
+   "size": 13733,
+   "sha256": "b6084cc084aa17b541216e1ed933cba8c9d0589c9ed659d6a97acf88acedf5f2",
    "old": [
     "181de21c9361333062dcd87083f9aa7b7eafd9cf8072cf8da67e690ed94eb49e",
     "4ef0f8559cd2a70a392ccbe02480e0d72e7286f0a065995b5172ac3507df01c1",
     "6f1a8a5191484c24d62692c595e7557ddb70d84a448828fe18d1c72ffd458787",
     "9a7837337dfa424cfdd8d6d2076ac557f3ef71d98c7cd1b7fbf1950030f0aae0",
-    "bfc6600b47b2a30c40c37c700325ca1c1b1763e55c59fbdb5b5cde47c14578f2"
+    "bfc6600b47b2a30c40c37c700325ca1c1b1763e55c59fbdb5b5cde47c14578f2",
+    "c770cd062c46954a895905a38b8c893fde1aa77f8f207b1e30ec0210e9c248cd"
    ]
   },
   {
    "path": "CLAUDE.md",
    "kind": "engine",
-   "size": 10095,
-   "sha256": "8287452b0d8bedf76b7aaf6453b3abd3f92c3407f54a7703029e2b9b8dbdb702",
+   "size": 10409,
+   "sha256": "5a72dee7b72b739021153657ff24b8de0e8b4001781aae62f0d60c87c672c65f",
    "old": [
     "0dd8dc31f95f3e2efb8150fb579561552835edb940c55dd897716efd817293dc",
     "0f469ed6e9cfdb2755a462df343df686303191033240c7050a1e25315af11d68",
     "343ebf6e931d815367e60f7c770f8d3dad7fc009b8331fbe044c8fa23e61c2c9",
     "47bd40304add2f499d496631d3481cc655eb6ccff31ad3c73c2f44feecb88b41",
     "489a2ec89d8695f6ec75fae8952e2fe15cc8c7ab03fd944a31f998e380745fd9",
+    "8287452b0d8bedf76b7aaf6453b3abd3f92c3407f54a7703029e2b9b8dbdb702",
     "c392a0ed19244aaab1fdd97955ec7c5e7cdaf6ea7f207817d428c2a49aff2caa"
    ]
   },
@@ -73,15 +75,16 @@
   {
    "path": "README.md",
    "kind": "engine",
-   "size": 13536,
-   "sha256": "ed2224dced6bd7263999740ee7ae3b588c54b90667707baa2a6b320a1827c16d",
+   "size": 14210,
+   "sha256": "c0a5facccfa60baae0cf5e31af8ceb2ee9d979fd3cfb5e71e6155ff8a548b6ef",
    "old": [
     "087344bc25e9365c766255b5cb1089a230fb992e161cd14649adbaa50c86248c",
     "1781fe8f1d5a63635b2c297e6d554cd163bd775a46e8cf9496e56d0ab0087d7e",
     "2b3a2af1706c692336b99b1d119719de3a9373ab81fd4d70fbb6a93eff521222",
     "411bb26233306073a0ae61a451e366f2cbdb3c41b5f9eef75abdb8509874b8ee",
     "4b3743639fd290dec62f33866b0c74c2cc12bf1763326ba1673b12644d1d7fdc",
-    "c53d37593dc9c82a360e26abed7ae7c1479bb6f04895344b204d354f17bc3cf2"
+    "c53d37593dc9c82a360e26abed7ae7c1479bb6f04895344b204d354f17bc3cf2",
+    "ed2224dced6bd7263999740ee7ae3b588c54b90667707baa2a6b320a1827c16d"
    ]
   },
   {
@@ -258,10 +261,11 @@
    "path": "mico.js",
    "kind": "engine",
    "size": 40013,
-   "sha256": "4336276c75557fbf4c770e46672048f38c8bd9363473d482cb3ae22928f28dc6",
+   "sha256": "b898b0ef8ea8104a38baf43ecb541643169a9b3774f383e429a45811a7b59f89",
    "old": [
     "1b7958b94920674057178cd199c8e0c81877cfe9edfeab3eae4263e2196f2707",
     "2800a7ef15582a4b8c34e17da0747fa8db436fc1892f89c35b3124778c46a282",
+    "4336276c75557fbf4c770e46672048f38c8bd9363473d482cb3ae22928f28dc6",
     "6bd19d348e46ad795e2183266863ef8e291ee8876fe1914787e4b96554b541ef",
     "9b19d1a911420fee271a72db82eede20cd33b7b15d1bae59c43a5a729c2432d7",
     "b1480fc2bece475c80337e08f0cde55e651a2031ac955b4a7a79fc953831e059",
@@ -715,8 +719,11 @@
   {
    "path": "tools/pack.js",
    "kind": "engine",
-   "size": 5570,
-   "sha256": "4399fc02e096e1f81e97c5c8aecfe0eb2fe25188f53f0e9ea95ddc4ce2685263"
+   "size": 8891,
+   "sha256": "cea2134b2660cb4574d9b38bd3ad0f6a87a3dbf8af30837d7f9fc2fbd7e517c6",
+   "old": [
+    "4399fc02e096e1f81e97c5c8aecfe0eb2fe25188f53f0e9ea95ddc4ce2685263"
+   ]
   },
   {
    "path": "tools/update.js",
@@ -729,6 +736,12 @@
   }
  ],
  "notes": [
+  {
+   "version": "5.0.3",
+   "date": "2026-12-18",
+   "breaking": false,
+   "text": "- **Licensing with one file:** `node tools/pack.js carts/<name>.asm --source` makes\n  `<name>-source.mico`, the game with its box art and its source. Send it to the publisher, who\n  signs it and sends back `<name>.mico`: licensed, with the box art, without the source, ready for\n  players. No more sending the `.asm` and `cart.json` separately and packing again.\n- The license takes 51 bytes of the cartridge. `pack.js --source` checks that the game leaves that\n  much room and says how many bytes to cut if not.\n- `pack.js` reported assembly errors wrongly; fixed."
+  },
   {
    "version": "5.0.1",
    "date": "2026-12-18",
@@ -773,6 +786,11 @@
   }
  ],
  "migrations": [
+  {
+   "from": "5.0.1",
+   "to": "5.0.3",
+   "text": "Nothing to change in carts. When the user wants a license, run `node tools/pack.js\ncarts/<name>.asm --source` and tell them to send `carts/<name>-source.mico` to the publisher (never\nto players: it holds the source). Keep at least 51 bytes of the cartridge free for the license."
+  },
   {
    "from": "5.0.0",
    "to": "5.0.1",
