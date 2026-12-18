@@ -42,7 +42,8 @@ loop:   HLT
         LDA Y_
         STA SPR0Y
         JMP loop
-; LICENSE: every cartridge needs a license from the publisher, or the console stops at the logo.
-; Each license is a signed 51-byte block made for one person. Paste the line you got on the next line.
-; license: .db ...   <- paste your license line from the publisher here
+; LICENSE: this example ships with a cart-bound license: it unlocks the console for this exact
+; cartridge only. Change any byte of HELLO, or paste the line into another cartridge, and the console
+; shows the PIRATE screen. For your own games you need your own license from the publisher.
+license: .db $4D,$43,$FF,$88,$CE,$C8,$DF,$84,$37,$F0,$C6,$26,$30,$73,$17,$C3,$B0,$1B,$40,$10,$AE,$9E,$7E,$08,$41,$3B,$DC,$78,$53,$0B,$66,$BD,$47,$EC,$2E,$A5,$AD,$59,$7B,$6D,$E2,$C3,$9C,$AE,$B2,$36,$FF,$4F,$1E,$B1,$0C   ; MICO cart-bound license (works only for this exact hello cartridge)
 box:    .db $55,$55, $6A,$A9, $6F,$F9, $6F,$F9, $6F,$F9, $6F,$F9, $6A,$A9, $55,$55

@@ -18,8 +18,8 @@ $\color{gray}{\textsf{Made with AI}}$
    ```
 
    then open <http://127.0.0.1:8088/MICO.html>.
-4. **To write code**, open <http://127.0.0.1:8088/index.html>: write on the left, press
-   **Ctrl+Enter** to assemble and run, click the screen to give it the keys.
+4. **To write code**, open <http://127.0.0.1:8088/index.html> and pick the **Dev** tab: write on
+   the left, press **Ctrl+Enter** to assemble and run, click the screen to give it the keys.
 
 Keys: arrows / WASD, **Z** = A, **X** = B, **P** pause, **F** fullscreen. Gamepads work too.
 
@@ -29,7 +29,8 @@ Keys: arrows / WASD, **Z** = A, **X** = B, **P** pause, **F** fullscreen. Gamepa
 > for one person, so ask the publisher (the owner of this repository) for yours and paste it anywhere
 > in your cartridge. The console checks the signature; a license cannot be made up, and one that
 > leaks can be switched off. **One license covers all your cartridges:** there is no limit on how
-> many cartridges you make and license with it.
+> many cartridges you make and license with it. The HELLO example runs as it is: it carries a
+> license bound to that exact cartridge, and copied into anything else it shows the PIRATE screen.
 
 ---
 
@@ -75,7 +76,70 @@ Assembles the cartridge, reports errors, size, CPU use and crashes, and saves a 
 node tools/build.js
 ```
 
-Adds every `carts/*.asm` to the cartridge shelf and the editor's examples menu.
+Adds every `carts/*.asm` to the Library and the editor's examples menu, with its box art.
+
+## The console screen: Home, Library, Dev
+
+`index.html` has three tabs next to the MICO logo:
+
+- **Home**: the MICO (one piece: screen on top, console below) with **POWER** and **RESET** on
+  the left, the front cartridge slot in the middle and **EJECT** on the right. On the right side are
+  your **Favorites** and the last five games you played (**Recent**), as 3D cartridges: click one and
+  that cartridge flies over and slides into the slot. Click the cartridge in the slot (or EJECT) to
+  take it out. Under the shelf, **Performance** shows FPS, CPU load, sprites and colours live.
+- **Library**: every cartridge as a boxed game. Hover a box for **Add to favorites** and **Play**;
+  click it to turn the box in 3D, read the back, see the screenshots and open the paper manual.
+- **Dev**: the code editor, the screen, the RESOURCES meters and the developer buttons
+  (assemble and run, pause, examples, download `.mico`, screenshot).
+
+**Settings** (top right) keep the background colours, the screen scale, the CRT effect (scanlines
+and glow, off by default), the volume and the keys in the browser. `index.html?play=<name>` starts
+with that cartridge in the slot; `#library` / `#dev` open a tab.
+
+## Cartridge box art and manual
+
+A cartridge can come with a box, a label and a manual. Put them in a folder named like the cart,
+next to it:
+
+```
+carts/mygame.asm
+carts/mygame/cart.json
+carts/mygame/manual.md
+carts/mygame/art/front.png  back.png  spine.png  label.png  shot1.png ...
+```
+
+`cart.json` (every field is optional):
+
+```json
+{
+  "format": 1,
+  "title": "My Game",
+  "developer": "Your Name",
+  "year": 2026,
+  "genre": "Platformer",
+  "players": "1",
+  "tagline": "One short line for the box.",
+  "description": "A few sentences for the back of the box and the Library.",
+  "shell": "#f4f2ea",
+  "accent": "#ef7d57",
+  "art": { "front": "art/front.png", "back": "art/back.png", "spine": "art/spine.png", "label": "art/label.png" },
+  "screenshots": ["art/shot1.png", "art/shot2.png"],
+  "manual": "manual.md"
+}
+```
+
+- `front` / `back`: the box, 2:3 (for example 300×450). `spine`: the box edge, 48×450.
+  `label`: the picture on the cartridge, 4:3 (for example 160×120).
+- `screenshots`: 192×160 pictures of the game. The Dev tab's **Screenshot** button saves one.
+- `shell` / `accent`: the plastic colour of the cartridge and the colour of its label strip.
+- `manual.md`: the instruction booklet, shown as old paper pages. Pages are split by lines that hold
+  only `---`. It understands `#`, `##`, `###` headings, paragraphs, `-` and `1.` lists, `> ` notes,
+  `**bold**`, `*italic*`, `` `code` `` and pictures `![caption](art/shot1.png)`. Text and pictures only.
+- Images are PNG, JPEG, GIF or WebP inside the cart's folder; keep each under ~300 KB.
+
+Run `node tools/build.js` afterwards: it packs the art into `examples.js` next to the code.
+A cartridge without art still gets a box: MICO draws a cover, spine and label in its own palette and
+takes screenshots by running the game for a few seconds. `carts/hello/` is a complete example.
 
 ## Using Claude
 
@@ -124,7 +188,10 @@ in CLAUDE.md" (it re-checks your carts). After that, updates come by themselves.
 |---|---|
 | `mico.js` | The machine: CPU, memory, video, sound (the definition of the hardware) |
 | `asm.js` | The assembler |
-| `index.html` | Editor, screen, sound, input |
+| `index.html` | The console: Home, Library and Dev tabs, screen, sound, input |
+| `ui.js` | The console front-end: shelf, Library boxes, manual reader, cartridge animations |
+| `rig-art.js` | The MICO picture (rendered in Blender) with the positions of its screen, slot and buttons |
+| `carts/hello/` | HELLO's box art, label, screenshots and manual (`cart.json`): an example of the format |
 | `MICO.html`, `MICO.cmd` | Player shortcut / Windows launcher |
 | `examples.js` | Embedded copy of `carts/` (generated by `node tools/build.js`) |
 | `tools/check.js` | Headless checker and screenshot tool |

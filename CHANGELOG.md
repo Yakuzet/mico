@@ -3,6 +3,27 @@
 Newest first. `node tools/update.js --check` shows the entries newer than your version, and the
 update bar in the editor shows them under "What's new".
 
+## 4.2.2 - 2026-12-18
+
+- Cart-bound licenses: licensee id `$FF` is reserved for a license signed for one exact
+  cartridge (its ROM hash is part of the signature). HELLO now ships with one, so it runs in the
+  kit without a personal license.
+- PIRATE screen: a cart-bound license copied into another cartridge (or a changed HELLO), and a
+  revoked license, now make the picture tear and flicker with a red PIRATE and a noise buzz; the
+  cartridge never starts.
+- NO LICENSE: a cartridge without a license now shows NO LICENSE under the frozen logo.
+- `tools/check.js` reports cart-bound and pirate licenses.
+- New console screen with three tabs. **Home**: the all-in-one MICO (screen and console in one
+  piece) with POWER / RESET, a front cartridge slot and EJECT; your Favorites and Recent games as 3D
+  cartridges that fly into the slot when clicked; a Performance panel (FPS, CPU, sprites, colours).
+  **Library**: boxed games with front, back, spine, screenshots and a paper-style manual.
+  **Dev**: the editor, screen and RESOURCES meters as before.
+- Cartridge box art: `carts/<name>/cart.json` (title, developer, box front / back / spine, label,
+  screenshots, `manual.md`), packed by `tools/build.js`. HELLO ships with a full set. Carts without
+  art get a generated box and screenshots.
+- Settings: background colours, screen scale, CRT effect (off by default), volume and keys, kept in
+  the browser.
+
 ## 4.0.1 - 2026-12-17
 
 - Licenses are now per person and signed. Each license is a 51-byte block made by the publisher for

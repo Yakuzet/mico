@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "4.0.1",
- "date": "2026-12-17",
- "ref": "v4.0.1",
+ "version": "4.2.2",
+ "date": "2026-12-18",
+ "ref": "v4.2.2",
  "branch": "main",
  "hashing": "sha256 of the file, CRLF counted as LF for text files",
  "files": [
@@ -30,19 +30,21 @@
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 3977,
-   "sha256": "4ef0f8559cd2a70a392ccbe02480e0d72e7286f0a065995b5172ac3507df01c1",
+   "size": 5499,
+   "sha256": "6f1a8a5191484c24d62692c595e7557ddb70d84a448828fe18d1c72ffd458787",
    "old": [
+    "4ef0f8559cd2a70a392ccbe02480e0d72e7286f0a065995b5172ac3507df01c1",
     "bfc6600b47b2a30c40c37c700325ca1c1b1763e55c59fbdb5b5cde47c14578f2"
    ]
   },
   {
    "path": "CLAUDE.md",
    "kind": "engine",
-   "size": 7294,
-   "sha256": "343ebf6e931d815367e60f7c770f8d3dad7fc009b8331fbe044c8fa23e61c2c9",
+   "size": 8822,
+   "sha256": "c392a0ed19244aaab1fdd97955ec7c5e7cdaf6ea7f207817d428c2a49aff2caa",
    "old": [
     "0f469ed6e9cfdb2755a462df343df686303191033240c7050a1e25315af11d68",
+    "343ebf6e931d815367e60f7c770f8d3dad7fc009b8331fbe044c8fa23e61c2c9",
     "489a2ec89d8695f6ec75fae8952e2fe15cc8c7ab03fd944a31f998e380745fd9"
    ]
   },
@@ -73,9 +75,10 @@
   {
    "path": "README.md",
    "kind": "engine",
-   "size": 6405,
-   "sha256": "1781fe8f1d5a63635b2c297e6d554cd163bd775a46e8cf9496e56d0ab0087d7e",
+   "size": 10190,
+   "sha256": "2b3a2af1706c692336b99b1d119719de3a9373ab81fd4d70fbb6a93eff521222",
    "old": [
+    "1781fe8f1d5a63635b2c297e6d554cd163bd775a46e8cf9496e56d0ab0087d7e",
     "411bb26233306073a0ae61a451e366f2cbdb3c41b5f9eef75abdb8509874b8ee",
     "c53d37593dc9c82a360e26abed7ae7c1479bb6f04895344b204d354f17bc3cf2"
    ]
@@ -83,10 +86,11 @@
   {
    "path": "TUTORIAL.md",
    "kind": "engine",
-   "size": 12628,
-   "sha256": "263d18f44123e249d9f7c86133b37110af1ff3e0f57ccec860d61319ad42f2f8",
+   "size": 13282,
+   "sha256": "f5cf3b72fbb57530746508c54b314503785f7562cd2c2f8cdac6da94f43e7aa3",
    "old": [
     "089a47f50fafe24c68626e01a31a5f3e3794ceff694e57849825803217fd5f70",
+    "263d18f44123e249d9f7c86133b37110af1ff3e0f57ccec860d61319ad42f2f8",
     "f9c54846b48697aa75c36a28f15653800a59140d681f5764605ce673a3699056"
    ]
   },
@@ -102,10 +106,11 @@
   {
    "path": "carts/hello.asm",
    "kind": "example",
-   "size": 1233,
-   "sha256": "6fbdd7bfe27fa54e46f4310e9636ab9bdcca9ecbaeab68f3dd955fc2070f0257",
+   "size": 1539,
+   "sha256": "704c2d52564f4525f54ab6d94fe5dd69295ecc81276e16d8cd6545d5b8aa0cad",
    "old": [
     "262d23cf511e49cb838b5df6c630d332d1a48a09733ed7fe6c49d2abb2495006",
+    "6fbdd7bfe27fa54e46f4310e9636ab9bdcca9ecbaeab68f3dd955fc2070f0257",
     "bbdc7e2f7207512a8d6999f3219f0d8f6e6f55c15065c8c30d67a91a09bcd136"
    ]
   },
@@ -122,14 +127,15 @@
   {
    "path": "examples.js",
    "kind": "generated",
-   "size": 8604
+   "size": 27997
   },
   {
    "path": "index.html",
    "kind": "engine",
-   "size": 30020,
-   "sha256": "4d7510d45ab1f0845d732aac4aca283cb20a62d73d7af7cec3f7991a50398300",
+   "size": 63654,
+   "sha256": "13b4121ae47dce086bb9ffda9ddf346ba1da170f9ca1631bc1e4f76f2754fce3",
    "old": [
+    "4d7510d45ab1f0845d732aac4aca283cb20a62d73d7af7cec3f7991a50398300",
     "bcbbcc31e15ac79643c198184c50f701a5978660242987b9d8cd26bf53a7d325",
     "f05312b04db6caa975b497252a205ab1f624705cdf0cdade0487c06d583b3bbc"
    ]
@@ -143,28 +149,37 @@
   {
    "path": "mico.js",
    "kind": "engine",
-   "size": 35061,
-   "sha256": "dd4c246c1fd48b8c74fa9a04a6f0398ecdefe7630d2c373007cf7b6b749cab9f",
+   "size": 39388,
+   "sha256": "1b7958b94920674057178cd199c8e0c81877cfe9edfeab3eae4263e2196f2707",
    "old": [
     "6bd19d348e46ad795e2183266863ef8e291ee8876fe1914787e4b96554b541ef",
-    "b1480fc2bece475c80337e08f0cde55e651a2031ac955b4a7a79fc953831e059"
+    "b1480fc2bece475c80337e08f0cde55e651a2031ac955b4a7a79fc953831e059",
+    "dd4c246c1fd48b8c74fa9a04a6f0398ecdefe7630d2c373007cf7b6b749cab9f"
    ]
+  },
+  {
+   "path": "rig-art.js",
+   "kind": "engine",
+   "size": 62070,
+   "sha256": "386fd0f7036413018c908e865edfe3e92ea0eb95f4e3e2edcd3bd57ea550e081"
   },
   {
    "path": "tools/build.js",
    "kind": "engine",
-   "size": 717,
-   "sha256": "50edccd7f00e8b217f340a61ee354c2a4dcb73c755ba3bb0d64f2e61bb79b214",
+   "size": 3093,
+   "sha256": "0e5da3041681587326f1cd56bbe46bbbb959beb16910935365327718403da65b",
    "old": [
+    "50edccd7f00e8b217f340a61ee354c2a4dcb73c755ba3bb0d64f2e61bb79b214",
     "5626a07e0a7efd7a9d48698d58b6f3d8571e8568c027c085122a46529a65f40d"
    ]
   },
   {
    "path": "tools/check.js",
    "kind": "engine",
-   "size": 5061,
-   "sha256": "673648eac9eb93056410399801dcc25f4a4c6aab5268d6a97656bdd7c382c9e0",
+   "size": 5330,
+   "sha256": "d3a3163983ecdcc7622a9acdf78473e64e64f2debf8e2042f521877673b6ed28",
    "old": [
+    "673648eac9eb93056410399801dcc25f4a4c6aab5268d6a97656bdd7c382c9e0",
     "6d61ad47355753f1937ba6fe2cf7553c59d43bd2da3c16229b7a704f41749680",
     "b43323d6df2df65c685e2be193895e4c848c39ea70068f19ccc30e0c710c5faf"
    ]
@@ -182,6 +197,12 @@
    "sha256": "d5208a7841f50a3235492802bce7f9fb965a465d5acaaad6fde1c832f533b3ce"
   },
   {
+   "path": "ui.js",
+   "kind": "engine",
+   "size": 52707,
+   "sha256": "cba8f68b340c580e79926ec7448a41c3284c80e736846dd66c921b981f26d19c"
+  },
+  {
    "path": "update-banner.js",
    "kind": "engine",
    "size": 8989,
@@ -189,6 +210,12 @@
   }
  ],
  "notes": [
+  {
+   "version": "4.2.2",
+   "date": "2026-12-18",
+   "breaking": false,
+   "text": "- Cart-bound licenses: licensee id `$FF` is reserved for a license signed for one exact\n  cartridge (its ROM hash is part of the signature). HELLO now ships with one, so it runs in the\n  kit without a personal license.\n- PIRATE screen: a cart-bound license copied into another cartridge (or a changed HELLO), and a\n  revoked license, now make the picture tear and flicker with a red PIRATE and a noise buzz; the\n  cartridge never starts.\n- NO LICENSE: a cartridge without a license now shows NO LICENSE under the frozen logo.\n- `tools/check.js` reports cart-bound and pirate licenses.\n- New console screen with three tabs. **Home**: the all-in-one MICO (screen and console in one\n  piece) with POWER / RESET, a front cartridge slot and EJECT; your Favorites and Recent games as 3D\n  cartridges that fly into the slot when clicked; a Performance panel (FPS, CPU, sprites, colours).\n  **Library**: boxed games with front, back, spine, screenshots and a paper-style manual.\n  **Dev**: the editor, screen and RESOURCES meters as before.\n- Cartridge box art: `carts/<name>/cart.json` (title, developer, box front / back / spine, label,\n  screenshots, `manual.md`), packed by `tools/build.js`. HELLO ships with a full set. Carts without\n  art get a generated box and screenshots.\n- Settings: background colours, screen scale, CRT effect (off by default), volume and keys, kept in\n  the browser."
+  },
   {
    "version": "4.0.1",
    "date": "2026-12-17",

@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "title": "Hello",
+  "developer": "MICO Team",
+  "year": 2026,
+  "genre": "Demo",
+  "players": 1,
+  "tagline": "Your first MICO cartridge",
+  "description": "The smallest MICO program: a warm rainbow painted one line at a time, and a little box that follows the d-pad. Read it, change it, make it yours.",
+  "shell": "#f4f2ea",
+  "accent": "#ef7d57",
+  "art": {
+    "front": "art/front.png",
+    "back": "art/back.png",
+    "spine": "art/spine.png",
+    "label": "art/label.png"
+  },
+  "screenshots": ["art/shot1.png", "art/shot2.png", "art/shot3.png"],
+  "manual": "manual.md"
+}

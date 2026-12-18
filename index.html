@@ -2,139 +2,511 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>MICO Fantasy Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MICO: Mini Entertainment Computer</title>
 <link rel="icon" href="mico.ico">
 <style>
-  :root { --bg:#0b0b14; --panel:#151525; --line:#2a2a44; --fg:#d8d8e8; --dim:#7a7a9a; --acc:#41a6f6; --bad:#ef7d57; --good:#a7f070; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.4 Consolas, "Cascadia Mono", monospace; height:100vh; display:flex; flex-direction:column; }
-  header { display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-  header h1 { font-size:14px; margin:0 12px 0 0; letter-spacing:2px; color:var(--acc); }
-  button, select { background:var(--panel); color:var(--fg); border:1px solid var(--line); padding:5px 10px; font:inherit; cursor:pointer; border-radius:3px; }
-  button:hover, select:hover { border-color:var(--acc); }
-  button.primary { background:#1d2b53; border-color:var(--acc); }
-  main { flex:1; display:flex; min-height:0; }
-  #editorWrap { flex:1; display:flex; min-width:0; border-right:1px solid var(--line); }
-  #gutter { padding:8px 6px; color:var(--dim); text-align:right; user-select:none; overflow:hidden; white-space:pre; background:var(--panel); min-width:40px; }
-  #src { flex:1; background:var(--bg); color:var(--fg); border:0; outline:0; resize:none; padding:8px; font:inherit; white-space:pre; tab-size:8; }
-  #side { width:min(50vw, 900px); min-width:420px; display:flex; flex-direction:column; padding:12px; gap:10px; overflow:auto; }
-  body.noeditor #editorWrap { display:none; }
-  body.noeditor #side { flex:1; width:auto; min-width:0; flex-direction:row; }
-  #info { display:flex; flex-direction:column; gap:10px; padding-right:14px; }
-  body.noeditor #info { width:300px; flex:none; overflow:auto; }
-  /* Screen stage: fills the remaining space; JS scales the canvas to an integer multiple */
-  #stage { flex:1 1 0; min-height:164px; min-width:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  #stage.fixed { overflow:auto; }
-  #stage:fullscreen, body.pseudofs #stage { background:#000; overflow:hidden; }
-  body.pseudofs #stage { position:fixed; inset:0; z-index:10; }
-  #stage:fullscreen #screen, body.pseudofs #screen { border-color:#000; }
-  #screen { width:384px; height:320px; flex:none; image-rendering:pixelated; image-rendering:crisp-edges; background:#000; border:2px solid var(--line); outline:0; margin:auto; }
-  #screen:focus { border-color:var(--acc); }
-  .meter { height:8px; background:var(--panel); border:1px solid var(--line); position:relative; }
-  .meter > div { height:100%; background:var(--good); width:0; }
-  .row { display:flex; justify-content:space-between; color:var(--dim); }
-  .row b { color:var(--fg); font-weight:normal; }
-  #log { white-space:pre-wrap; color:var(--bad); min-height:1em; }
-  #log.ok { color:var(--good); }
-  #log .err { cursor:pointer; text-decoration:underline dotted; }
-  .help { color:var(--dim); font-size:12px; border-top:1px solid var(--line); padding-top:8px; }
-  /* player mode: only the screen, scale and fullscreen */
-  body.player #run, body.player #examples, body.player #save,
-  body.player #editorBtn, body.player #regs { display:none; }
-  #resPanel { display:flex; flex-direction:column; gap:7px; }
-  #keysPanel { display:flex; flex-direction:column; gap:4px; }
-  #keysPanel .row { align-items:center; font-size:12px; }
-  .key { padding:1px 6px; min-width:44px; font-size:12px; }
-  .key.wait { border-color:var(--acc); color:var(--acc); }
-  #padText { color:var(--dim); }
-  #resPanel h2, #keysPanel h2, #shelf h2 { font-size:12px; margin:0; color:var(--dim); letter-spacing:2px; font-weight:normal; }
-  #resPanel .row { font-size:12px; }
-  #resPanel .row b { text-align:right; }
-  /* label and value share a line when they fit; otherwise the value moves, whole, to its own right-aligned line */
-  #res .row { flex-wrap:wrap; column-gap:10px; }
-  #res .row span { white-space:nowrap; }
-  #res .row b { flex:1 1 auto; }
-  #res h3 { font-size:11px; margin:4px 0 -3px; color:var(--dim); font-weight:normal; letter-spacing:1px; border-top:1px solid var(--line); padding-top:5px; }
-  /* cartridge shelf (player mode only) */
-  #shelf { display:none; flex-direction:column; gap:6px; }
-  body.player #shelf { display:flex; }
-  .cart { display:flex; justify-content:space-between; align-items:center; text-align:left; padding:8px 10px; }
-  .cart b { font-weight:normal; letter-spacing:1px; }
-  .cart small { color:var(--dim); }
-  .cart.on { border-color:var(--acc); background:#1d2b53; }
-  .cart.nolic small { color:var(--bad); }
-  kbd { border:1px solid var(--line); padding:0 4px; border-radius:2px; color:var(--fg); }
-  #regs { color:var(--dim); font-size:12px; }
+/* ======================================================================
+   MICO front-end. Colours live in CSS variables; Settings changes --bg1/--bg2/--bgAngle/--pattern.
+   Textures (plastic grain) are generated SVG noise: no image files, nothing to license.
+   ====================================================================== */
+:root {
+  --bg1:#3b1c71; --bg2:#d9577a; --bg3:#ffb36b; --bgAngle:160deg;
+  --panel:rgba(18,12,40,.62); --panel2:rgba(30,20,62,.72); --line:rgba(255,255,255,.12);
+  --fg:#f6f1ff; --dim:#b7aed6; --acc:#41a6f6; --bad:#ef7d57; --good:#a7f070; --warn:#ffcd75;
+  --pink:#ff5fa2; --cyan:#38e1ff; --lime:#a7f070; --gold:#ffcd4a;
+  --mono:Consolas, "Cascadia Mono", "Courier New", monospace;
+  --ui:"Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --dots:radial-gradient(rgba(255,255,255,.09) 1.2px, transparent 1.6px);
+}
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body { margin:0; color:var(--fg); font:14px/1.45 var(--ui); display:flex; flex-direction:column; overflow:hidden;
+  background:linear-gradient(var(--bgAngle), var(--bg1), var(--bg2) 62%, var(--bg3)); background-attachment:fixed; }
+body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0; background-image:var(--patternImg, var(--dots)); background-size:var(--patternSize, 18px 18px); opacity:.9; }
+body > * { position:relative; z-index:1; }
+button, select, input { font:inherit; color:inherit; }
+button { cursor:pointer; }
+kbd { border:1px solid var(--line); border-bottom-width:2px; padding:0 5px; border-radius:4px; font:12px var(--mono); background:rgba(0,0,0,.25); }
+
+/* ---------- header: logo + tabs on the left, a line under it ---------- */
+#top { display:flex; align-items:center; gap:22px; padding:10px 22px; border-bottom:1px solid var(--line); box-shadow:0 1px 0 rgba(0,0,0,.18); }
+#logo { height:40px; image-rendering:pixelated; filter:drop-shadow(0 3px 0 rgba(0,0,0,.35)); cursor:pointer; flex:none; }
+#tabs { display:flex; gap:4px; }
+#tabs button, #settingsBtn { border:0; background:transparent; padding:8px 16px; border-radius:12px; font-weight:700; letter-spacing:.5px; color:var(--dim); transition:.18s; display:flex; align-items:center; gap:8px; }
+#tabs button:hover { color:var(--fg); background:rgba(255,255,255,.07); }
+#tabs button .dot { width:8px; height:8px; border-radius:3px; background:var(--c); box-shadow:0 0 8px var(--c); }
+#tabs button.on { color:#1a1030; background:var(--c); box-shadow:0 3px 0 rgba(0,0,0,.3), 0 0 18px color-mix(in srgb, var(--c) 55%, transparent); }
+#tabs button.on .dot { background:#1a1030; box-shadow:none; }
+#top h1 { margin:0 0 0 auto; font:700 12px var(--ui); letter-spacing:1.5px; color:var(--dim); white-space:nowrap; text-transform:uppercase; }
+#top h1 .micoVer { text-transform:none; }
+#settingsBtn { background:rgba(0,0,0,.25); color:var(--fg); padding:8px 14px; border-radius:14px; }
+#settingsBtn:hover { background:rgba(255,255,255,.12); }
+#settingsBtn svg { transition:transform .5s; }
+#settingsBtn:hover svg { transform:rotate(90deg); }
+
+main { flex:1; min-height:0; display:flex; }
+.view { flex:1; min-height:0; min-width:0; display:none; }
+.view.on { display:flex; animation:viewIn .35s ease; }
+@keyframes viewIn { from { opacity:0; transform:translateY(8px); } }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:20px; backdrop-filter:blur(10px); box-shadow:0 10px 30px rgba(0,0,0,.25); }
+.btn { border:0; border-radius:12px; padding:8px 14px; background:rgba(255,255,255,.1); font-weight:700; display:inline-flex; align-items:center; gap:7px; transition:.15s; }
+.btn:hover { background:rgba(255,255,255,.18); }
+.btn.hot { background:linear-gradient(180deg, #ffe066, #ffb020); color:#3a1e00; box-shadow:0 3px 0 #a86a00; }
+.btn.hot:hover { filter:brightness(1.08); }
+.btn.hot:active { transform:translateY(2px); box-shadow:0 1px 0 #a86a00; }
+.btn.pink { background:linear-gradient(180deg, #ff8cc0, #ff4f97); color:#3d0020; box-shadow:0 3px 0 #a3245c; }
+.btn.fav.on { color:var(--gold); }
+
+/* ---------- HOME ---------- */
+#home { padding:0; }
+#rig { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; z-index:2; padding:10px 18px 14px; }
+.rigCap { font:700 11px var(--ui); letter-spacing:6px; text-transform:uppercase; color:rgba(255,255,255,.72); text-shadow:0 1px 0 rgba(0,0,0,.35); margin-bottom:2px; white-space:nowrap; }
+.rigCap b { color:#fff; letter-spacing:6px; }
+/* the all-in-one MICO: a Blender render (rig-art.js); screen, buttons and slot sit on its pixel rects */
+#stage { position:relative; flex:none; background:center/100% 100% no-repeat; user-select:none; }
+#stage.clunk { animation:clunk .25s ease; }
+@keyframes clunk { 40% { transform:translateY(2px); } }
+#tvGlass { position:absolute; padding:0; border-radius:3px; overflow:hidden; background:transparent; box-shadow:none; }
+#tvGlass canvas { border-radius:0; background:transparent; transition:opacity .35s; }
+#tvGlass.off canvas { opacity:0; }
+.rbtn { position:absolute; border:0; padding:0; border-radius:50%; background:transparent; transform:translate(-50%, -50%); cursor:pointer; }
+.rbtn:hover { box-shadow:0 0 0 2px rgba(255,255,255,.35); }
+.rbtn:active, .rbtn.down { background:radial-gradient(circle, rgba(0,0,0,.32), rgba(0,0,0,.18) 70%, transparent 72%); box-shadow:inset 0 2px 4px rgba(0,0,0,.5); }
+#rigLed { position:absolute; border-radius:50%; transform:translate(-50%, -50%); background:transparent; transition:.25s; pointer-events:none; }
+#stage.on #rigLed { background:radial-gradient(circle, #fff 0 18%, #ff4a3a 30%, #e01010 60%, transparent 72%); box-shadow:0 0 10px 3px rgba(255,50,40,.6); }
+#cartLayer { position:absolute; inset:0; pointer-events:none; }
+#cartLayer .cart3d { pointer-events:auto; cursor:pointer; }
+
+/* screen glass (Home TV and Dev screen). Plain by default; Settings > CRT effect adds scanlines, curve shading and glow */
+.glass { position:relative; overflow:hidden; background:#06060b; border-radius:10px; padding:6px; box-shadow:inset 0 0 0 2px #0a0912; }
+.glass canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; outline:0; background:#000; }
+body.crt .glass::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:2;
+  background:repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+body.crt .glass::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:3;
+  background:radial-gradient(120% 70% at 30% 0%, rgba(255,255,255,.13), transparent 45%), linear-gradient(115deg, transparent 62%, rgba(255,255,255,.05) 70%, transparent 78%); }
+body.crt #tvGlass { border-radius:14px / 18px; }
+body.crt #stage.on #tvGlass { box-shadow:0 0 40px rgba(140,170,255,.22); }
+body.crt .glass canvas.crtOn { animation:crtOn .55s cubic-bezier(.2,.8,.3,1); }
+body.crt .glass canvas.crtOff { animation:crtOff .45s ease-in forwards; }
+@keyframes crtOn { 0% { transform:scale(1,.004); filter:brightness(6); } 45% { transform:scale(1,.02); filter:brightness(4); } 100% { transform:none; filter:none; } }
+@keyframes crtOff { 0% { transform:none; } 55% { transform:scale(1,.006); filter:brightness(5); } 100% { transform:scale(0,.004); filter:brightness(8); opacity:0; } }
+.glass:fullscreen, body.pseudofs .glass.fsTarget { background:#000; display:flex; align-items:center; justify-content:center; border-radius:0; }
+body.pseudofs .glass.fsTarget { position:fixed; inset:0 !important; width:auto !important; height:auto !important; z-index:50; }
+.glass:fullscreen canvas, body.pseudofs .glass.fsTarget canvas { opacity:1 !important; }
+.tvHint { position:absolute; inset:0; z-index:4; display:flex; align-items:center; justify-content:center; pointer-events:none; font:700 12px var(--mono); letter-spacing:3px; color:#8f98c8; opacity:0; transition:opacity .3s; text-align:center; }
+.tvHint.show { opacity:1; animation:blink 2.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity:.45; } }
+
+/* ---------- physical cartridge (front face is reused everywhere: slot, flyers, shelf 3D) ---------- */
+.cartFace { --s:#f4f2ea; position:absolute; width:210px; height:236px; border-radius:10px 10px 6px 6px;
+  background:linear-gradient(90deg, rgba(0,0,0,.16), transparent 9%, transparent 91%, rgba(0,0,0,.2)), linear-gradient(180deg, color-mix(in srgb, var(--s) 100%, #fff 20%), var(--s) 30%, color-mix(in srgb, var(--s) 82%, #000));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.18); overflow:hidden; }
+.cartFace::before { content:""; position:absolute; inset:0; background:var(--grain); opacity:.3; mix-blend-mode:multiply; pointer-events:none; }
+.cartFace .ridges { position:absolute; left:28px; right:28px; top:9px; height:22px; background:repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 2px, rgba(255,255,255,.35) 2px 3px, transparent 3px 6px); border-radius:3px; }
+.cartFace .lbl { position:absolute; left:12px; right:12px; top:38px; height:162px; border-radius:6px; background:#111; padding:5px; box-shadow:inset 0 2px 3px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.5); }
+.cartFace .lbl img { display:block; width:100%; height:126px; object-fit:cover; image-rendering:pixelated; border-radius:3px 3px 0 0; }
+.cartFace .lbl b { display:block; height:26px; line-height:26px; text-align:center; font:900 13px var(--ui); letter-spacing:2px; text-transform:uppercase; color:#fff; background:linear-gradient(90deg, var(--a), color-mix(in srgb, var(--a) 60%, #000)); border-radius:0 0 3px 3px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:0 6px; text-shadow:0 1px 0 rgba(0,0,0,.5); }
+.cartFace .emb { position:absolute; left:0; right:0; bottom:10px; text-align:center; font:900 12px var(--ui); letter-spacing:5px; color:color-mix(in srgb, var(--s) 70%, #000); text-shadow:0 1px 0 rgba(255,255,255,.45); }
+.cartFace .emb::after { content:"\25BC"; position:absolute; right:18px; font-size:9px; letter-spacing:0; }
+.cartFace .emb::before { content:"\25BC"; position:absolute; left:18px; font-size:9px; letter-spacing:0; }
+.cartEnd { position:absolute; width:210px; height:26px; border-radius:5px; overflow:hidden;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--s) 100%, #fff 25%), var(--s) 45%, color-mix(in srgb, var(--s) 75%, #000)); box-shadow:inset 0 1px 0 rgba(255,255,255,.5); }
+.cartEnd::before { content:""; position:absolute; inset:0; background:var(--grain); opacity:.3; mix-blend-mode:multiply; }
+.cartEnd .tag { position:absolute; left:20px; right:20px; top:4px; bottom:4px; border-radius:3px; background:linear-gradient(90deg, var(--a), color-mix(in srgb, var(--a) 55%, #000)); display:flex; align-items:center; padding:0 8px; gap:8px; box-shadow:inset 0 1px 2px rgba(0,0,0,.4); }
+.cartEnd .tag b { font:900 10px var(--ui); letter-spacing:2px; color:#fff; text-transform:uppercase; text-shadow:0 1px 0 rgba(0,0,0,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }
+.cartEnd .tag small { font:700 8px var(--ui); letter-spacing:1px; color:rgba(255,255,255,.8); white-space:nowrap; }
+.cartEnd .notch { position:absolute; top:6px; width:7px; height:14px; border-radius:2px; background:rgba(0,0,0,.18); box-shadow:inset 0 1px 2px rgba(0,0,0,.3); }
+.cartSide { position:absolute; width:26px; height:236px; background:linear-gradient(90deg, color-mix(in srgb, var(--s) 70%, #000), color-mix(in srgb, var(--s) 88%, #000)); border-radius:4px; }
+.cartBack { position:absolute; width:210px; height:236px; border-radius:10px 10px 6px 6px; background:color-mix(in srgb, var(--s) 80%, #000); }
+.cartBot { position:absolute; width:210px; height:26px; border-radius:4px; background:linear-gradient(180deg, color-mix(in srgb, var(--s) 60%, #000), color-mix(in srgb, var(--s) 45%, #000)); }
+.cartBot::after { content:""; position:absolute; left:26px; right:26px; top:8px; height:10px; border-radius:2px; background:repeating-linear-gradient(90deg, #d9b45a 0 4px, #2a2218 4px 7px); box-shadow:inset 0 0 0 2px #1a140c; }
+
+/* 3D cartridge (210 x 236 x 26). JS sets its whole transform (a "pose"): position, turn, scale */
+.cart3d { position:absolute; left:0; top:0; width:210px; height:236px; transform-style:preserve-3d; transform-origin:50% 50%; }
+.cart3d > * { backface-visibility:hidden; }
+.cart3d .cartFace { transform:translateZ(13px); }
+.cart3d .cartBack { transform:rotateY(180deg) translateZ(13px); }
+.cart3d .cartEnd { top:-13px; transform:rotateX(90deg) rotateZ(180deg); }
+.cart3d .cartBot { bottom:-13px; transform:rotateX(-90deg); }
+.cart3d .cartSide.l { left:-13px; transform:rotateY(-90deg); }
+.cart3d .cartSide.r { right:-13px; transform:rotateY(90deg); }
+
+/* ---------- Home shelf: favourites / recent, then performance. A line separates it from the TV ---------- */
+#shelf { width:350px; flex:none; display:flex; flex-direction:column; min-height:0; border-left:1px solid var(--line); box-shadow:-1px 0 0 rgba(0,0,0,.15); background:rgba(14,8,34,.42); backdrop-filter:blur(8px); }
+#shelfTop { padding:14px 16px 0; }
+.seg { display:flex; background:rgba(0,0,0,.28); border-radius:14px; padding:4px; gap:4px; }
+.seg button { flex:1; border:0; background:transparent; padding:8px; border-radius:10px; font-weight:700; color:var(--dim); }
+.seg button.on { background:linear-gradient(180deg, #fff, #e6defa); color:#2b1b55; box-shadow:0 2px 0 rgba(0,0,0,.3); }
+#rack { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:14px 12px 20px; display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; align-content:start; scrollbar-width:thin; }
+.rackItem { position:relative; height:190px; perspective:900px; perspective-origin:50% 20%; cursor:pointer; border-radius:14px; transition:background .2s; }
+.rackItem:hover { background:rgba(255,255,255,.06); }
+.rackItem .cap { position:absolute; left:4px; right:4px; bottom:6px; text-align:center; font-size:12px; font-weight:700; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rackItem:hover .cap { color:var(--fg); }
+.rackItem .hole { position:absolute; left:50%; top:16px; width:104px; height:118px; margin-left:-52px; border:2px dashed rgba(255,255,255,.25); border-radius:10px; display:flex; align-items:center; justify-content:center; text-align:center; font:700 10px var(--ui); letter-spacing:2px; color:var(--dim); }
+.rackItem.flash .cart3d { animation:flash .9s ease; }
+@keyframes flash { 30% { filter:brightness(1.6); } }
+.empty { grid-column:1/-1; color:var(--dim); text-align:center; padding:30px 10px; line-height:1.6; }
+.empty .btn { margin-top:10px; }
+#perf { border-top:1px solid var(--line); padding:12px 16px 16px; font:12px var(--mono); display:flex; flex-direction:column; gap:6px; }
+#perf h2 { margin:0 0 2px; font:700 11px var(--ui); letter-spacing:3px; color:var(--lime); display:flex; justify-content:space-between; }
+#perf h2 span { color:var(--dim); letter-spacing:1px; font-weight:400; }
+#perfSpark { width:100%; height:38px; display:block; border-radius:6px; background:rgba(0,0,0,.25); }
+#perf .row b { font-weight:700; }
+
+/* ---------- LIBRARY ---------- */
+#library { flex-direction:column; padding:6px 22px 0; min-height:0; }
+.libHead { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:8px 4px 14px; }
+.libHead h2 { margin:0; font:900 26px var(--ui); letter-spacing:1px; text-shadow:0 3px 0 rgba(0,0,0,.3); }
+.libHead .count { color:var(--dim); font-weight:700; }
+.libHead .grow { flex:1; }
+.libHead input[type=search] { background:rgba(0,0,0,.3); border:1px solid var(--line); border-radius:12px; padding:8px 12px; width:210px; outline:0; }
+.libHead input[type=search]:focus { border-color:var(--cyan); }
+.chips { display:flex; gap:6px; }
+.chips button { border:1px solid var(--line); background:rgba(0,0,0,.2); border-radius:20px; padding:6px 14px; font-weight:700; color:var(--dim); }
+.chips button.on { background:var(--cyan); color:#05222b; border-color:transparent; }
+#libGrid { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(178px, 1fr)); gap:34px 30px; padding:10px 8px 40px; align-content:start; perspective:1200px; }
+.game { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.boxWrap { position:relative; aspect-ratio:2/3; transform-style:preserve-3d; transition:transform .35s cubic-bezier(.2,.9,.3,1.2); cursor:pointer; }
+.boxWrap .cover { position:absolute; inset:0; border-radius:7px 9px 9px 7px; overflow:hidden; background:#222 center/cover no-repeat; image-rendering:pixelated;
+  box-shadow:0 14px 26px rgba(0,0,0,.45), 0 2px 0 rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.1); }
+.boxWrap .cover::before { /* plastic case edge + hinge on the left */
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(90deg, rgba(0,0,0,.55), rgba(255,255,255,.18) 3%, transparent 6%, transparent 96%, rgba(255,255,255,.12)); box-shadow:inset 0 0 0 2px rgba(255,255,255,.08); }
+.boxWrap .glare { position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:radial-gradient(circle at var(--gx,30%) var(--gy,10%), rgba(255,255,255,.35), transparent 45%); opacity:0; transition:opacity .25s; mix-blend-mode:overlay; }
+.boxWrap .spineEdge { position:absolute; top:3px; bottom:3px; left:0; width:22px; transform-origin:left; transform:rotateY(90deg); border-radius:3px; background:#111 center/100% 100% no-repeat; image-rendering:pixelated; filter:brightness(.75); }
+.boxWrap .hov { position:absolute; left:0; right:0; bottom:0; padding:40px 10px 12px; display:flex; gap:8px; justify-content:center; border-radius:0 0 9px 7px; background:linear-gradient(transparent, rgba(10,5,25,.92)); opacity:0; transform:translateY(8px); transition:.22s; }
+.boxWrap .hov .btn { padding:7px 12px; font-size:13px; }
+.boxWrap .hov .btn.fav { background:rgba(255,255,255,.16); }
+.boxWrap .hov .btn.fav.on { background:var(--gold); color:#4a3000; }
+.boxWrap:hover { transform:translateY(-10px) rotateY(14deg) rotateX(3deg); }
+.boxWrap:hover .glare { opacity:1; }
+.boxWrap:hover .hov, .boxWrap:focus-within .hov { opacity:1; transform:none; }
+.boxWrap .star { position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:50%; background:var(--gold); color:#4a3000; display:none; align-items:center; justify-content:center; font-size:14px; box-shadow:0 2px 0 rgba(0,0,0,.35); }
+.boxWrap.isFav .star { display:flex; }
+.game .meta { padding:0 4px; }
+.game .meta b { display:block; font-size:15px; letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.game .meta small { color:var(--dim); }
+.game.hidden { display:none; }
+
+/* ---------- modal windows: settings, box viewer, manual ---------- */
+.modal { position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; background:rgba(8,4,20,.6); backdrop-filter:blur(6px); padding:20px; }
+.modal.on { display:flex; animation:fade .25s; }
+@keyframes fade { from { opacity:0; } }
+.modal .win { position:relative; max-width:100%; max-height:100%; overflow:auto; background:linear-gradient(180deg, #2c1d5c, #1b1238); border:1px solid var(--line); border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+.modal .x { position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%; border:0; background:rgba(255,255,255,.12); font-size:18px; z-index:5; }
+.modal .x:hover { background:var(--pink); }
+.win h3 { margin:0 0 4px; font:900 22px var(--ui); }
+#settings .win { width:640px; padding:24px 26px; }
+.set { display:grid; grid-template-columns:150px 1fr; gap:14px 16px; align-items:center; margin-top:16px; }
+.set > label, .set > span { color:var(--dim); font-weight:700; font-size:13px; }
+.set h4 { grid-column:1/-1; margin:10px 0 -4px; font-size:12px; letter-spacing:3px; color:var(--cyan); text-transform:uppercase; }
+.swatches { display:flex; flex-wrap:wrap; gap:8px; }
+.swatches button { width:42px; height:42px; border-radius:12px; border:2px solid transparent; box-shadow:0 2px 0 rgba(0,0,0,.4); }
+.swatches button.on { border-color:#fff; transform:scale(1.08); }
+.colors { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.colors input[type=color] { width:46px; height:32px; border:0; border-radius:8px; background:none; padding:0; cursor:pointer; }
+.set select, .set input[type=range] { background:rgba(0,0,0,.3); border:1px solid var(--line); border-radius:10px; padding:6px 10px; }
+.toggle { display:inline-flex; align-items:center; gap:8px; cursor:pointer; margin-right:14px; }
+.toggle input { accent-color:var(--pink); width:16px; height:16px; }
+#keys .row { display:flex; justify-content:space-between; align-items:center; padding:3px 0; color:var(--dim); font-size:13px; }
+.key { padding:3px 8px; min-width:54px; font:12px var(--mono); border-radius:8px; border:1px solid var(--line); background:rgba(0,0,0,.3); }
+.key:hover { border-color:var(--cyan); }
+.key.wait { border-color:var(--gold); color:var(--gold); }
+#padText { color:var(--dim); font-size:12px; }
+
+/* box viewer */
+#viewer .win { width:min(1060px, 100%); padding:28px; display:flex; gap:30px; flex-wrap:wrap; }
+.boxStage { width:330px; height:470px; perspective:1400px; display:flex; align-items:center; justify-content:center; flex:none; margin:0 auto; touch-action:none; cursor:grab; }
+.box3d { position:relative; width:300px; height:450px; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.2,.9,.25,1); }
+.box3d.drag { transition:none; }
+.box3d > div { position:absolute; background:#111 center/100% 100% no-repeat; image-rendering:pixelated; border-radius:3px; }
+.box3d .f { inset:0; transform:translateZ(24px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
+.box3d .b { inset:0; transform:rotateY(180deg) translateZ(24px); }
+.box3d .l { width:48px; height:450px; left:126px; transform:rotateY(-90deg) translateZ(150px); }
+.box3d .r { width:48px; height:450px; left:126px; transform:rotateY(90deg) translateZ(150px); background:linear-gradient(90deg, #222, #3a3a3a); }
+.box3d .t, .box3d .u { width:300px; height:48px; top:201px; background:linear-gradient(#2a2a2a, #161616); }
+.box3d .t { transform:rotateX(90deg) translateZ(225px); }
+.box3d .u { transform:rotateX(-90deg) translateZ(225px); }
+.boxNav { display:flex; gap:6px; justify-content:center; margin-top:10px; }
+.boxNav button { border:0; background:rgba(255,255,255,.1); border-radius:10px; padding:6px 12px; font-weight:700; }
+.boxNav button.on { background:var(--cyan); color:#05222b; }
+.vInfo { flex:1; min-width:300px; display:flex; flex-direction:column; gap:12px; }
+.vInfo .tagline { color:var(--gold); font-weight:700; letter-spacing:.5px; }
+.vInfo .facts { display:flex; flex-wrap:wrap; gap:6px; }
+.vInfo .facts span { background:rgba(255,255,255,.08); border-radius:8px; padding:3px 10px; font-size:12px; color:var(--dim); }
+.vInfo .facts span b { color:var(--fg); font-weight:700; }
+.vInfo p { margin:0; color:#e4dcff; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+.shots img { width:100%; aspect-ratio:6/5; image-rendering:pixelated; border-radius:8px; box-shadow:0 0 0 2px rgba(255,255,255,.15), 0 6px 14px rgba(0,0,0,.4); cursor:zoom-in; transition:transform .15s; background:#000; }
+.shots img:hover { transform:scale(1.04); }
+.vActs { display:flex; gap:10px; flex-wrap:wrap; margin-top:auto; }
+#zoomShot { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.85); cursor:zoom-out; }
+#zoomShot.on { display:flex; }
+#zoomShot img { width:min(90vw, 120vh); image-rendering:pixelated; border-radius:10px; }
+
+/* manual: old printed booklet */
+#manual .win { background:none; border:0; box-shadow:none; overflow:visible; display:flex; flex-direction:column; align-items:center; gap:14px; }
+.book { display:flex; perspective:2200px; filter:drop-shadow(0 24px 40px rgba(0,0,0,.55)); position:relative; }
+.page { width:min(380px, 44vw); height:min(540px, 76vh); padding:34px 34px 44px; position:relative; overflow:hidden; color:#2a2230; font:15px/1.55 Georgia, "Times New Roman", serif;
+  background:linear-gradient(90deg, rgba(0,0,0,.08), transparent 8%), radial-gradient(ellipse at 30% 20%, #fdf6e3, #f1e4c4 70%, #e6d3a8); }
+.page::before { content:""; position:absolute; inset:0; background:var(--grain); opacity:.18; mix-blend-mode:multiply; pointer-events:none; }
+.page.left { border-radius:8px 0 0 8px; background:linear-gradient(270deg, rgba(0,0,0,.14), transparent 9%), radial-gradient(ellipse at 70% 20%, #fdf6e3, #f1e4c4 70%, #e6d3a8); }
+.page.right { border-radius:0 8px 8px 0; }
+.page .hdr { position:absolute; left:34px; right:34px; top:12px; display:flex; justify-content:space-between; font:700 9px var(--ui); letter-spacing:3px; color:#9b8a6a; text-transform:uppercase; border-bottom:1px solid #d8c69e; padding-bottom:4px; }
+.page .num { position:absolute; bottom:14px; left:0; right:0; text-align:center; font:700 11px Georgia, serif; color:#8a7a5a; }
+.page h1 { font:900 40px/1 var(--ui); letter-spacing:4px; margin:18px 0 4px; color:#d6293c; text-shadow:2px 2px 0 #ffd36b; text-align:center; }
+.page h2 { font:900 19px var(--ui); letter-spacing:1px; color:#2f4fb0; margin:12px 0 8px; border-bottom:3px double #c9b48a; padding-bottom:3px; text-transform:uppercase; }
+.page h1 + h2 { text-align:center; border:0; color:#6a5a3a; font-size:13px; letter-spacing:4px; }
+.page p { margin:0 0 10px; }
+.page ul, .page ol { margin:0 0 10px; padding-left:22px; }
+.page li { margin:3px 0; }
+.page blockquote { margin:10px 0; padding:8px 12px; border:2px dashed #d6293c; border-radius:8px; background:rgba(255,211,107,.25); font:italic 14px Georgia, serif; }
+.page code { font:13px var(--mono); background:rgba(0,0,0,.07); padding:0 4px; border-radius:3px; }
+.page figure { margin:8px 0 12px; text-align:center; }
+.page figure img { max-width:100%; max-height:190px; image-rendering:pixelated; border:4px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.35); transform:rotate(-1.2deg); }
+.page figcaption { font:italic 12px Georgia, serif; color:#7a6a4a; margin-top:4px; }
+.page.blank { background:radial-gradient(ellipse at 50% 40%, #f6ecd2, #e6d3a8); }
+.turn { position:absolute; top:0; right:0; transform-origin:left center; transform-style:preserve-3d; z-index:3; pointer-events:none; }
+.turn > .page { position:absolute; inset:0; backface-visibility:hidden; }
+.turn > .page.back { transform:rotateY(180deg); }
+.bookNav { display:flex; gap:12px; align-items:center; color:#fff; font-weight:700; }
+
+/* ---------- DEV ---------- */
+#dev { flex-direction:column; padding:0 22px 18px; gap:10px; min-height:0; }
+.devBar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 12px; }
+.devBar button, .devBar select { background:rgba(0,0,0,.3); border:1px solid var(--line); border-radius:10px; padding:6px 11px; font-size:13px; }
+.devBar button:hover, .devBar select:hover { border-color:var(--lime); }
+.devBar button.primary { background:linear-gradient(180deg, #c6ff8a, #7fd94a); color:#173300; border:0; font-weight:700; box-shadow:0 2px 0 #3f7a1a; }
+.devMain { flex:1; min-height:0; display:flex; gap:14px; }
+#editorWrap { flex:1; display:flex; min-width:0; overflow:hidden; padding:0; font:13px/1.4 var(--mono); background:rgba(8,6,20,.78); }
+#gutter { padding:10px 8px; color:#6d6690; text-align:right; user-select:none; overflow:hidden; white-space:pre; background:rgba(0,0,0,.25); min-width:44px; }
+#src { flex:1; background:transparent; color:#eae6ff; border:0; outline:0; resize:none; padding:10px; font:inherit; white-space:pre; tab-size:8; }
+body.noeditor #editorWrap { display:none; }
+#devSide { width:min(46vw, 820px); min-width:380px; display:flex; gap:14px; min-height:0; }
+body.noeditor #devSide { flex:1; width:auto; }
+#devStageWrap { flex:1; min-width:0; display:flex; flex-direction:column; gap:10px; min-height:0; }
+#devStage { flex:1; min-height:180px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:12px; }
+#devStage.fixed { overflow:auto; }
+#devStage .glass { padding:6px; }
+#info { width:300px; flex:none; overflow:auto; display:flex; flex-direction:column; gap:10px; padding:14px; font:12px/1.4 var(--mono); }
+.meter { height:8px; background:rgba(0,0,0,.35); border-radius:4px; overflow:hidden; }
+.meter > div { height:100%; background:var(--good); width:0; border-radius:4px; }
+.row { display:flex; justify-content:space-between; color:var(--dim); }
+.row b { color:var(--fg); font-weight:normal; }
+#info h2 { font-size:11px; margin:0; color:var(--lime); letter-spacing:3px; font-weight:700; }
+#res .row { flex-wrap:wrap; column-gap:10px; }
+#res .row span { white-space:nowrap; }
+#res .row b { flex:1 1 auto; text-align:right; }
+#res h3 { font-size:10px; margin:4px 0 -3px; color:var(--dim); font-weight:normal; letter-spacing:2px; border-top:1px solid var(--line); padding-top:5px; }
+#log { white-space:pre-wrap; color:var(--bad); min-height:1em; font:12px var(--mono); padding:10px 12px; }
+#log.ok { color:var(--good); }
+#log .err { cursor:pointer; text-decoration:underline dotted; }
+#regs { color:var(--dim); font:12px var(--mono); padding:0 4px; }
+.help { color:var(--dim); font-size:11px; border-top:1px solid var(--line); padding-top:8px; }
+
+/* flying cartridges and boxes */
+#fx { position:fixed; inset:0; pointer-events:none; z-index:30; }
+#fx .fly { position:absolute; left:0; top:0; transform-origin:0 0; }
+#fx .openBox { position:absolute; perspective:1000px; }
+#fx .openBox .tray { position:absolute; inset:0; border-radius:8px; background:linear-gradient(135deg, #2a2440, #120f20); box-shadow:inset 0 0 0 3px #3a3456, inset 0 0 30px #000, 0 20px 40px rgba(0,0,0,.5); }
+#fx .openBox .lid { position:absolute; inset:0; border-radius:8px; background:#222 center/cover; image-rendering:pixelated; transform-origin:left center; backface-visibility:hidden; box-shadow:0 0 0 1px rgba(255,255,255,.15); }
+#fx .openBox .lidBack { position:absolute; inset:0; border-radius:8px; background:linear-gradient(90deg, #d8d2e6, #f4f0fb); transform-origin:left center; transform:rotateY(180deg); backface-visibility:hidden; }
+#fx .openBox .lidPivot { position:absolute; inset:0; transform-style:preserve-3d; transform-origin:left center; }
+
+@media (max-width: 980px) {
+  body { overflow:auto; }
+  #home { flex-direction:column; }
+  #shelf { width:auto; min-height:420px; }
+  #rig { min-height:560px; }
+  #devSide { min-width:0; }
+  #info { display:none; }
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>MICO</h1>
-  <button class="primary" id="run" title="Ctrl+Enter">▶ Assemble &amp; run</button>
-  <button id="pause" title="P">⏸ Pause</button>
-  <button id="reset">↺ Reset</button>
-  <button id="eject" title="Eject cartridge">⏏ Eject cartridge</button>
-  <select id="examples"><option value="">— load example —</option></select>
-  <button id="save">Download cartridge (.mico)</button>
-  <button id="openBtn">Open cartridge</button>
-  <input type="file" id="open" accept=".mico,.asm" hidden>
-  <span style="flex:1"></span>
-  <span style="white-space:nowrap"><label for="scale" style="color:var(--dim)">Scale </label><select id="scale" title="Screen scale">
-    <option value="auto">Auto</option><option value="1">1x</option><option value="2">2x</option>
-    <option value="3">3x</option><option value="4">4x</option>
-  </select></span>
-  <button id="editorBtn" title="Hide/show the code panel">⇔ Hide editor</button>
-  <button id="fsBtn" title="Fullscreen (F)">⛶ Fullscreen</button>
+<header id="top">
+  <canvas id="logo" width="51" height="16" title="MICO"></canvas>
+  <nav id="tabs">
+    <button data-tab="home" style="--c:var(--pink)"><span class="dot"></span>Home</button>
+    <button data-tab="library" style="--c:var(--cyan)"><span class="dot"></span>Library</button>
+    <button data-tab="dev" style="--c:var(--lime)"><span class="dot"></span>Dev</button>
+  </nav>
+  <h1>MICO: Mini Entertainment Computer</h1>
+  <button id="settingsBtn" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.8 7.8 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Settings</button>
 </header>
+
 <main>
-  <div id="editorWrap">
-    <div id="gutter"></div>
-    <textarea id="src" spellcheck="false"></textarea>
-  </div>
-  <div id="side">
-    <div id="stage"><canvas id="screen" width="192" height="160" tabindex="0"></canvas></div>
-    <div id="info">
-    <div id="shelf"><h2>CARTRIDGES</h2><div id="carts" style="display:flex;flex-direction:column;gap:6px"></div></div>
-    <div id="resPanel">
-    <h2>RESOURCES</h2>
-    <div>
-      <div class="row"><span>CART (ROM)</span><b id="romText">0 / 8192 B</b></div>
-      <div class="meter"><div id="romBar"></div></div>
+  <!-- HOME: the all-in-one MICO on the left, favourites / recent and performance on the right -->
+  <section id="home" class="view">
+    <div id="rig">
+      <div class="rigCap"><b>MICO</b> Entertainment</div>
+      <div id="stage">
+        <div class="glass off" id="tvGlass"><div class="tvHint" id="tvHint"></div></div>
+        <i id="rigLed"></i>
+        <button class="rbtn" id="conPower" title="Power on / off"></button>
+        <button class="rbtn" id="conReset" title="Reset"></button>
+        <button class="rbtn" id="conEject" title="Eject the cartridge"></button>
+        <div id="cartLayer"></div>
+      </div>
     </div>
-    <div id="cpuBox">
-      <div class="row"><span title="includes the 2-second peak">CPU</span><b id="cpuText">0 / 12288 cycles</b></div>
-      <div class="meter"><div id="cpuBar"></div></div>
+    <aside id="shelf">
+      <div id="shelfTop">
+        <div class="seg" id="shelfTabs">
+          <button data-shelf="fav" class="on">&#9733; Favorites</button>
+          <button data-shelf="recent">&#8635; Recent</button>
+        </div>
+      </div>
+      <div id="rack"></div>
+      <div id="perf">
+        <h2>PERFORMANCE <span id="perfState">off</span></h2>
+        <canvas id="perfSpark" width="300" height="38"></canvas>
+        <div class="row"><span>FPS</span><b id="perfFps">–</b></div>
+        <div class="row"><span>CPU</span><b id="perfCpu">–</b></div>
+        <div class="meter"><div id="perfCpuBar"></div></div>
+        <div class="row"><span>SPRITES</span><b id="perfSpr">–</b></div>
+        <div class="row"><span>COLOURS</span><b id="perfCol">–</b></div>
+        <div class="row"><span>CARTRIDGE</span><b id="perfRom">–</b></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- LIBRARY: boxed cartridges -->
+  <section id="library" class="view">
+    <div class="libHead">
+      <h2>Library</h2><span class="count" id="libCount"></span>
+      <div class="chips" id="libFilter"><button data-f="all" class="on">All</button><button data-f="fav">&#9733; Favorites</button></div>
+      <span class="grow"></span>
+      <input type="search" id="libSearch" placeholder="Search games…">
+      <select id="libSort" class="btn" style="padding:7px 10px"><option value="az">A–Z</option><option value="dev">Developer</option></select>
+      <button class="btn" id="libOpen" title="Play a .mico cartridge file">Open .mico file</button>
     </div>
-    <div id="res" style="display:flex;flex-direction:column;gap:7px"></div>
+    <div id="libGrid"></div>
+  </section>
+
+  <!-- DEV: assembler, screen, resources -->
+  <section id="dev" class="view">
+    <div class="devBar panel">
+      <button class="primary" id="run" title="Ctrl+Enter">&#9654; Assemble &amp; run</button>
+      <button id="pause" title="P">&#9208; Pause</button>
+      <button id="reset">&#8634; Reset</button>
+      <button id="eject" title="Eject cartridge">&#9167; Eject</button>
+      <select id="examples"><option value="">— load example —</option></select>
+      <button id="save">Download cartridge (.mico)</button>
+      <button id="openBtn">Open cartridge</button>
+      <button id="shotBtn" title="Save the screen as a 192x160 PNG (for cart.json screenshots)">&#128247; Screenshot</button>
+      <span style="flex:1"></span>
+      <button id="editorBtn" title="Hide/show the code panel">&#8660; Hide editor</button>
+      <button id="fsBtn" title="Fullscreen (F)">&#9974; Fullscreen</button>
     </div>
-    <div id="regs"></div>
-    <div id="log"></div>
-    <div id="keysPanel">
-      <h2>CONTROLS</h2>
-      <div id="keys"></div>
-      <div class="row"><small id="padText"></small><button id="keysReset" class="key" title="Default keys">defaults</button></div>
+    <div class="devMain">
+      <div id="editorWrap" class="panel">
+        <div id="gutter"></div>
+        <textarea id="src" spellcheck="false"></textarea>
+      </div>
+      <div id="devSide">
+        <div id="devStageWrap">
+          <div id="devStage" class="panel"><div class="glass" id="devGlass"></div></div>
+          <div class="panel" style="padding:4px 0 6px"><div id="log"></div><div id="regs"></div></div>
+        </div>
+        <div id="info" class="panel">
+          <h2>RESOURCES</h2>
+          <div>
+            <div class="row"><span>CART (ROM)</span><b id="romText">0 / 8192 B</b></div>
+            <div class="meter"><div id="romBar"></div></div>
+          </div>
+          <div id="cpuBox">
+            <div class="row"><span title="includes the 2-second peak">CPU</span><b id="cpuText">0 / 12288 cycles</b></div>
+            <div class="meter"><div id="cpuBar"></div></div>
+          </div>
+          <div id="res" style="display:flex;flex-direction:column;gap:7px"></div>
+          <div class="help">
+            Click the screen so keys go to the game. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> assemble &amp; run, <kbd>P</kbd> pause,
+            <kbd>F</kbd> fullscreen. Keys: Settings.<br><br>
+            MICO v4 · 192×160 · 64 colours · 32 sprites · 16 KB address space · 1.5 KB RAM · 8 KB cartridge · 12288 cycles/frame · 30 FPS · 3 sound channels. Details: README.md
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="help">
-      To rebind, click a box above, then press the new key (Esc: cancel).<br>
-      Click the screen so keys go to the game. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> assemble &amp; run.<br>
-      <kbd>F</kbd> fullscreen (while the screen has focus), <kbd>Esc</kbd> exit · Scale: Auto = largest integer multiple that fits.<br><br>
-      MICO v4 · 192×160 pixels · tile background (256 tiles per bank, tile mirroring, attributes) · 64-colour palette, per-line palettes + 3 extra background palettes · hardware scrolling · 32 sprites (8×8 / 16×16, 3 colours, 8 units per line)<br>
-      16 KB address space · 1.5 KB RAM · 1.5 KB screen memory · 8 KB cartridge · 12288 cycles/frame (~369 kHz) · 30 FPS · 3 sound channels<br>
-      Details: README.md
-    </div>
-    </div>
-  </div>
+  </section>
 </main>
+
+<!-- SETTINGS -->
+<div class="modal" id="settings">
+  <div class="win">
+    <button class="x" data-close>&times;</button>
+    <h3>Settings</h3>
+    <div style="color:var(--dim)">Saved in this browser.</div>
+    <div class="set">
+      <h4>Background</h4>
+      <span>Theme</span><div class="swatches" id="bgPresets"></div>
+      <span>Colours</span>
+      <div class="colors">
+        <input type="color" id="bgC1" title="Top"><input type="color" id="bgC2" title="Middle"><input type="color" id="bgC3" title="Bottom">
+        <select id="bgPattern" title="Pattern"><option value="dots">Dots</option><option value="grid">Grid</option><option value="stripes">Stripes</option><option value="none">Plain</option></select>
+      </div>
+      <h4>Screen</h4>
+      <span>CRT effect</span>
+      <div><label class="toggle"><input type="checkbox" id="optCrt"> Tube look: scanlines, curved glass, glow (off by default)</label></div>
+      <label for="scale">Scale</label>
+      <select id="scale" title="Screen scale">
+        <option value="auto">Auto (sharp, whole pixels)</option><option value="fit">Fit (fill the space)</option>
+        <option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option>
+      </select>
+      <label for="optVol">Volume</label><input type="range" id="optVol" min="0" max="1" step="0.05">
+      <h4>Controls</h4>
+      <div style="grid-column:1/-1">
+        <div id="keys"></div>
+        <div class="row" style="margin-top:6px;align-items:center"><small id="padText"></small><button id="keysReset" class="key" title="Default keys">defaults</button></div>
+        <div style="color:var(--dim);font-size:12px;margin-top:4px">To rebind, click a box, then press the new key (Esc: cancel).</div>
+      </div>
+      <span></span><div><button class="btn" id="setReset">Reset all settings</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOX VIEWER -->
+<div class="modal" id="viewer">
+  <div class="win">
+    <button class="x" data-close>&times;</button>
+    <div>
+      <div class="boxStage" id="boxStage"><div class="box3d" id="box3d"><div class="f"></div><div class="b"></div><div class="l"></div><div class="r"></div><div class="t"></div><div class="u"></div></div></div>
+      <div class="boxNav" id="boxNav"><button data-v="front" class="on">Front</button><button data-v="spine">Spine</button><button data-v="back">Back</button></div>
+    </div>
+    <div class="vInfo" id="vInfo"></div>
+  </div>
+</div>
+<div id="zoomShot"><img alt=""></div>
+
+<!-- MANUAL -->
+<div class="modal" id="manual">
+  <div class="win">
+    <button class="x" data-close style="top:-6px;right:-6px">&times;</button>
+    <div class="book" id="book"></div>
+    <div class="bookNav"><button class="btn" id="pgPrev">&#9664; Prev</button><span id="pgInfo"></span><button class="btn" id="pgNext">Next &#9654;</button></div>
+  </div>
+</div>
+
+<div id="fx"></div>
+<input type="file" id="open" accept=".mico,.asm" hidden>
+
 <script>
 // During development, keep the browser from using a cached engine/carts: load fresh every time
-for (const f of ['mico.js', 'asm.js', 'examples.js', 'update-banner.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+for (const f of ['mico.js', 'asm.js', 'examples.js', 'rig-art.js', 'update-banner.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <script>
 'use strict';
+// =====================================================================
+//  Emulator glue: machine, screen, input, sound, developer panel.
+//  The console front-end (ui.js) drives it through window.MICOAPP.
+// =====================================================================
 const { MICO, W, H, FPS, CYCLES_PER_FRAME, ROM_SIZE, SND_COUNT, SPR_COUNT, LINE_UNITS, NT_ROWS, RAM_END } = MICOHW;
 const $ = id => document.getElementById(id);
 const src = $('src'), gutter = $('gutter'), log = $('log');
-const canvas = $('screen'), ctx = canvas.getContext('2d');
+const canvas = document.createElement('canvas');
+canvas.id = 'screen'; canvas.width = W; canvas.height = H; canvas.tabIndex = 0;
+const ctx = canvas.getContext('2d');
 const img = ctx.createImageData(W, H);
 const img32 = new Uint32Array(img.data.buffer);
 const machine = new MICO();
@@ -179,15 +551,19 @@ $('examples').onchange = e => {
   e.target.value = '';
   build();
 };
-$('save').onclick = () => {
-  if (!lastRom && !build(false)) return;
-  const blob = new Blob([lastRom], { type: 'application/octet-stream' });
+function download(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'cart.mico';
+  a.download = name;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('save').onclick = () => {
+  if (!lastRom && !build(false)) return;
+  download(new Blob([lastRom], { type: 'application/octet-stream' }), 'cart.mico');
 };
+// Screenshot: the raw 192x160 picture, ready to list in a cart's cart.json "screenshots"
+$('shotBtn').onclick = () => canvas.toBlob(b => download(b, `${(APP.cart && APP.cart.name) || 'mico'}-shot.png`));
 $('openBtn').onclick = () => $('open').click();
 $('open').onchange = async e => {
   const f = e.target.files[0];
@@ -199,7 +575,7 @@ $('open').onchange = async e => {
   } else {
     const rom = new Uint8Array(await f.arrayBuffer());
     if (rom.length > ROM_SIZE) { showLog(`Cartridge too large: ${rom.length} bytes`); return; }
-    startRom(rom);
+    APP.insertFile(rom, f.name.replace(/\.mico$/i, ''));
     showLog(`${f.name} loaded (${rom.length} bytes, no source)`, true);
   }
   e.target.value = '';
@@ -225,7 +601,7 @@ function build(run = true) {
   }
   lastRom = r.rom;
   showLog(`Assembled: ${r.size} bytes, ${ROM_SIZE - r.size} bytes free`, true);
-  if (run) startRom(r.rom);
+  if (run) APP.insertDev(r.rom);
   return true;
 }
 function setRomMeter(size) {
@@ -234,22 +610,66 @@ function setRomMeter(size) {
   $('romBar').style.width = (p * 100) + '%';
   $('romBar').style.background = p > 0.9 ? 'var(--bad)' : 'var(--good)';
 }
-let haltShown = false, pendingRom = null;
+let haltShown = false;
 function startRom(rom) {
   lastRom = rom;
   colorPeak = 0;
   haltShown = false;
-  pendingRom = null;
   machine.load(rom);
   machine.startBoot();                 // console boot logo, then the cartridge
   loaded = true;
   running = true;
   $('pause').textContent = '⏸ Pause';
   audio.start();
-  canvas.focus();
+  if (canvas.offsetParent) canvas.focus();
 }
+// screen without a picture: black when off, a message when on without a cartridge
+function screenMsg(text, bg = '#0c0a14') {
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  if (!text) return;
+  ctx.fillStyle = '#cfd6ff'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(text, W / 2, H / 2 + 3);
+}
+
+// ---------- Console state: power, cartridge, reset ----------
+// APP.cart = { name, title, rom, info } or null. ui.js listens through APP.onchange.
+const APP = window.MICOAPP = {
+  machine, canvas, cart: null, powered: false, listeners: [],
+  onchange(f) { this.listeners.push(f); },
+  emit() { for (const f of this.listeners) f(this); },
+  setCart(cart) {                      // the cartridge in the slot changed (insert / eject)
+    this.cart = cart;
+    if (cart) { setRomMeter(cart.rom.length); lastRom = cart.rom; }
+    if (cart && this.powered) startRom(cart.rom);
+    if (!cart) {
+      running = false; loaded = false; audio.silence();
+      machine.load(new Uint8Array(0));
+      if (this.powered) screenMsg('INSERT CARTRIDGE', '#1d2b53');
+    }
+    this.emit();
+  },
+  power(on = !this.powered) {
+    if (on === this.powered) return;
+    this.powered = on;
+    if (on) {
+      audio.start();
+      if (this.cart) startRom(this.cart.rom); else screenMsg('INSERT CARTRIDGE', '#1d2b53');
+    } else {
+      running = false; loaded = false; audio.silence();
+      screenMsg('', '#000');
+    }
+    this.emit();
+  },
+  reset() { if (this.powered && this.cart) { startRom(this.cart.rom); this.emit(); } },
+  // filled in by ui.js (they animate when the console is on screen)
+  insertDev(rom) { this.setCart({ name: 'dev', title: 'Dev build', rom, dev: true }); this.power(true); },
+  insertFile(rom, name) { this.setCart({ name, title: name, rom, file: true }); this.power(true); },
+  eject() { this.setCart(null); },
+  get running() { return running; }, get loaded() { return loaded; },
+  fitScreen: () => fitScreen(), screenMsg, showLog,
+};
 $('run').onclick = () => build();
-$('reset').onclick = () => { if (loaded) { machine.startBoot(); running = true; $('pause').textContent = '⏸ Pause'; canvas.focus(); } };
+$('reset').onclick = () => APP.reset();
 $('pause').onclick = () => {
   if (!loaded) return;
   running = !running;
@@ -258,19 +678,7 @@ $('pause').onclick = () => {
   canvas.focus();
 };
 canvas.addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !e.repeat) $('pause').click(); });
-// Eject: the machine empties and the screen says "no cartridge"; insert another from the shelf or by assembling
-$('eject').onclick = () => {
-  running = false; loaded = false; pendingRom = null; lastRom = null;
-  audio.silence();
-  machine.load(new Uint8Array(0));
-  $('pause').textContent = '⏸ Pause';
-  for (const b of document.querySelectorAll('.cart')) b.classList.remove('on');
-  const player = document.body.classList.contains('player');
-  if (player) { history.replaceState(null, '', '?play'); document.title = 'MICO'; }
-  screenMsg(player ? 'no cartridge · pick one on the right' : 'no cartridge');
-  setRomMeter(0);
-  showLog('Cartridge ejected.', true);
-};
+$('eject').onclick = () => { APP.eject(); setRomMeter(0); showLog('Cartridge ejected.', true); };
 window.addEventListener('keydown', e => {
   if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); build(); }
 });
@@ -303,9 +711,8 @@ window.addEventListener('keydown', e => {
     keys[bit][slot] = e.code;
   }
   applyKeys();
-  canvas.focus();
 }, true);
-$('keysReset').onclick = () => { keys = structuredClone(DEFAULT_KEYS); rebinding = null; applyKeys(); canvas.focus(); };
+$('keysReset').onclick = () => { keys = structuredClone(DEFAULT_KEYS); rebinding = null; applyKeys(); };
 // held: down now; latched: pressed at least once this frame (so short taps are not lost)
 let held = 0, latched = 0;
 canvas.addEventListener('keydown', e => { const b = KEYMAP[e.code]; if (b) { held |= b; latched |= b; e.preventDefault(); } });
@@ -342,31 +749,37 @@ applyKeys();
 padStatus();
 
 // ---------- Screen scale / fullscreen / editor ----------
-const stage = $('stage'), scaleSel = $('scale');
-const BORDER = 2;
+// The canvas lives in the TV (Home) or in the developer screen (Dev); ui.js moves it.
+const scaleSel = $('scale');
 function fitScreen() {
-  const fs = document.fullscreenElement === stage || document.body.classList.contains('pseudofs');
-  const mode = fs ? 'auto' : scaleSel.value;
+  const glass = canvas.parentElement;
+  if (!glass) return;
+  const fs = document.fullscreenElement === glass || glass.classList.contains('fsTarget') && document.body.classList.contains('pseudofs');
+  const box = fs ? glass : glass.id === 'tvGlass' ? $('rig') : $('devStage');
+  let mode = fs ? 'auto' : scaleSel.value;
+  // Home: ui.js scales the MICO render so its screen rectangle fits the picture
+  if (!fs && glass.id === 'tvGlass') { if (window.MICOUI) MICOUI.layout(mode); return; }
+  const dpr = window.devicePixelRatio || 1;
+  let aw = box.clientWidth - (fs ? 0 : 40), ah = box.clientHeight - (fs ? 0 : 40);
   let cssW, cssH;
-  if (mode === 'auto') {
-    // Integer multiple in device pixels: every game pixel covers the same number of screen pixels
-    const dpr = window.devicePixelRatio || 1;
-    const b = fs ? 0 : BORDER * 2;
-    const k = Math.max(1, Math.floor(Math.min((stage.clientWidth - b) * dpr / W, (stage.clientHeight - b) * dpr / H)));
+  if (mode === 'auto' || mode === 'fit') {
+    let k = Math.min(aw * dpr / W, ah * dpr / H);
+    k = mode === 'auto' ? Math.max(1, Math.floor(k)) : Math.max(1, k);
     cssW = k * W / dpr; cssH = k * H / dpr;
   } else {
     const k = +mode;
     cssW = k * W; cssH = k * H;
   }
-  stage.classList.toggle('fixed', mode !== 'auto');
+  $('devStage').classList.toggle('fixed', mode !== 'auto' && mode !== 'fit');
   canvas.style.width = cssW + 'px';
   canvas.style.height = cssH + 'px';
 }
-new ResizeObserver(fitScreen).observe(stage);
+new ResizeObserver(fitScreen).observe($('rig'));
+new ResizeObserver(fitScreen).observe($('devStage'));
 window.addEventListener('resize', fitScreen);
 scaleSel.value = localStorage.getItem('mico.scale') || 'auto';
 if (!scaleSel.value) scaleSel.value = 'auto';
-scaleSel.onchange = () => { localStorage.setItem('mico.scale', scaleSel.value); fitScreen(); canvas.focus(); };
+scaleSel.onchange = () => { localStorage.setItem('mico.scale', scaleSel.value); fitScreen(); };
 
 function setEditor(show) {
   document.body.classList.toggle('noeditor', !show);
@@ -378,32 +791,38 @@ $('editorBtn').onclick = () => { setEditor(document.body.classList.contains('noe
 setEditor(localStorage.getItem('mico.editor') !== '0');
 
 // If the browser refuses fullscreen (e.g. an embedded view), fall back to a window-filling CSS fullscreen
-function setPseudoFs(on) { document.body.classList.toggle('pseudofs', on); fitScreen(); canvas.focus(); }
+function setPseudoFs(on) {
+  document.querySelectorAll('.fsTarget').forEach(e => e.classList.remove('fsTarget'));
+  if (on) canvas.parentElement.classList.add('fsTarget');
+  document.body.classList.toggle('pseudofs', on); fitScreen(); canvas.focus();
+}
 function toggleFullscreen() {
+  const glass = canvas.parentElement;
   if (document.fullscreenElement) document.exitFullscreen();
   else if (document.body.classList.contains('pseudofs')) setPseudoFs(false);
-  else if (stage.requestFullscreen) {
-    stage.requestFullscreen().catch(() => setPseudoFs(true));
+  else if (glass.requestFullscreen) {
+    glass.requestFullscreen().catch(() => setPseudoFs(true));
     setTimeout(() => { if (!document.fullscreenElement) setPseudoFs(true); }, 400);
   } else setPseudoFs(true);
   canvas.focus();
 }
+APP.toggleFullscreen = toggleFullscreen;
 canvas.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pseudofs')) setPseudoFs(false); });
 $('fsBtn').onclick = toggleFullscreen;
-document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) document.body.classList.remove('pseudofs'); fitScreen(); canvas.focus(); });
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) setPseudoFs(false); fitScreen(); canvas.focus(); });
 canvas.addEventListener('keydown', e => {
   if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat) { e.preventDefault(); toggleFullscreen(); }
 });
 
-// ---------- Sound: 2 channels ----------
+// ---------- Sound ----------
 const audio = {
-  ctx: null, ch: [],
+  ctx: null, ch: [], master: null, volume: 1,
   start() {
     if (this.ctx) { this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const c = this.ctx = new AC();
-    const master = c.createGain(); master.gain.value = 0.15; master.connect(c.destination);
+    const master = this.master = c.createGain(); master.gain.value = 0.15 * this.volume; master.connect(c.destination);
     const noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
     const nd = noiseBuf.getChannelData(0);
     let lfsr = 1;
@@ -417,6 +836,7 @@ const audio = {
       this.ch.push({ osc, noise, og, ng, wave: -1 });
     }
   },
+  setVolume(v) { this.volume = v; if (this.master) this.master.gain.value = 0.15 * v; },
   silence() { for (const k of this.ch) { k.og.gain.value = 0; k.ng.gain.value = 0; } },
   update() {
     if (!this.ctx) return;
@@ -439,6 +859,7 @@ const audio = {
     }
   },
 };
+APP.audio = audio;
 
 // ---------- Main loop: fixed 30 FPS ----------
 const STEP = 1000 / FPS;
@@ -482,6 +903,15 @@ let colorCount = 0, colorPeak = 0;
 function hud() {
   const c = machine.lastCycles;
   cpuHist.push(machine.overrun ? CYCLES_PER_FRAME : c); if (cpuHist.length > 60) cpuHist.shift();
+  const m = machine;
+  if (m.halted && !haltShown) {
+    haltShown = true;
+    showLog(m.pirate
+      ? 'Pirate copy: this cartridge carries a license made for another cartridge (or a revoked one), so the console refused to start it. Use your own license from the publisher.'
+      : 'No license: this cartridge has no valid license block, so the console refused to start it. Your cartridge needs a license from the publisher: ask for one and paste its line anywhere in the cartridge.');
+  }
+  if (m.error && running) { running = false; audio.silence(); showLog('Machine stopped: ' + m.error); }
+  if (!$('dev').classList.contains('on')) return;          // the meters are only drawn while the Dev tab is open
   const peak = Math.max(...cpuHist), pct = v => Math.round(v / CYCLES_PER_FRAME * 100);
   $('cpuText').textContent = machine.overrun ? `${CYCLES_PER_FRAME} / ${CYCLES_PER_FRAME} — SLOWDOWN!` : `${pct(c)}% · peak ${pct(peak)}%`;
   const st = machine.stats();
@@ -503,10 +933,7 @@ function hud() {
   $('cpuBar').style.width = Math.min(100, c / CYCLES_PER_FRAME * 100) + '%';
   $('cpuBar').style.background = machine.overrun ? 'var(--bad)' : c > CYCLES_PER_FRAME * 0.8 ? 'var(--bad)' : 'var(--good)';
   const h = (v, n = 2) => v.toString(16).toUpperCase().padStart(n, '0');
-  const m = machine;
   $('regs').textContent = `PC=${h(m.pc, 4)} A=${h(m.a)} X=${h(m.x)} Y=${h(m.y)} SP=${h(m.sp)} ${m.fn ? 'N' : '-'}${m.fz ? 'Z' : '-'}${m.fc ? 'C' : '-'}  frame ${m.frame}`;
-  if (m.halted && !haltShown) { haltShown = true; showLog('No license: this cartridge has no valid license block, so the console refused to start it. Your cartridge needs a license from the publisher: ask for one and paste its line anywhere in the cartridge.'); }
-  if (m.error && running) { running = false; audio.silence(); showLog('Machine stopped: ' + m.error); }
 }
 function loop(now) {
   acc += Math.min(250, now - prev);
@@ -524,55 +951,13 @@ function loop(now) {
 }
 
 // ---------- Startup ----------
-// Player mode: index.html?play (cartridge shelf) or index.html?play=starter (that cartridge directly)
-const params = new URLSearchParams(location.search);
-function screenMsg(text) {
-  ctx.fillStyle = '#0c0a14'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#8a8898'; ctx.font = '8px monospace'; ctx.textAlign = 'center';
-  ctx.fillText(text, W / 2, H / 2 + 3);
-}
-function insertCart(name) {
-  const r = MICOASM.assemble(ex[name]);
-  if (r.errors.length) { showLog(`${name} failed to assemble: line ${r.errors[0].line}: ${r.errors[0].msg}`); return; }
-  src.value = ex[name];
-  setRomMeter(r.size);
-  history.replaceState(null, '', '?play=' + encodeURIComponent(name));
-  document.title = name.toUpperCase() + ' — MICO';
-  for (const b of document.querySelectorAll('.cart')) b.classList.toggle('on', b.dataset.name === name);
-  showLog(`${name} — ${r.size} bytes`, true);
-  if (audio.ctx) startRom(r.rom);       // clicked on the shelf: start now
-  else {                                 // page just opened: the browser only allows audio after a click
-    pendingRom = r.rom; loaded = running = false;
-    screenMsg('\u23FB  click to power on');
-  }
-}
-canvas.addEventListener('pointerdown', () => { if (pendingRom) { const rom = pendingRom; pendingRom = null; startRom(rom); } });
-canvas.addEventListener('keydown', () => { if (pendingRom) { const rom = pendingRom; pendingRom = null; startRom(rom); } });
-if (params.has('play')) {
-  document.body.classList.add('player', 'noeditor');
-  fitScreen();
-  // shelf: every cartridge in carts/ (examples.js), its size and license status
-  for (const name of Object.keys(ex)) {
-    const r = MICOASM.assemble(ex[name]);
-    const lic = !r.errors.length && MICOHW.hasLicense(r.rom);
-    const b = document.createElement('button');
-    b.className = 'cart' + (lic ? '' : ' nolic');
-    b.dataset.name = name;
-    b.innerHTML = `<b>${name.toUpperCase()}</b><small>${r.errors.length ? 'does not assemble' : (r.size + ' bytes' + (lic ? '' : ' · unlicensed'))}</small>`;
-    b.onclick = () => { audio.start(); insertCart(name); };
-    $('carts').appendChild(b);
-  }
-  const want = params.get('play');
-  if (want && ex[want]) insertCart(want);
-  else { screenMsg('pick a cartridge on the right'); showLog('Insert a cartridge: pick one from the list on the right.', true); }
-} else {
-  src.value = localStorage.getItem('mico.src') || ex.hello || '';
-  updateGutter();
-  setRomMeter(0);
-  machine.render(); draw();
-  showLog('Press Assemble & run.', true);
-}
+src.value = localStorage.getItem('mico.src') || ex.hello || '';
+updateGutter();
+setRomMeter(0);
+screenMsg('', '#000');
+showLog('Press Assemble & run (Ctrl+Enter).', true);
 requestAnimationFrame(loop);
 </script>
+<script>document.write(`<script src="ui.js?t=${Date.now()}"><\/script>`);</script>
 </body>
 </html>

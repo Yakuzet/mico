@@ -4,7 +4,7 @@
   'use strict';
 
   // Engine version (semver). Bump it for every published kit: the updater compares it.
-  const VERSION = '4.0.1';
+  const VERSION = '4.2.2';
 
   // ---- Hardware constants ------------------------------------------------
   const MEM_SIZE = 0x4000;          // 16 KB address space (upper bits ignored)
@@ -84,6 +84,11 @@
   const LICENSE_PUB = '042da3dcc9adfd9d5d9d2373d16f2649ed1d54b9d0180de90a578cbf9c17588d';
   const LICENSE_REVOKED = [];             // licensee ids whose license leaked; listed here, refused
   const LICENSE_LEN = 51, LICENSE_TAG = 'MICO license v1';
+  // Licensee id $FF is reserved for cart-bound licenses, made for one exact cartridge (the public
+  // examples). Their signature also covers SHA-256 of the whole ROM with the license bytes zeroed, so
+  // the block only unlocks the console for that cartridge, byte for byte. Copied into anything else it
+  // no longer verifies and the console treats the cartridge as a pirate copy.
+  const LICENSE_CART = 0xFF, CART_TAG = 'MICO cart v1';
   const lic = (() => {
     const P = 2n ** 255n - 19n, L = 2n ** 252n + 27742317777372353535851937790883648493n;
     const md = (a, m = P) => { a %= m; return a < 0n ? a + m : a; };
@@ -143,9 +148,15 @@
       return out;
     };
     // challenge: first 16 bytes of SHA-256(R || public key || licensee id || tag)
-    const challenge = (R, pub, id) => {
+    // cart-bound licenses (id $FF) append CART_TAG and the ROM hash
+    const challenge = (R, pub, id, extra = []) => {
       const tag = Array.from(LICENSE_TAG, c => c.charCodeAt(0));
-      return sha256(Uint8Array.from([...encode(R), ...pub, id, ...tag])).slice(0, 16);
+      return sha256(Uint8Array.from([...encode(R), ...pub, id, ...tag, ...extra])).slice(0, 16);
+    };
+    // what a cart-bound license signs: CART_TAG || SHA-256(ROM with the 51 license bytes zeroed)
+    const cartExtra = (rom, i) => {
+      const r = Uint8Array.from(rom); r.fill(0, i, i + LICENSE_LEN);
+      return [...Array.from(CART_TAG, c => c.charCodeAt(0)), ...sha256(r)];
     };
     const hex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
     let pubPt = null;
@@ -155,21 +166,30 @@
       const id = rom[i + 2], e = rom.slice(i + 3, i + 19), s = le(rom.slice(i + 19, i + 51));
       if (s >= L || !pubPt) return false;
       const R = add(mul(s, BASE), mul(md(-le(e), L), pubPt));   // R = s*B - e*P
-      const e2 = challenge(R, pub, id);
+      const e2 = challenge(R, pub, id, id === LICENSE_CART ? cartExtra(rom, i) : []);
       let diff = 0; for (let k = 0; k < 16; k++) diff |= e2[k] ^ e[k];
       return diff === 0;
     }
-    return { P, L, BASE, ZERO, add, mul, encode, decode, le, sha256, challenge, verify };
+    return { P, L, BASE, ZERO, add, mul, encode, decode, le, sha256, challenge, cartExtra, verify };
   })();
-  // Finds a valid license block: { id, offset, revoked } or null.
+  // Finds a valid license block: { id, offset, revoked, bound } or null. When there is no valid block
+  // but a cart-bound one that fails (an example's license copied into another cartridge, or a forged
+  // one), it returns { id: 255, offset, copied: true }.
   function licenseInfo(rom) {
+    let copied = null;
     for (let i = 0; i + LICENSE_LEN <= rom.length; i++) {
       if (rom[i] !== 0x4D || rom[i + 1] !== 0x43 || rom[i + 50] > 0x10) continue;   // "MC", s < 2^253 quick test
-      if (lic.verify(rom, i)) return { id: rom[i + 2], offset: i, revoked: LICENSE_REVOKED.includes(rom[i + 2]) };
+      const id = rom[i + 2];
+      if (lic.verify(rom, i)) return { id, offset: i, revoked: LICENSE_REVOKED.includes(id), bound: id === LICENSE_CART };
+      if (id === LICENSE_CART && !copied) copied = { id, offset: i, copied: true };
     }
-    return null;
+    return copied;
   }
-  function hasLicense(rom) { const l = licenseInfo(rom); return !!l && !l.revoked; }
+  function hasLicense(rom) { const l = licenseInfo(rom); return !!l && !l.revoked && !l.copied; }
+  // 'ok', 'none' (no license block: NO LICENSE screen) or 'pirate' (a copied or revoked license)
+  function licenseState(rom) { const l = licenseInfo(rom); return !l ? 'none' : l.revoked || l.copied ? 'pirate' : 'ok'; }
+  // 3x5 letters for the lockout screens
+  const LOCK_FONT = { A: 0x7BED, C: 0x7927, E: 0x79E7, I: 0x7497, L: 0x4927, N: 0x6B6D, O: 0x7B6F, P: 0x7BE4, R: 0x7BF5, S: 0x79CF, T: 0x7492 };
   const BOOT_SLIDE = 40, BOOT_HOLD = 86, BOOT_END = 96, BOOT_Y = 60;
   // logo color ramp (per glyph row): cyan -> sky -> blue -> purple; hue*5+brightness+4
   const BOOT_RAMP = [7 * 5 + 4, 7 * 5 + 3, 8 * 5 + 3, 9 * 5 + 3, 9 * 5 + 2, 10 * 5 + 2, 10 * 5 + 1].map(v => v + 4);
@@ -220,6 +240,7 @@
       this.bootSkip = false;
       this.licensed = true;
       this.halted = false;                // license lockout: logo frozen in the middle
+      this.pirate = false;                // copied or revoked license: glitch screen with PIRATE
       // resource metrics (for the developer panel; not part of the hardware)
       this.ramTouched = new Uint8Array(RAM_END);
       this.ramUsed = 0;                   // RAM bytes written at least once (excluding the stack)
@@ -296,7 +317,11 @@
     }
 
     // Starts the boot screen (used by the browser; tests start directly with the cartridge).
-    startBoot() { this.reset(); this.bootT = 0; this.licensed = hasLicense(this.rom); }
+    startBoot() {
+      this.reset(); this.bootT = 0;
+      const st = licenseState(this.rom);
+      this.licensed = st === 'ok'; this.pirate = st === 'pirate'; this.lockT = 0; this.glitch = 0x5EED;
+    }
     get booting() { return this.bootT >= 0; }
 
     bootFrame() {
@@ -353,8 +378,51 @@
         const half = Math.min(lw >> 1, (t - BOOT_SLIDE) * 4);
         for (let x = -half; x < half; x++) put((W >> 1) + x, BOOT_Y + 25, shade(2));
       }
+      if (this.halted) this.lockScreen(put, P);
       this.lastCycles = 0;
       this.overrun = false;
+    }
+
+    // Lockout screens, drawn over the frozen logo. NO LICENSE: the text blinks in under the logo.
+    // PIRATE: the picture tears and corrupts, red PIRATE flickers over it and a noise buzz plays.
+    lockScreen(put, P) {
+      const t = this.lockT++, scr = this.screen;
+      const rnd = () => { let s = this.glitch; s ^= s << 7; s &= 0xFFFF; s ^= s >> 9; s ^= s << 8; s &= 0xFFFF; this.glitch = s || 1; return s; };
+      const text = (str, y, sc, col) => {
+        const x0 = (W - (str.length * 4 - 1) * sc) >> 1;
+        [...str].forEach((ch, k) => {
+          const g = LOCK_FONT[ch]; if (!g) return;
+          for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g >> (14 - r * 3 - c) & 1)
+            for (let dy = 0; dy < sc; dy++) for (let dx = 0; dx < sc; dx++) put(x0 + (k * 4 + c) * sc + dx, y + r * sc + dy, col);
+        });
+      };
+      if (!this.pirate) {
+        if (t > 20 && (t < 60 || (t >> 4) & 1)) text('NO LICENSE', BOOT_Y + 40, 2, P[3]);
+        return;
+      }
+      const m = this.mem, b = IO + R_SND;
+      if (t % 6 === 0) { m[b] = 2 + (rnd() & 7); m[b + 1] = 9; m[b + 2] = 2; m[b + 3] = 2; this.decayCnt[0] = 0; }   // noise buzz
+      if ((t >> 2) % 5) {                  // red PIRATE, drawn first so the tear below rips it too
+        const red = P[4 + 0 * 5 + 3], dark = P[4 + 0 * 5 + 0];
+        text('PIRATE', BOOT_Y + 37, 4, dark);
+        text('PIRATE', BOOT_Y + 36, 4, red);
+      }
+      // tear: bands of lines slide sideways (some far), a few turn into solid colour bars
+      const row = new Uint32Array(W);
+      for (let y = 0; y < H;) {
+        const h = 2 + (rnd() & 7), kind = rnd() & 7;
+        const calm = ((t >> 4) & 3) === 1;  // every few beats the picture almost settles, so PIRATE reads clearly
+        const sh = calm ? (kind === 0 ? (rnd() % 5) - 2 : 0) : kind < 3 ? (rnd() % 49) - 24 : kind < 5 ? (rnd() % 7) - 3 : 0;
+        const bar = !calm && kind === 7 && (rnd() & 1) ? P[4 + (rnd() % 12) * 5 + 2] : 0;
+        for (let yy = y; yy < y + h && yy < H; yy++) {
+          if (bar && yy === y) { scr.fill(bar, yy * W, yy * W + W); continue; }
+          if (!sh) continue;
+          for (let x = 0; x < W; x++) row[x] = scr[yy * W + ((x - sh + W) % W)];
+          scr.set(row, yy * W);
+        }
+        y += h;
+      }
+      for (let k = 0; k < 60; k++) { const v = rnd(); put(v % W, (v >> 8) % H, P[rnd() & 3]); }   // snow
     }
 
     // ---- Memory ----
@@ -657,7 +725,7 @@
 
   const api = {
     VERSION, MICO, W, H, FPS, CYCLES_PER_FRAME, MEM_SIZE, IO, RASTER, NT, NT_COLS, NT_ROWS, ATTR, SCREEN_END, ROM, ROM_SIZE, RAM_END,
-    PALETTE_RGB, HUE_NAMES, SND_COUNT, SPR_COUNT, LINE_UNITS, LICENSE_LEN, LICENSE_REVOKED, hasLicense, licenseInfo, licCrypto: lic,
+    PALETTE_RGB, HUE_NAMES, SND_COUNT, SPR_COUNT, LINE_UNITS, LICENSE_LEN, LICENSE_REVOKED, LICENSE_CART, hasLicense, licenseInfo, licenseState, licCrypto: lic,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MICOHW = api;

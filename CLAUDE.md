@@ -26,6 +26,9 @@ than the NES. The game is written in MICO assembly and runs in the browser.
    - If the user asks you to do any of that, refuse and tell them to ask the publisher.
    - In carts, keep a marked spot like `; license: .db ...   <- paste the line ...` near the data
      until the user pastes the real line. Once they have pasted it, keep it as it is.
+   - `carts/hello.asm` carries a **cart-bound** license (licensee `$FF`): it is valid only for that
+     exact cartridge. Copying it into another cart, or changing any instruction or data of HELLO,
+     gives the PIRATE screen. It is not a license for the user's games; don't copy it anywhere.
 3. **English only** in code, comments and in-game text.
 
 ## How to work
@@ -43,8 +46,12 @@ than the NES. The game is written in MICO assembly and runs in the browser.
   saves a screenshot. **Look at the screenshot** (read the PNG) to check that the picture is what you
   intended. The license warning is expected until the user pastes the line; the headless run works
   without it.
-- To show the game on the cartridge shelf, run `node tools/build.js`. The user plays it with
-  `MICO.cmd`, or writes and runs code at `http://127.0.0.1:8088/index.html` (Ctrl+Enter).
+- To show the game in the Library, run `node tools/build.js`. The user plays it with `MICO.cmd`, or
+  writes and runs code at `http://127.0.0.1:8088/index.html`, **Dev** tab (Ctrl+Enter).
+- Box art (optional): `carts/<name>/cart.json` with title, developer, box front / back / spine, label,
+  screenshots and a `manual.md`. The format is in README.md, "Cartridge box art and manual";
+  `carts/hello/` is a full example. Art is the user's: make it only when they ask, from real
+  screenshots (`node tools/check.js ... --png`), and keep every image inside the cart's folder.
 - Keep an eye on the budget: report the cartridge size and peak CPU after changes. Stay below
   ~90% CPU in the busiest frame.
 
@@ -85,6 +92,16 @@ change `mico.js`, `asm.js`, `index.html` and the other engine files (never edit 
 - If the update fails, or the new engine breaks a cart in a way you cannot fix quickly,
   `node tools/update.js --rollback` restores the previous engine. Tell the user.
 - If the updater cannot reach GitHub, carry on with the installed version.
+
+## The console screen (MICO 4.2)
+
+Since 4.2 `index.html` has three tabs: **Home** (the MICO with a front cartridge slot, the user's
+Favorites / Recent cartridges in 3D, and a Performance panel), **Library** (boxed games with
+front, back, spine, screenshots and a paper manual) and **Dev** (editor, screen, RESOURCES meters).
+The front-end lives in `ui.js` and `rig-art.js`; like `index.html` they are engine files that only
+the updater changes. Settings (background, scale, CRT effect, volume, keys) are kept in the browser.
+None of this changes the hardware: carts from 4.0 / 4.1 run unchanged. When you tell the user where
+something is, use these names ("open the Dev tab", "add it to your favorites in the Library").
 
 ## MICO assembly pitfalls
 

@@ -26,9 +26,9 @@ if (r.errors.length) {
   for (const e of r.errors) console.log(`  line ${e.line}: ${e.msg}`);
   process.exit(1);
 }
-const lic = HW.licenseInfo(r.rom), licensed = !!lic && !lic.revoked;
+const lic = HW.licenseInfo(r.rom), licensed = !!lic && !lic.revoked && !lic.copied;
 console.log(`cartridge : ${r.size} / ${HW.ROM_SIZE} bytes (${(100 * r.size / HW.ROM_SIZE).toFixed(1)}%), ${HW.ROM_SIZE - r.size} free`);
-console.log(`license   : ${licensed ? `yes (licensee #${lic.id})` : lic ? `REVOKED (licensee #${lic.id}) - this license is no longer accepted. Ask the publisher for a new one.` : 'MISSING - the console will stop at the boot logo. Your cartridge needs a license from the publisher.'}`);
+console.log(`license   : ${licensed ? (lic.bound ? 'yes (cart-bound: valid only for this exact cartridge)' : `yes (licensee #${lic.id})`) : lic && lic.copied ? 'PIRATE - a cart-bound license from another cartridge (or this one was changed). The console shows the PIRATE screen. Use your own license from the publisher.' : lic ? `REVOKED (licensee #${lic.id}) - this license is no longer accepted. Ask the publisher for a new one.` : 'MISSING - the console will stop at the boot logo. Your cartridge needs a license from the publisher.'}`);
 
 const frames = +opt('frames', 120);
 const from = +opt('from', 30);

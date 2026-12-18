@@ -26,7 +26,7 @@ If you don't, this tutorial covers what you need.
 1. Install Python 3 (it is only used as a tiny local web server).
 2. Double-click `MICO.cmd`. It starts the server and opens the cartridge shelf. Click a cartridge
    to play it.
-3. To write code, open `http://127.0.0.1:8088/index.html` instead. Write code on the left and press
+3. To write code, open `http://127.0.0.1:8088/index.html` instead and pick the **Dev** tab. Write code on the left and press
    **Ctrl+Enter** to assemble and run. Click the screen so it gets the keys.
 
 Keys: arrows or WASD, **Z** = A, **X** = B, **P** = pause, **F** = fullscreen. Gamepads work too.
@@ -46,6 +46,9 @@ of the screen and the game never starts.
 - The console checks the signature with the publisher's public key, so a license cannot be guessed
   or edited, and every license is different. Keep yours to yourself: a leaked license can be
   revoked in an engine update, and then every cartridge using it stops booting.
+- HELLO comes with a **cart-bound** license: it unlocks the console for that exact cartridge only.
+  If you change HELLO's code or data, or paste its line into your own cartridge, the console shows
+  the PIRATE screen. To experiment, copy HELLO into your own file and use your own license.
 
 ## 2. The shape of every program
 
