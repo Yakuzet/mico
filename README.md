@@ -70,6 +70,13 @@ node tools/check.js carts/mygame.asm --frames 120 --png shot.png
 
 Assembles the cartridge, reports errors, size, CPU use and crashes, and saves a screenshot.
 
+```sh
+node tools/pack.js carts/mygame.asm
+```
+
+Packs the game and its box art into `carts/mygame.mico`, the one file to send someone (see "Sharing a
+game: the .mico file").
+
 Every `carts/*.asm` is in the Library and the Dev tab's examples, with its box art, the next time
 MICO starts: there is nothing to build.
 
@@ -89,7 +96,7 @@ The MICO app has three tabs next to the MICO logo:
 - **Library**: every cartridge as a 3D game box. Hover a box for **Add to favorites** and **Play**
   (the box opens and the cartridge flies to the console or the shelf); click it to turn the box,
   read the back, see the screenshots, pick a genre and open the paper manual. Sort by title, genre,
-  developer or size, filter by genre. **Open .mico file** plays a file once; **Add .mico file**
+  developer or size, filter by genre. **Open game** plays a game once; **Add game**
   keeps it in the Library. The trash button removes a game; built-in ones come
   back with **Show removed**.
 - **Dev**: the code editor, the screen, the RESOURCES meters and the developer buttons
@@ -109,7 +116,7 @@ next to it:
 carts/mygame.asm
 carts/mygame/cart.json
 carts/mygame/manual.md
-carts/mygame/art/front.png  back.png  spine.png  label.png  shot1.png ...
+carts/mygame/art/front.png  back.png  spine.png  label.png  side.png  shot1.png ...
 ```
 
 `cart.json` (every field is optional):
@@ -126,7 +133,7 @@ carts/mygame/art/front.png  back.png  spine.png  label.png  shot1.png ...
   "description": "A few sentences for the back of the box and the Library.",
   "shell": "#f4f2ea",
   "accent": "#ef7d57",
-  "art": { "front": "art/front.png", "back": "art/back.png", "spine": "art/spine.png", "label": "art/label.png" },
+  "art": { "front": "art/front.png", "back": "art/back.png", "spine": "art/spine.png", "label": "art/label.png", "side": "art/side.png" },
   "screenshots": ["art/shot1.png", "art/shot2.png"],
   "manual": "manual.md"
 }
@@ -134,6 +141,10 @@ carts/mygame/art/front.png  back.png  spine.png  label.png  shot1.png ...
 
 - `front` / `back`: the box, 2:3 (for example 300×450). `spine`: the box edge, 48×450.
   `label`: the picture on the cartridge, 4:3 (for example 160×120).
+  `side`: the picture on both narrow sides of the cartridge, 30:236 (for example 40×314 or 30×236),
+  drawn with its top at the label end; text on it reads bottom to top. The same picture, turned to read
+  left to right, is on the end that shows in the console slot. Without it the sides are plain plastic and
+  the slot end shows the title.
 - `screenshots`: 192×160 pictures of the game. The Dev tab's **Screenshot** button saves one.
 - `shell` / `accent`: the plastic colour of the cartridge and the colour of its label strip.
 - `manual.md`: the instruction booklet, shown as old paper pages. Pages are split by lines that hold
@@ -143,6 +154,28 @@ carts/mygame/art/front.png  back.png  spine.png  label.png  shot1.png ...
 
 MICO reads the art when it starts. A cartridge without art still gets a box: MICO draws a cover, spine and label in its own palette and
 takes screenshots by running the game for a few seconds. `carts/hello/` is a complete example.
+
+## Sharing a game: the .mico file
+
+A game is shared as one `.mico` file: the cartridge and its box art together. Inside it is a zip:
+
+```
+game.rom     the cartridge: the game itself, the only part the console runs (its size is the game's size)
+cart.json    the box details, as carts/<name>/cart.json
+art/...      the pictures, and the manual cart.json names
+```
+
+- **Make one:** in the Library, open a game's box and click **Save .mico**, or run
+  `node tools/pack.js carts/<name>.asm` (it prints the game's size and the box art's size apart).
+  Only cart.json, the pictures and the manual go in, not other files of the cart's folder.
+- **Open one:** Library > **Open game** (play once) or **+ Add game** (keep it). The box, cartridge
+  label and sides come from the file.
+- The box viewer shows **Game** (the cartridge's bytes) and **Box art** apart: pictures never make a
+  game bigger, and the game's size is always visible on its own.
+- The license is in the cartridge (game.rom), so it travels inside the `.mico`. Changing the box art
+  needs no new license; changing the game does.
+- A `.mico` without box art (the Dev tab's **Download cartridge**, older files) is the bare cartridge
+  and still opens; it gets a box drawn by MICO.
 
 ## Using Claude
 

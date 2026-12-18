@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 
 namespace Mico.Core;
 
-/// <summary>Box art of a cartridge: absolute paths of image files (null when the cart has none).</summary>
-public sealed record CartArt(string? Front, string? Back, string? Spine, string? Label);
+/// <summary>Box art of a cartridge: absolute paths of image files (null when the cart has none).
+/// Side: the picture on both narrow sides of the cartridge itself, and turned on the end in the slot (optional).</summary>
+public sealed record CartArt(string? Front, string? Back, string? Spine, string? Label, string? Side = null);
 
 /// <summary>
 /// One cartridge of carts/: its source (carts/&lt;name&gt;.asm) and, when carts/&lt;name&gt;/cart.json exists,
@@ -40,7 +41,13 @@ public static class CartCatalog
     {
         var name = Path.GetFileNameWithoutExtension(asmFile);
         var src = File.ReadAllText(asmFile).Replace("\r\n", "\n");
-        var cdir = Path.Combine(dir, name);
+        return LoadDir(name, Path.Combine(dir, name), src, warnings);
+    }
+
+    /// <summary>A cart's details from a folder with cart.json (carts/&lt;name&gt;/, or the box art of a .mico).</summary>
+    public static CartInfo LoadDir(string name, string cdir, string src, List<string>? warnings = null)
+    {
+        cdir = Path.GetFullPath(cdir).TrimEnd(Path.DirectorySeparatorChar);
         var cj = Path.Combine(cdir, "cart.json");
         var none = new CartInfo(name, src, false, name, null, null, null, null, null, null, null, null, null, null,
             new CartArt(null, null, null, null), [], null);
@@ -77,6 +84,6 @@ public static class CartCatalog
 
         return new CartInfo(name, src, true, Str("title") ?? name, Str("developer"), Str("publisher"), Str("year"), Str("genre"), Str("players"),
             Str("tagline"), Str("description"), Str("shell"), Str("accent"), Str("label_text"),
-            new CartArt(ArtOf("front"), ArtOf("back"), ArtOf("spine"), ArtOf("label")), shots, manual);
+            new CartArt(ArtOf("front"), ArtOf("back"), ArtOf("spine"), ArtOf("label"), ArtOf("side")), shots, manual);
     }
 }

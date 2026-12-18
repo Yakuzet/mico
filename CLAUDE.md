@@ -53,8 +53,10 @@ C# / WPF, source in `native/`, built and started by `MICO.cmd`).
 - Every `carts/*.asm` shows up in the Library the next time MICO starts (nothing to build). The
   user plays it with `MICO.cmd` (`MICO.cmd --play <name>` starts with it in the slot), or writes and
   runs code in the app's **Dev** tab (Ctrl+Enter).
-- Box art (optional): `carts/<name>/cart.json` with title, developer, box front / back / spine, label,
+- Box art (optional): `carts/<name>/cart.json` with title, developer, box front / back / spine, label, cartridge side,
   screenshots and a `manual.md`. The format is in README.md, "Cartridge box art and manual";
+  `node tools/pack.js carts/<name>.asm` packs the game with its art into one `.mico` file to share
+  (README.md, "Sharing a game: the .mico file");
   `carts/hello/` is a full example. Art is the user's: make it only when they ask, from real
   screenshots (`node tools/check.js ... --png`), and keep every image inside the cart's folder.
 - Keep an eye on the budget: report the cartridge size and peak CPU after changes. Stay below

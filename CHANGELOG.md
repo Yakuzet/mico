@@ -3,6 +3,29 @@
 Newest first. `node tools/update.js --check` shows the entries newer than your version, and the
 update bar in the editor shows them under "What's new".
 
+## 5.0.1 - 2026-12-18
+
+- **Console sounds play at once:** the buttons, the cartridge sliding in and the tube switching on
+  are heard the moment they happen, not a second or two late.
+- **Cartridge sides:** a cart can have a picture for its narrow sides (`"side"` under `art` in
+  `cart.json`, 30:236, for example 40x314). It shows on both sides of the cartridge and, turned to
+  read left to right, on the end you see in the console slot. HELLO has one; README.md,
+  "Cartridge box art and manual", has the details. Carts without it look as before.
+- **One file per game:** a `.mico` now carries the cartridge together with its box art, cartridge
+  label, sides and manual. **Save .mico** in the box viewer (or `node tools/pack.js
+  carts/<name>.asm`) makes one; **Open game** / **+ Add game** in the Library read it with its box.
+  The game's size is the cartridge alone: the box viewer shows **Game** and **Box art** apart.
+  Bare `.mico` cartridges from earlier versions still open. README.md, "Sharing a game: the .mico file".
+- Library: the buttons are now **Open game** (play once) and **+ Add game** (keep it in the Library).
+- `MICO.cmd --play game.mico` plays a file; `--add game.mico` adds it to the Library.
+
+### Migration
+
+Nothing to change in carts. To give a cart side art, add `"side": "art/side.png"` to its `art` in
+`cart.json` (only when the user asks for art). The cart's license does not cover its art, so this
+needs no new license. To send a game to someone, `node tools/pack.js carts/<name>.asm` makes the
+one `.mico` file with its box art.
+
 ## 5.0.0 - 2026-12-18
 
 - **MICO is now a Windows desktop app.** The browser page is gone: double-click `MICO.cmd` and MICO

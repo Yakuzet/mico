@@ -212,10 +212,10 @@ public partial class DevView : UserControl
             Build();
             return;
         }
-        var rom = File.ReadAllBytes(d.FileName);
-        if (rom.Length > DevHw.ROM_SIZE) { AppState.ShowLog($"Cartridge too large: {rom.Length} bytes"); return; }
-        AppState.InsertFile(rom, System.Text.RegularExpressions.Regex.Replace(name, @"\.mico$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
-        AppState.ShowLog($"{name} loaded ({rom.Length} bytes, no source)", true);
+        Library.Games.CartFile c;
+        try { c = Library.Games.ReadCart(d.FileName); } catch (Exception err) { AppState.ShowLog(err.Message); return; }
+        AppState.InsertFile(c.Rom, System.Text.RegularExpressions.Regex.Replace(name, @"\.mico$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase), c.Art);
+        AppState.ShowLog($"{name} loaded ({c.Rom.Length} bytes, no source)", true);
     }
 
     // Screenshot: the raw 192x160 picture, ready to list in a cart's cart.json "screenshots"

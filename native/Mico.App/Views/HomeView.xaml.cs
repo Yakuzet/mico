@@ -308,6 +308,21 @@ public partial class HomeView : UserControl
                 t.Tick += (_, _) => { AppState.Power(); if (++n == 2) t.Stop(); else t.Interval = TimeSpan.FromMilliseconds(1500); };
                 t.Start();
             }
+            // for checks: --turn <degrees>[,<zoom>] turns the shelf cartridges round (their sides: cart.json art.side)
+            var ti = Array.IndexOf(a, "--turn");
+            var tz = ti >= 0 && ti + 1 < a.Length ? a[ti + 1].Split(',') : [];
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            if (tz.Length > 0 && double.TryParse(tz[0], System.Globalization.NumberStyles.Float, inv, out var turn))
+            {
+                var zoom = tz.Length > 1 && double.TryParse(tz[1], System.Globalization.NumberStyles.Float, inv, out var zz) ? zz : 1;
+                var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+                t.Tick += (_, _) =>
+                {
+                    t.Stop();
+                    foreach (var it in items) if (it.Cart is { } c && VisualTreeHelper.GetParent(c) == it.Host) { var p = ShelfPose(it); c.Pose = p with { Y = p.Y + CH * p.S * (zoom - 1) / 2, Ry = turn, Rx = -12, S = p.S * zoom }; }
+                };
+                t.Start();
+            }
         };
         var perfTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         perfTimer.Tick += (_, _) => PerfTick();
@@ -735,7 +750,7 @@ public partial class HomeView : UserControl
                 if (OnHome) Sfx.Seat();
             }
             Clickable(node);
-            AppState.SetCart(new SlotCart(i.Name, i.Title, rom, Games.Builtin.TryGetValue(i.Name, out var ci) ? ci : null, i.Dev, i.File));
+            AppState.SetCart(new SlotCart(i.Name, i.Title, rom, Games.Builtin.TryGetValue(i.Name, out var ci) ? ci : i.File ? fileArt : null, i.Dev, i.File));
             AppState.Power(true);
             if (!i.Dev && !i.File) Games.AddRecent(i.Name);
             if (OnHome) { RenderShelf(); screen.Focus(); }
@@ -844,9 +859,13 @@ public partial class HomeView : UserControl
         finally { busy = false; }
     }
 
+    // the box art of the .mico file being inserted (played once, not in the Library)
+    CartInfo? fileArt;
+
     Task InsertSlotCart(SlotCart c)
     {
-        var i = c.Dev ? Games.DevInfo(c.Rom) : Games.MakeInfo(c.Name, c.Title, c.Rom, file: c.File);
+        var i = c.Dev ? Games.DevInfo(c.Rom) : c.File ? Games.FileInfo(c.Name, c.Title, c.Rom, c.Info) : Games.MakeInfo(c.Name, c.Title, c.Rom);
+        if (c.File) fileArt = c.Info;
         From? from = null;
         if (c.File && HomeOnScreen)
         {

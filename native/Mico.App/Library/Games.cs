@@ -26,6 +26,8 @@ public sealed class GameInfo
     public required BitmapSource Back { get; init; }
     public required BitmapSource Spine { get; init; }
     public required BitmapSource Label { get; init; }
+    /// <summary>cart.json art.side: the picture on both sides of the cartridge (null: plain shell plastic).</summary>
+    public BitmapSource? Side { get; init; }
     public IReadOnlyList<BitmapSource> Screenshots { get; init; } = [];
     /// <summary>Markdown, pages split by "---"; ![alt](absolute path) pictures.</summary>
     public string? Manual { get; init; }
@@ -39,8 +41,9 @@ public sealed class GameInfo
 
 /// <summary>
 /// The game catalogue shared by Home and Library (ui.js "Cartridges: metadata, ROMs, favourites, recent"):
-/// built-in carts (carts/*.asm via CartCatalog), games added with "Add .mico file" (Store mico.userCarts:
-/// { name: { title, src } | { title, rom: base64 } }), built-in games removed from the Library (mico.hidden),
+/// built-in carts (carts/*.asm via CartCatalog), games added with "Add game" (Store mico.userCarts:
+/// { name: { title, src } | { title, rom: base64, art?: true } }; a packed .mico's box art is unpacked
+/// into %APPDATA%\MICO\games\&lt;name&gt;\), built-in games removed from the Library (mico.hidden),
 /// genres picked in the box viewer (mico.genres), favourites (mico.favs) and the last five played (mico.recent).
 /// </summary>
 public static class Games
@@ -103,10 +106,31 @@ public static class Games
     sealed record Meta(string? Title, string? Developer, string? Publisher, string? Year, string? Genre, string? Players, string? Tagline,
         string? Description, string? Shell, string? Accent, CartArt? Art, IReadOnlyList<string>? Shots, string? Manual, int? Hue = null);
 
+    static Meta FromCart(CartInfo c) =>
+        new(c.Title, c.Developer, c.Publisher, c.Year, c.Genre, c.Players, c.Tagline, c.Description, c.Shell, c.Accent, c.Art, c.Screenshots, c.Manual);
+
+    /// <summary>Where an added game's box art (from its .mico) is kept.</summary>
+    public static string ArtDir(string n) => Path.Combine(Paths.Profile, "games", n);
+
+    /// <summary>The folder with an installed game's cart.json and pictures (null: none), for Save .mico.</summary>
+    public static string? CartDir(string n) =>
+        user[n] is JsonObject u ? (u["art"]?.GetValue<bool>() == true && System.IO.File.Exists(Path.Combine(ArtDir(n), "cart.json")) ? ArtDir(n) : null)
+        : Builtin.TryGetValue(n, out var c) && c.HasMeta ? Path.Combine(Paths.Carts, n) : null;
+
+    /// <summary>The size of a game's box art in bytes (0: none); not part of the game.</summary>
+    public static long ArtBytes(string n)
+    {
+        var d = CartDir(n);
+        if (d == null) return 0;
+        try { return new DirectoryInfo(d).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length); } catch { return 0; }
+    }
+
     static Meta MetaOf(string n)
     {
         Meta m;
-        if (user[n] is JsonObject u) m = new Meta(u["title"]?.GetValue<string>(), u["developer"]?.GetValue<string>() ?? "", null, null, null, null, null, null, null, null, null, null, null);
+        if (user[n] is JsonObject ua && ua["art"]?.GetValue<bool>() == true && System.IO.File.Exists(Path.Combine(ArtDir(n), "cart.json")))
+            m = FromCart(CartCatalog.LoadDir(n, ArtDir(n), ""));
+        else if (user[n] is JsonObject u) m = new Meta(u["title"]?.GetValue<string>(), u["developer"]?.GetValue<string>() ?? "", null, null, null, null, null, null, null, null, null, null, null);
         else if (Builtin.TryGetValue(n, out var c) && c.HasMeta)
             m = new Meta(c.Title, c.Developer, c.Publisher, c.Year, c.Genre, c.Players, c.Tagline, c.Description, c.Shell, c.Accent, c.Art, c.Screenshots, c.Manual);
         else m = new Meta(null, null, null, null, null, null, null, null, null, null, null, null, null);
@@ -133,6 +157,7 @@ public static class Games
     {
         var hue = m.Hue ?? HashHue(name);
         BitmapSource? front = LoadImage(m.Art?.Front), back = LoadImage(m.Art?.Back), spine = LoadImage(m.Art?.Spine), label = LoadImage(m.Art?.Label);
+        var side = LoadImage(m.Art?.Side);
         var shots = (m.Shots ?? []).Select(LoadImage).OfType<BitmapSource>().ToList();
         bool generated = false, auto = false;
         if (front == null || back == null || spine == null || label == null || shots.Count == 0)
@@ -151,7 +176,7 @@ public static class Games
             Name = name, Hue = hue, Title = string.IsNullOrEmpty(m.Title) ? Cap(name) : m.Title!, Developer = m.Developer ?? "", Publisher = m.Publisher ?? "",
             Year = m.Year ?? "", Genre = m.Genre ?? "", Players = m.Players ?? "", Tagline = m.Tagline ?? "", Description = m.Description ?? "",
             Shell = Css3D.Hex(m.Shell, PixelArt.HueColor(hue, 3)), Accent = Css3D.Hex(m.Accent, PixelArt.HueColor(hue, 2)),
-            Front = front, Back = back, Spine = spine, Label = label, Screenshots = shots, Manual = m.Manual,
+            Front = front, Back = back, Spine = spine, Label = label, Side = side, Screenshots = shots, Manual = m.Manual,
             Generated = generated, AutoShots = auto, Dev = dev, File = file,
         };
     }
@@ -165,6 +190,10 @@ public static class Games
     /// <summary>A cart that is not in the Library: the Dev build (dev: true) or a file played once (file: true).</summary>
     public static GameInfo MakeInfo(string name, string title, byte[] rom, string developer = "", int? hue = null, string? shell = null, string? accent = null, bool dev = false, bool file = false)
         => Make(name, new Meta(title, developer, null, null, null, null, null, null, shell, accent, null, null, null, hue), rom, dev, file);
+
+    /// <summary>A .mico played once, with its box art (cart.json from the file).</summary>
+    public static GameInfo FileInfo(string name, string title, byte[] rom, CartInfo? art)
+        => art == null ? MakeInfo(name, title, rom, file: true) : Make(name, FromCart(art), rom, file: true);
 
     /// <summary>The Dev tab's cartridge (APP.insertDev's info).</summary>
     public static GameInfo DevInfo(byte[] rom) => MakeInfo("dev", "Dev build", rom, "you", 1, "#9aa0b4", "#5a6078", dev: true);
@@ -209,7 +238,11 @@ public static class Games
     /// <summary>Remove a game: a built-in one is only hidden ("Show removed" brings it back), an added file is deleted.</summary>
     public static void Remove(string n)
     {
-        if (user.ContainsKey(n)) { user.Remove(n); SaveUser(); romCache.Remove(n); infoCache.Remove(n); }
+        if (user.ContainsKey(n))
+        {
+            user.Remove(n); SaveUser(); romCache.Remove(n); infoCache.Remove(n);
+            try { if (Directory.Exists(ArtDir(n))) Directory.Delete(ArtDir(n), true); } catch { }
+        }
         else { hidden = hidden.Append(n).Distinct().ToList(); Store.Set("mico.hidden", hidden); }
         favs = Favs.Where(Has).ToList(); Store.Set("mico.favs", favs);
         recent = Recent.Where(Has).ToList(); Store.Set("mico.recent", recent);
@@ -220,10 +253,15 @@ public static class Games
 
     static void SaveUser() => Store.Set("mico.userCarts", user);
 
-    public sealed record CartFile(string? Src, byte[] Rom);
+    /// <summary>A game read from a file: its source (.asm), cartridge, and box art from a packed .mico (null: none).</summary>
+    public sealed record CartFile(string? Src, byte[] Rom, CartInfo? Art = null);
 
-    /// <summary>Reads a .mico (raw cartridge) or .asm (assembled here) file; throws with a message for the person.</summary>
-    public static CartFile ReadCart(string path)
+    /// <summary>
+    /// Reads a .mico (packed with box art, or a bare cartridge) or .asm (assembled here) file; a packed
+    /// .mico's box art is unpacked into artDir (default: a folder for files played once). Throws with a
+    /// message for the person; the game's size is its cartridge alone, whatever the size of its box art.
+    /// </summary>
+    public static CartFile ReadCart(string path, string? artDir = null)
     {
         var fn = Path.GetFileName(path);
         if (Path.GetExtension(path).Equals(".asm", StringComparison.OrdinalIgnoreCase))
@@ -233,9 +271,11 @@ public static class Games
             if (r.Rom == null) throw new Exception($"{fn}: line {r.Line}: {r.Error}");
             return new CartFile(text, r.Rom);
         }
-        var rom = System.IO.File.ReadAllBytes(path);
-        if (rom.Length > Hw.ROM_SIZE) throw new Exception($"{fn}: {rom.Length} bytes, more than a {Hw.ROM_SIZE}-byte cartridge");
-        return new CartFile(null, rom);
+        MicoPack.Contents c;
+        try { c = MicoPack.Read(path, artDir ?? Path.Combine(Paths.Profile, "games", "_played-once")); }
+        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { throw new Exception($"{fn}: {e.Message}"); }
+        var stem = Regex.Replace(Path.GetFileNameWithoutExtension(path).ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        return new CartFile(null, c.Rom, c.ArtDir != null ? CartCatalog.LoadDir(stem.Length > 0 ? stem : "game", c.ArtDir, "") : null);
     }
 
     public static string TitleOf(string path)
@@ -252,15 +292,18 @@ public static class Games
         var added = new List<string>();
         foreach (var p in paths)
         {
-            CartFile c;
-            try { c = ReadCart(p); } catch (Exception e) { bad.Add(e.Message); continue; }
             var stem = Regex.Replace(Path.GetFileName(p), @"\.(mico|asm)$", "", RegexOptions.IgnoreCase).ToLowerInvariant();
             stem = Regex.Replace(stem, "[^a-z0-9]+", "-").Trim('-');
             var b = "my-" + (stem.Length > 0 ? stem : "game");
             var name = b;
-            for (var k = 2; user.ContainsKey(name) || Builtin.ContainsKey(name); k++) name = b + "-" + k;
-            var o = new JsonObject { ["title"] = TitleOf(p) };
+            for (var k = 2; user.ContainsKey(name) || Builtin.ContainsKey(name) || added.Contains(name); k++) name = b + "-" + k;
+            CartFile c;
+            try { c = ReadCart(p, ArtDir(name)); }
+            catch (Exception e) { bad.Add(e.Message); try { if (Directory.Exists(ArtDir(name))) Directory.Delete(ArtDir(name), true); } catch { } continue; }
+            var o = new JsonObject { ["title"] = c.Art?.Title is { Length: > 0 } t && c.Art.HasMeta ? t : TitleOf(p) };
             if (c.Src != null) o["src"] = c.Src; else o["rom"] = Convert.ToBase64String(c.Rom);
+            if (c.Art != null) o["art"] = true;
+            else try { if (Directory.Exists(ArtDir(name))) Directory.Delete(ArtDir(name), true); } catch { }
             o["added"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             user[name] = o;
             romCache[name] = c.Rom;

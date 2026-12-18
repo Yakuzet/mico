@@ -10,7 +10,7 @@ namespace Mico.App.Views;
 
 /// <summary>
 /// The Library tab (ui.js "Library: boxed cartridges"): a grid of real 3D boxes, filter (All / Favorites),
-/// genre, search, sorting with group headers, Open .mico file (play once), Add .mico file (kept),
+/// genre, search, sorting with group headers, Open game (play once), Add game (kept),
 /// remove / Show removed. Clicking a box opens the box viewer.
 /// </summary>
 public partial class LibraryView : UserControl
@@ -230,20 +230,20 @@ public partial class LibraryView : UserControl
         Games.Remove(i.Name);
     }
 
-    // Open .mico file: play it once. Add .mico file: keep it in the Library (this computer).
+    // Open game: play it once. Add game: keep it in the Library (this computer).
     void Open_Click(object sender, RoutedEventArgs e)
     {
-        var d = new OpenFileDialog { Filter = "MICO cartridges (*.mico;*.asm)|*.mico;*.asm", Title = "Open .mico file" };
+        var d = new OpenFileDialog { Filter = "MICO games|*.mico;*.asm", Title = "Open game" };
         if (d.ShowDialog(Window.GetWindow(this)) != true) return;
         Games.CartFile c;
         try { c = Games.ReadCart(d.FileName); } catch (Exception err) { MessageBox.Show(Window.GetWindow(this)!, err.Message, "MICO"); return; }
-        AppState.InsertFile(c.Rom, Games.TitleOf(d.FileName));
+        AppState.InsertFile(c.Rom, Games.TitleOf(d.FileName), c.Art);
         AppState.ShowTabHook?.Invoke("home");
     }
 
     void Add_Click(object sender, RoutedEventArgs e)
     {
-        var d = new OpenFileDialog { Filter = "MICO cartridges (*.mico;*.asm)|*.mico;*.asm", Title = "Add .mico file", Multiselect = true };
+        var d = new OpenFileDialog { Filter = "MICO games|*.mico;*.asm", Title = "Add game", Multiselect = true };
         if (d.ShowDialog(Window.GetWindow(this)) != true) return;
         var bad = new List<string>();
         var added = Games.AddFiles(d.FileNames, bad);

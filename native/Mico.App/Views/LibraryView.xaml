@@ -17,8 +17,8 @@
                 <RadioButton x:Name="FilterFav" Style="{StaticResource Chip}" Content="&#9733; Favorites" GroupName="libFilter" Margin="6,0,0,0" Checked="Filter_Checked"/>
             </StackPanel>
             <ComboBox DockPanel.Dock="Left" x:Name="Genre" Style="{StaticResource Sel}" Margin="12,0,0,0" MinWidth="155" ToolTip="Show one genre" SelectionChanged="Genre_Changed"/>
-            <Button DockPanel.Dock="Right" x:Name="AddBtn" Style="{StaticResource BtnHot}" Margin="12,0,0,0" Content="&#65291; Add .mico file" ToolTip="Add .mico or .asm files to the Library (kept on this computer)" Click="Add_Click" VerticalAlignment="Center"/>
-            <Button DockPanel.Dock="Right" x:Name="OpenBtn" Style="{StaticResource Btn}" Margin="12,0,0,0" Content="Open .mico file" ToolTip="Play a .mico or .asm file once, without adding it to the Library" Click="Open_Click" VerticalAlignment="Center"/>
+            <Button DockPanel.Dock="Right" x:Name="AddBtn" Style="{StaticResource BtnHot}" Margin="12,0,0,0" Content="&#65291; Add game" ToolTip="Add games to the Library (kept on this computer)" Click="Add_Click" VerticalAlignment="Center"/>
+            <Button DockPanel.Dock="Right" x:Name="OpenBtn" Style="{StaticResource Btn}" Margin="12,0,0,0" Content="Open game" ToolTip="Play a game once, without adding it to the Library" Click="Open_Click" VerticalAlignment="Center"/>
             <ComboBox DockPanel.Dock="Right" x:Name="Sort" Style="{StaticResource Sel}" Margin="12,0,0,0" MinWidth="143" ToolTip="Sort" SelectionChanged="Sort_Changed">
                 <ComboBoxItem Tag="az" IsSelected="True">Sort: A–Z</ComboBoxItem>
                 <ComboBoxItem Tag="genre">Sort: Genre</ComboBoxItem>

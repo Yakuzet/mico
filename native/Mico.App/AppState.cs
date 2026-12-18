@@ -39,7 +39,7 @@ public static partial class AppState
     public static void Reset() { if (Powered && Cart != null) { OnReset(); Emit(); } }
     public static void Eject() => SetCart(null);
     public static void InsertDev(byte[] rom) => Insert(new SlotCart("dev", "Dev build", rom, Dev: true));
-    public static void InsertFile(byte[] rom, string name) => Insert(new SlotCart(name, name, rom, File: true));
+    public static void InsertFile(byte[] rom, string name, CartInfo? art = null) => Insert(new SlotCart(name, art?.Title ?? name, rom, art, File: true));
     static void Insert(SlotCart c)
     {
         if (InsertAnimated != null) { _ = InsertAnimated(c); return; }   // Home on screen: the cartridge flies in

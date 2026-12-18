@@ -8,14 +8,15 @@ using Mico.Core;
 namespace Mico.App.Audio;
 
 /// <summary>
-/// Console sounds (ui.js SFX): the CC0 recordings in assets/sfx (MP3 files, credits in assets/sfx/CREDITS.md),
-/// played with WPF MediaPlayer, a few players per sound so they
-/// can overlap. The buttons, the tube switching on and off, the cartridge sliding in, seating and popping out,
-/// the Library box, the cartridge coming out of it and the manual's pages. When assets/sfx (or one of its
-/// clips) is missing, a small synthesized stand-in is used instead.
+/// Console sounds (ui.js SFX): the CC0 recordings in assets/sfx (48 kHz mono MP3, decoded once at start; credits in
+/// assets/sfx/CREDITS.md), mixed on their own waveOut stream (separate from the game's sound channels),
+/// so a sound starts within one 20 ms buffer of the event: WPF MediaPlayer started them 1.5-2 s late,
+/// after the cartridge had already seated. The buttons, the tube switching on and off, the cartridge
+/// sliding in, seating and popping out, the Library box, the cartridge coming out of it and the manual's
+/// pages. When assets/sfx (or one of its clips) is missing, a small synthesized stand-in is used instead.
 /// Like the page, nothing plays before the first click or key press (the power-on at start is silent).
-/// Loudness is each sound's own volume (as in ui.js) x Settings › Volume (S.vol) x <see cref="Volume"/>;
-/// Settings › Console sounds off (S.sfx) is silence.
+/// Loudness is each sound's own volume (as in ui.js) x Settings > Volume (S.vol) x <see cref="Volume"/>;
+/// Settings > Console sounds off (S.sfx) is silence.
 /// Set MICO_SFX_LOG to a file path to log every sound request (for checks without a person), and
 /// MICO_SFX_AWAKE=1 to let sounds play before the first input.
 /// </summary>
@@ -23,142 +24,169 @@ public static class Sfx
 {
     /// <summary>The clips assets/sfx holds (ui.js SFX).</summary>
     public static readonly string[] Names = ["power", "button", "tick", "tvOn", "tvOff", "slide", "seat", "eject", "boxOpen", "cartOut", "page", "page2"];
-    const int MaxPlayers = 4;
+    const int RATE = 48000, MaxVoices = 16;
 
-    static readonly Dictionary<string, string> files = [];
-    static readonly Dictionary<string, List<MediaPlayer>> pool = [];
-    static readonly Dictionary<MediaPlayer, DateTime> busy = [];
+    static readonly Dictionary<string, float[]> clips = [];
     static readonly Random rnd = new();
     static readonly string? logFile = Environment.GetEnvironmentVariable("MICO_SFX_LOG");
     static bool loaded;
     // MICO_SFX_AWAKE=1 (checks only): sounds play from the start, without waiting for a click or key press
     static bool awake = Environment.GetEnvironmentVariable("MICO_SFX_AWAKE") == "1";
 
-    /// <summary>Set on the first pointer or key input (the page's AudioContext wakes the same way); opens the players.</summary>
+    // one playing sound: its samples, read position (fractional, for the pitch variation), step and gain;
+    // Wait counts output samples still to go before it starts (the per-sound delays of ui.js)
+    sealed class Voice { public required float[] Data; public double Pos, Step; public float Gain; public int Wait; }
+    static readonly List<Voice> voices = [];
+    static readonly object mix = new();
+    static WaveOut? output;
+
+    /// <summary>Set on the first pointer or key input (the page's AudioContext wakes the same way); opens the output.</summary>
     public static bool Awake
     {
         get => awake;
         set { if (value && !awake) { awake = true; Preload(); } else awake = value; }
     }
-    /// <summary>Console sounds on/off (Settings › Console sounds, S.sfx).</summary>
+    /// <summary>Console sounds on/off (Settings > Console sounds, S.sfx).</summary>
     public static Func<bool> Enabled = () => AppState.S.Sfx;
-    /// <summary>An extra master gain on top of Settings › Volume (S.vol), which is always applied.</summary>
+    /// <summary>An extra master gain on top of Settings > Volume (S.vol), which is always applied.</summary>
     public static Func<double> Volume = () => 1;
     /// <summary>True when the recordings in assets/sfx are in use (false: synthesized stand-ins).</summary>
     public static bool Recorded { get; private set; }
-
-    static string CacheDir()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), "MICO", "sfx");
-        Directory.CreateDirectory(dir);
-        return dir;
-    }
 
     static void Load()
     {
         if (loaded) return;
         loaded = true;
-        string dir;
-        try { dir = CacheDir(); } catch (Exception e) { Log("no cache folder: " + e.Message); return; }
-        try
-        {
-            var src = Path.Combine(Paths.Root, "assets", "sfx");
-            if (Directory.Exists(src))
-            {
-                foreach (var f in Directory.GetFiles(src, "*.mp3"))
-                    files[Path.GetFileNameWithoutExtension(f)] = f;
-                Recorded = files.Count > 0;
-            }
-            Log($"loaded {files.Count} recordings from {src}");
-        }
-        catch (Exception e) { Log("assets/sfx failed: " + e.Message); }
+        var src = Path.Combine(Paths.Root, "assets", "sfx");
         foreach (var k in Names)
-            if (!files.ContainsKey(k)) UseSynth(k, dir);
-    }
-
-    static void UseSynth(string k, string? dir = null)
-    {
-        try
         {
-            var f = Path.Combine(dir ?? CacheDir(), "synth-" + k + ".wav");
-            if (!File.Exists(f)) WriteWav(f, SynthClip(k));
-            files[k] = f;
+            try
+            {
+                var f = Path.Combine(src, k + ".mp3");
+                if (File.Exists(f)) { clips[k] = ReadMp3(f); Recorded = true; continue; }
+                f = Path.Combine(src, k + ".wav");
+                if (File.Exists(f)) { clips[k] = ReadWav(f); Recorded = true; continue; }
+            }
+            catch (Exception e) { Log($"{k} failed: {e.Message}"); }
+            clips[k] = SynthClip(k);
             Log("synth " + k);
         }
-        catch (Exception e) { Log($"synth {k} failed: {e.Message}"); }
+        Log($"loaded {clips.Count} clips from {src}");
     }
 
-    /// <summary>Loads the clips and opens one player each, so the first sound has no delay.</summary>
+    // MP3 (decoded by Windows, without the codec's delay, see Mp3) -> mono floats at RATE
+    static float[] ReadMp3(string file)
+    {
+        var (pcm, rate, ch) = Mp3.Decode(file);
+        var raw = new float[pcm.Length / ch];
+        for (var i = 0; i < raw.Length; i++)
+        {
+            float v = 0;
+            for (var c = 0; c < ch; c++) v += pcm[i * ch + c];
+            raw[i] = v / ch / 32768f;
+        }
+        return Resample(raw, rate);
+    }
+
+    // mono floats at any rate -> RATE (linear)
+    static float[] Resample(float[] raw, int rate)
+    {
+        if (rate == RATE) return raw;
+        var n = raw.Length;
+        var outN = (int)((long)n * RATE / rate);
+        var res = new float[outN];
+        for (var i = 0; i < outN; i++)
+        {
+            var x = (double)i * rate / RATE; var j = (int)x; var t = (float)(x - j);
+            res[i] = j + 1 < n ? raw[j] + (raw[j + 1] - raw[j]) * t : raw[Math.Min(j, n - 1)];
+        }
+        return res;
+    }
+
+    // 16-bit PCM WAV (mono or stereo, any rate) -> mono floats at RATE
+    static float[] ReadWav(string file)
+    {
+        var b = File.ReadAllBytes(file);
+        int ch = 1, rate = RATE, bits = 16, pos = 12;
+        while (pos + 8 <= b.Length)
+        {
+            var id = System.Text.Encoding.ASCII.GetString(b, pos, 4);
+            var len = BitConverter.ToInt32(b, pos + 4);
+            if (id == "fmt ") { ch = BitConverter.ToInt16(b, pos + 10); rate = BitConverter.ToInt32(b, pos + 12); bits = BitConverter.ToInt16(b, pos + 22); }
+            else if (id == "data")
+            {
+                if (bits != 16) throw new InvalidDataException("not 16-bit PCM");
+                len = Math.Min(len, b.Length - pos - 8);
+                var n = len / 2 / ch;
+                var raw = new float[n];
+                for (var i = 0; i < n; i++)
+                {
+                    float v = 0;
+                    for (var c = 0; c < ch; c++) v += BitConverter.ToInt16(b, pos + 8 + (i * ch + c) * 2);
+                    raw[i] = v / ch / 32768f;
+                }
+                return Resample(raw, rate);
+            }
+            pos += 8 + len + (len & 1);
+        }
+        throw new InvalidDataException("no data chunk");
+    }
+
+    /// <summary>Loads the clips and opens the sound output, so the first sound has no delay.</summary>
     public static void Preload()
     {
-        if (!OnUi(Preload)) return;
         Load();
-        foreach (var k in files.Keys.ToList()) Get(k);
-    }
-
-    // runs a on the UI thread later and returns false when called from another thread
-    static bool OnUi(Action a)
-    {
-        var d = Application.Current?.Dispatcher;
-        if (d == null || d.CheckAccess()) return true;
-        d.BeginInvoke(a);
-        return false;
-    }
-
-    static MediaPlayer? Get(string k)
-    {
-        if (!files.TryGetValue(k, out var f)) return null;
-        if (!pool.TryGetValue(k, out var list)) pool[k] = list = [];
-        var now = DateTime.UtcNow;
-        foreach (var p in list)
-            if (!busy.TryGetValue(p, out var until) || now > until) { busy.Remove(p); return p; }
-        if (list.Count >= MaxPlayers) return null;
-        var mp = new MediaPlayer();
-        mp.MediaEnded += (_, _) => { mp.Stop(); busy.Remove(mp); };
-        mp.MediaOpened += (_, _) => Log($"opened {k} ({(mp.NaturalDuration.HasTimeSpan ? mp.NaturalDuration.TimeSpan.TotalMilliseconds : 0):0} ms)");
-        mp.MediaFailed += (_, e) =>
+        if (output != null) return;
+        try
         {
-            busy.Remove(mp);
-            Log($"{k} failed: {e.ErrorException?.Message}");
-            // a recording that will not play: use the stand-in from now on
-            if (!files[k].EndsWith(".wav"))
+            output = new WaveOut(RATE, Render);
+            if (!output.Ok) { output.Dispose(); output = null; Log("no sound output"); }
+            else if (Application.Current is { } app) app.Exit += (_, _) => { output?.Dispose(); output = null; };
+        }
+        catch (Exception e) { output = null; Log("sound output failed: " + e.Message); }
+    }
+
+    // the sound thread: mix every playing voice into the next buffer
+    static void Render(short[] buf)
+    {
+        lock (mix)
+        {
+            for (var i = 0; i < buf.Length; i++)
             {
-                foreach (var p in pool[k]) p.Close();
-                pool.Remove(k);
-                UseSynth(k);
+                float s = 0;
+                for (var v = voices.Count - 1; v >= 0; v--)
+                {
+                    var o = voices[v];
+                    if (o.Wait > 0) { o.Wait--; continue; }
+                    var j = (int)o.Pos;
+                    if (j + 1 >= o.Data.Length) { voices.RemoveAt(v); continue; }
+                    var t = (float)(o.Pos - j);
+                    s += (o.Data[j] + (o.Data[j + 1] - o.Data[j]) * t) * o.Gain;
+                    o.Pos += o.Step;
+                }
+                s = s > 1 ? 1 : s < -1 ? -1 : s;
+                buf[i] = (short)(s * 32000);
             }
-        };
-        mp.Open(new Uri(f));
-        list.Add(mp);
-        return mp;
+        }
     }
 
     // play one clip; a touch of pitch (speed) variation so repeated clicks don't sound like a loop
     static void Play(string k, double vol = 1, double delay = 0, double vary = 0.04)
     {
-        if (!OnUi(() => Play(k, vol, delay, vary))) return;
         var gain = vol * AppState.S.Vol * Volume();
         if (!Awake || !Enabled() || gain <= 0)
         {
             Log($"skip {k} (awake={Awake} enabled={Enabled()} gain={gain:0.###})");
             return;
         }
-        Load();
-        void Go()
+        Preload();
+        if (output == null || !clips.TryGetValue(k, out var data)) { Log($"skip {k} (no output)"); return; }
+        lock (mix)
         {
-            var p = Get(k);
-            if (p == null) { Log($"skip {k} (no free player)"); return; }
-            busy[p] = DateTime.UtcNow.AddSeconds(4);
-            p.Volume = Math.Clamp(gain, 0, 1);
-            p.SpeedRatio = 1 + (rnd.NextDouble() * 2 - 1) * vary;
-            p.Position = TimeSpan.Zero;
-            p.Play();
-            Log($"play {k} vol={p.Volume:0.###} {Path.GetFileName(files[k])}");
+            if (voices.Count >= MaxVoices) voices.RemoveAt(0);
+            voices.Add(new Voice { Data = data, Step = 1 + (rnd.NextDouble() * 2 - 1) * vary, Gain = (float)Math.Clamp(gain, 0, 1), Wait = (int)(delay * RATE) });
         }
-        if (delay <= 0) { Go(); return; }
-        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(delay) };
-        t.Tick += (_, _) => { t.Stop(); Go(); };
-        t.Start();
+        Log($"play {k} vol={gain:0.###}");
     }
 
     static void Log(string s)
@@ -181,7 +209,6 @@ public static class Sfx
     public static void Page() => Play(rnd.NextDouble() < 0.5 ? "page" : "page2", 0.7, 0, 0.08);   // manual page turn
 
     // ---------- synthesized stand-ins (only when assets/sfx is missing) ----------
-    const int RATE = 44100;
 
     static float[] SynthClip(string k)
     {
@@ -266,15 +293,5 @@ public static class Sfx
                 return Make(len, t => (float)(lp(t) * 1.1 * Math.Pow(Math.Sin(Math.PI * t / len), 2)));
             }
         }
-    }
-
-    static void WriteWav(string file, float[] s)
-    {
-        using var w = new BinaryWriter(File.Create(file));
-        int bytes = s.Length * 2;
-        w.Write("RIFF"u8); w.Write(36 + bytes); w.Write("WAVE"u8);
-        w.Write("fmt "u8); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(RATE); w.Write(RATE * 2); w.Write((short)2); w.Write((short)16);
-        w.Write("data"u8); w.Write(bytes);
-        foreach (var v in s) w.Write((short)(Math.Clamp(v, -1f, 1f) * 32000));
     }
 }

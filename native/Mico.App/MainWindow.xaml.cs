@@ -60,7 +60,26 @@ public partial class MainWindow : Window
         string? play = pi >= 0 && pi + 1 < a.Length ? a[pi + 1] : null;
         var tab = StartTab() ?? (play != null ? "home" : Store.Get("mico.tab", "home"));
         ShowTab(tab);
-        if (play != null && Games.Has(play) && Games.Rom(play) is { } rom)
+        // --add <file.mico|.asm>: add a game to the Library; --play <file.mico|.asm>: play a file once
+        var ai = Array.IndexOf(a, "--add");
+        if (ai >= 0 && ai + 1 < a.Length)
+        {
+            var bad = new List<string>();
+            var added = Games.AddFiles([a[ai + 1]], bad);
+            foreach (var b in bad) AppState.ShowLog(b);
+        }
+        if (play != null && System.IO.File.Exists(play) && System.Text.RegularExpressions.Regex.IsMatch(play, @"\.(mico|asm)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            try
+            {
+                var c = Games.ReadCart(play);
+                var title = c.Art?.Title ?? Games.TitleOf(play);
+                AppState.SetCart(new SlotCart(System.IO.Path.GetFileNameWithoutExtension(play), title, c.Rom, c.Art, File: true));
+                AppState.Power(true);
+            }
+            catch (Exception e) { AppState.ShowLog(e.Message); }
+        }
+        else if (play != null && Games.Has(play) && Games.Rom(play) is { } rom)
         {
             var i = Games.Info(play);
             AppState.SetCart(new SlotCart(play, i.Title, rom, Games.Builtin.TryGetValue(play, out var ci) ? ci : null));

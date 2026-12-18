@@ -19,8 +19,8 @@ public static class CartModel
 
     public static Model3DGroup Build(GameInfo i)
     {
-        var key = i.Name + "|" + i.Title + "|" + i.Shell + "|" + i.Accent + "|" + i.Label.GetHashCode();
-        if (!cache.TryGetValue(key, out var t)) cache[key] = t = (Face(i), End(i), Side(i.Shell), Bottom(i.Shell));
+        var key = i.Name + "|" + i.Title + "|" + i.Shell + "|" + i.Accent + "|" + i.Label.GetHashCode() + "|" + i.Side?.GetHashCode();
+        if (!cache.TryGetValue(key, out var t)) cache[key] = t = (Face(i), End(i), Side(i.Shell, i.Side), Bottom(i.Shell));
         var g = new Model3DGroup();
         var o = Css3D.Translate(-CW / 2, -CH / 2);        // the cart's own box, centred on the origin
         var back = Css3D.Mat(Css3D.Mix(i.Shell, .8, Colors.Black));
@@ -135,6 +135,18 @@ public static class CartModel
     static BitmapSource End(GameInfo i)
     {
         var s = i.Shell; var a = i.Accent;
+        // the end that shows in the console slot: the cart's side picture (cart.json art.side) turned a
+        // quarter clockwise, so its bottom-to-top text reads left to right, under a light plastic shade
+        if (i.Side is { } art) return Css3D.Draw((int)CW, 30, dc =>
+        {
+            dc.PushClip(new RectangleGeometry(new Rect(0, 0, CW, 30), 5, 5));
+            dc.PushTransform(new MatrixTransform(0, 1, -1, 0, CW, 0));
+            dc.DrawImage(Css3D.Pixelated(art, 1000), new Rect(0, 0, 30, CW));
+            dc.Pop();
+            dc.DrawRectangle(Lin(180, (Css3D.A(White, .14), 0), (Css3D.A(Black, 0), .4), (Css3D.A(Black, .22), 1)), null, new Rect(0, 0, CW, 30));
+            dc.DrawRectangle(new SolidColorBrush(Css3D.A(White, .5)), null, new Rect(0, 0, CW, 1));
+            dc.Pop();
+        });
         return Css3D.Draw((int)CW, 30, dc =>
         {
             dc.PushClip(new RectangleGeometry(new Rect(0, 0, CW, 30), 5, 5));
@@ -159,9 +171,16 @@ public static class CartModel
         });
     }
 
-    static BitmapSource Side(Color s) => Css3D.Draw(30, (int)CH, dc =>
+    /// <summary>Both narrow sides: the shell plastic, or the cart's own side picture (cart.json art.side) stretched
+    /// over the whole face, pixelated, under the same shade the plain plastic has (top of the picture = the label end).</summary>
+    static BitmapSource Side(Color s, BitmapSource? art) => Css3D.Draw(30, (int)CH, dc =>
     {
-        dc.DrawRoundedRectangle(Lin(90, (Css3D.Mix(s, .7, Black), 0), (Css3D.Mix(s, .88, Black), 1)), null, new Rect(0, 0, 30, CH), 4, 4);
+        var r = new Rect(0, 0, 30, CH);
+        if (art == null) { dc.DrawRoundedRectangle(Lin(90, (Css3D.Mix(s, .7, Black), 0), (Css3D.Mix(s, .88, Black), 1)), null, r, 4, 4); return; }
+        dc.PushClip(new RectangleGeometry(r, 4, 4));
+        dc.DrawImage(Css3D.Pixelated(art, 1000), r);
+        dc.DrawRectangle(Lin(90, (Css3D.A(Black, .3), 0), (Css3D.A(Black, .12), 1)), null, r);
+        dc.Pop();
     });
 
     static BitmapSource Bottom(Color s) => Css3D.Draw((int)CW, 30, dc =>

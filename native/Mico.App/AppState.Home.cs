@@ -96,7 +96,7 @@ public static partial class AppState
     public static Canvas? FxLayer { get; set; }
     /// <summary>The cartridge in the slot, as the Library describes it (art, colours), or null.</summary>
     public static GameInfo? SlotInfo => Cart == null ? null : Cart.Dev ? Games.DevInfo(Cart.Rom)
-        : Cart.File ? Games.MakeInfo(Cart.Name, Cart.Title, Cart.Rom, file: true) : Games.Info(Cart.Name);
+        : Cart.File ? Games.FileInfo(Cart.Name, Cart.Title, Cart.Rom, Cart.Info) : Games.Info(Cart.Name);
     /// <summary>Fullscreen of the picture (index.html toggleFullscreen); MainWindow sets it.</summary>
     public static Action? FullscreenHook;
     public static void ToggleFullscreen() => FullscreenHook?.Invoke();

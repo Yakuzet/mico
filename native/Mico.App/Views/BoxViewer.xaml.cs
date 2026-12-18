@@ -161,7 +161,8 @@ public partial class BoxViewer : UserControl
         var facts = new List<(string k, string v)>
         {
             ("Developer", i.Developer), ("Year", i.Year), ("Genre", i.Genre), ("Players", i.Players),
-            ("Size", rom != null ? $"{rom.Length} bytes" : ""),
+            ("Game", rom != null ? $"{rom.Length} bytes of {Hw.ROM_SIZE}" : ""),
+            ("Box art", Games.ArtBytes(i.Name) is > 0 and var ab ? Games.SizeText((int)Math.Min(ab, int.MaxValue)) + " (not part of the game)" : ""),
             ("License", rom != null ? License.State(rom) switch { "ok" => "yes", "pirate" => "PIRATE", _ => "none" } : ""),
         }.Where(f => !string.IsNullOrEmpty(f.v)).ToList();
         var fw = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
@@ -202,6 +203,9 @@ public partial class BoxViewer : UserControl
         gl.Children.Add(gs);
         var brm = new Button { Style = (Style)BoxTile.Res["Btn"], Content = Emoji("\U0001F5D1", "Remove"), ToolTip = "Remove from the Library" };
         brm.Click += (_, _) => { if (library != null) _ = library.RemoveGame(i); };
+        // Save .mico: the one file to send someone: the cartridge with its box art (README "Sharing a game")
+        var bs = new Button { Style = (Style)BoxTile.Res["Btn"], Content = Emoji("\U0001F4BE", "Save .mico"), ToolTip = "Save the game with its box art as one .mico file, to send to someone" };
+        bs.Click += (_, _) => SaveMico(i);
         if (i.Manual == null) { bm.IsEnabled = false; bm.ToolTip = "This game has no manual"; ToolTipService.SetShowOnDisabled(bm, true); }
         bp.Click += (_, _) =>
         {
@@ -218,7 +222,23 @@ public partial class BoxViewer : UserControl
             else Games.SetFav(i.Name, true);
         };
         bm.Click += (_, _) => ManualView.Open(i);
-        foreach (var b in new FrameworkElement[] { bp, bf, bm, gl, brm }) { b.Margin = new Thickness(0, 10, 10, 0); Acts.Children.Add(b); }
+        foreach (var b in new FrameworkElement[] { bp, bf, bm, gl, bs, brm }) { b.Margin = new Thickness(0, 10, 10, 0); Acts.Children.Add(b); }
+    }
+
+    void SaveMico(GameInfo i)
+    {
+        var rom = Games.Rom(i.Name);
+        if (rom == null) { MessageBox.Show(Window.GetWindow(this)!, "This game does not assemble, so there is nothing to save.", "MICO"); return; }
+        var stem = System.Text.RegularExpressions.Regex.Replace(i.Title.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        var d = new Microsoft.Win32.SaveFileDialog { FileName = (stem.Length > 0 ? stem : i.Name) + ".mico", Filter = "MICO game (*.mico)|*.mico", DefaultExt = ".mico", Title = "Save .mico" };
+        if (d.ShowDialog(Window.GetWindow(this)) != true) return;
+        try
+        {
+            var art = MicoPack.Write(d.FileName, rom, Games.CartDir(i.Name));
+            MessageBox.Show(Window.GetWindow(this)!, $"Saved {System.IO.Path.GetFileName(d.FileName)}\n\nGame: {rom.Length} bytes (a cartridge holds {Hw.ROM_SIZE})\nBox art: {(art > 0 ? Games.SizeText((int)art) : "none")}" +
+                (License.State(rom) == "ok" ? "" : "\n\nThis game has no valid license: the console will not start it (the Dev tab runs it in DEV MODE)."), "MICO");
+        }
+        catch (Exception e) { MessageBox.Show(Window.GetWindow(this)!, "Could not save: " + e.Message, "MICO"); }
     }
 
     static StackPanel Emoji(string e, string text)
