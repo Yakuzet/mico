@@ -215,11 +215,11 @@ public partial class LibraryView : UserControl
     void Search_Changed(object sender, TextChangedEventArgs e) => SortLibrary();
     void Restore_Click(object sender, RoutedEventArgs e) => Games.RestoreRemoved();
 
-    /// <summary>Remove a game: a built-in one is only hidden ("Show removed" brings it back), an added file is deleted.</summary>
+    /// <summary>Remove a game: a built-in one is only hidden ("Show removed" brings it back), an added one's file goes to the Recycle Bin.</summary>
     public async Task RemoveGame(GameInfo i)
     {
         var own = Games.IsUser(i.Name);
-        var msg = own ? $"Remove {i.Title} from the Library?\nIt was added from a file, so it is deleted from this computer."
+        var msg = own ? $"Remove {i.Title} from the Library?\nIts file (games\\{System.IO.Path.GetFileName(Games.FileOf(i.Name))}) goes to the Recycle Bin."
                       : $"Remove {i.Title} from the Library?\n\"Show removed\" brings it back.";
         if (MessageBox.Show(Window.GetWindow(this)!, msg, "MICO", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         if (AppState.Cart?.Name == i.Name && !AppState.Cart.Dev && !AppState.Cart.File)

@@ -55,6 +55,7 @@ public partial class MainWindow : Window
     void Start()
     {
         var a = Environment.GetCommandLineArgs();
+        Games.WatchGames();
         // --play <cart>: that cartridge is in the console when the app opens (?play= in the page)
         var pi = Array.IndexOf(a, "--play");
         string? play = pi >= 0 && pi + 1 < a.Length ? a[pi + 1] : null;

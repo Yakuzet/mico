@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "5.0.3",
+ "version": "5.0.4",
  "date": "2026-12-18",
- "ref": "v5.0.3",
+ "ref": "v5.0.4",
  "branch": "main",
  "hashing": "sha256 of the file, CRLF counted as LF for text files",
  "files": [
@@ -18,22 +18,24 @@
   {
    "path": ".gitignore",
    "kind": "engine",
-   "size": 199,
-   "sha256": "77029d1b7bf1cc5e2a7c04530120ad1906171460f559bee806768852145897f4",
+   "size": 253,
+   "sha256": "2461ea877eb3930cd932061bd7fe42d6dc164e0b4a78495bae0695708254bc6c",
    "old": [
-    "44b058a003629df924cf0f47f18d13a23f1bba897696e5d465ef82c8cd24d5c2"
+    "44b058a003629df924cf0f47f18d13a23f1bba897696e5d465ef82c8cd24d5c2",
+    "77029d1b7bf1cc5e2a7c04530120ad1906171460f559bee806768852145897f4"
    ]
   },
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 13733,
-   "sha256": "b6084cc084aa17b541216e1ed933cba8c9d0589c9ed659d6a97acf88acedf5f2",
+   "size": 14511,
+   "sha256": "214402403eb118146ca5b14f88e576dc1a5f018cdf170f83297ec907e6e47317",
    "old": [
     "181de21c9361333062dcd87083f9aa7b7eafd9cf8072cf8da67e690ed94eb49e",
     "4ef0f8559cd2a70a392ccbe02480e0d72e7286f0a065995b5172ac3507df01c1",
     "6f1a8a5191484c24d62692c595e7557ddb70d84a448828fe18d1c72ffd458787",
     "9a7837337dfa424cfdd8d6d2076ac557f3ef71d98c7cd1b7fbf1950030f0aae0",
+    "b6084cc084aa17b541216e1ed933cba8c9d0589c9ed659d6a97acf88acedf5f2",
     "bfc6600b47b2a30c40c37c700325ca1c1b1763e55c59fbdb5b5cde47c14578f2",
     "c770cd062c46954a895905a38b8c893fde1aa77f8f207b1e30ec0210e9c248cd"
    ]
@@ -75,14 +77,15 @@
   {
    "path": "README.md",
    "kind": "engine",
-   "size": 14210,
-   "sha256": "c0a5facccfa60baae0cf5e31af8ceb2ee9d979fd3cfb5e71e6155ff8a548b6ef",
+   "size": 14390,
+   "sha256": "9a54377cd0256a9f8e316efd4cfdbc4f888f2518465b7c635b078d91574c081a",
    "old": [
     "087344bc25e9365c766255b5cb1089a230fb992e161cd14649adbaa50c86248c",
     "1781fe8f1d5a63635b2c297e6d554cd163bd775a46e8cf9496e56d0ab0087d7e",
     "2b3a2af1706c692336b99b1d119719de3a9373ab81fd4d70fbb6a93eff521222",
     "411bb26233306073a0ae61a451e366f2cbdb3c41b5f9eef75abdb8509874b8ee",
     "4b3743639fd290dec62f33866b0c74c2cc12bf1763326ba1673b12644d1d7fdc",
+    "c0a5facccfa60baae0cf5e31af8ceb2ee9d979fd3cfb5e71e6155ff8a548b6ef",
     "c53d37593dc9c82a360e26abed7ae7c1479bb6f04895344b204d354f17bc3cf2",
     "ed2224dced6bd7263999740ee7ae3b588c54b90667707baa2a6b320a1827c16d"
    ]
@@ -261,7 +264,7 @@
    "path": "mico.js",
    "kind": "engine",
    "size": 40013,
-   "sha256": "b898b0ef8ea8104a38baf43ecb541643169a9b3774f383e429a45811a7b59f89",
+   "sha256": "e68c6ac1e7e7452ead5e656bf8675dbe7a86a4d33f6ee552d09be837e05dcf4e",
    "old": [
     "1b7958b94920674057178cd199c8e0c81877cfe9edfeab3eae4263e2196f2707",
     "2800a7ef15582a4b8c34e17da0747fa8db436fc1892f89c35b3124778c46a282",
@@ -269,6 +272,7 @@
     "6bd19d348e46ad795e2183266863ef8e291ee8876fe1914787e4b96554b541ef",
     "9b19d1a911420fee271a72db82eede20cd33b7b15d1bae59c43a5a729c2432d7",
     "b1480fc2bece475c80337e08f0cde55e651a2031ac955b4a7a79fc953831e059",
+    "b898b0ef8ea8104a38baf43ecb541643169a9b3774f383e429a45811a7b59f89",
     "dd4c246c1fd48b8c74fa9a04a6f0398ecdefe7630d2c373007cf7b6b749cab9f"
    ]
   },
@@ -425,9 +429,10 @@
   {
    "path": "native/Mico.App/Library/Games.cs",
    "kind": "engine",
-   "size": 17584,
-   "sha256": "10e503c87f9ace0279054e6478008e55705b2fe54fe3795cd1ba25d4cad6cf42",
+   "size": 22429,
+   "sha256": "2e6576004df633d8a0bf51d44ab53c04d04760b7cd178ea6b1db4f9acc69be62",
    "old": [
+    "10e503c87f9ace0279054e6478008e55705b2fe54fe3795cd1ba25d4cad6cf42",
     "5c6c5ab7ebb2841f8fe522c6b2a1aa5e94c7f9808f7662cdf520efa946a077d7"
    ]
   },
@@ -470,10 +475,11 @@
   {
    "path": "native/Mico.App/MainWindow.xaml.cs",
    "kind": "engine",
-   "size": 13936,
-   "sha256": "7fe51a09ee41971efda1d2cbca132aea5892dac92fa9b6e2bee44b006b6be97e",
+   "size": 13964,
+   "sha256": "6f0ffa4e87b8b4475937d5b32267028975a04bf61df56f7062b636f8ea1d3d82",
    "old": [
-    "2f64eec1a9c43219e211b35e6e1db65c339e048c63fbb5ee357de7059e0db970"
+    "2f64eec1a9c43219e211b35e6e1db65c339e048c63fbb5ee357de7059e0db970",
+    "7fe51a09ee41971efda1d2cbca132aea5892dac92fa9b6e2bee44b006b6be97e"
    ]
   },
   {
@@ -623,10 +629,11 @@
   {
    "path": "native/Mico.App/Views/LibraryView.xaml.cs",
    "kind": "engine",
-   "size": 14483,
-   "sha256": "865ab79683d89f659c18f1cf534fe6046a1102eb9c18e56b6fb7aac03aedcf2e",
+   "size": 14533,
+   "sha256": "a537826867afe3aeb2b1e61980b9ffb071404ce4084830060f53da77662fde47",
    "old": [
-    "21f2deded0ce77ddb431c3179c603f618891a8f0e6ea75bed5fbd8428790ca17"
+    "21f2deded0ce77ddb431c3179c603f618891a8f0e6ea75bed5fbd8428790ca17",
+    "865ab79683d89f659c18f1cf534fe6046a1102eb9c18e56b6fb7aac03aedcf2e"
    ]
   },
   {
@@ -683,8 +690,11 @@
   {
    "path": "native/Mico.Core/Pack.cs",
    "kind": "engine",
-   "size": 7861,
-   "sha256": "7d67935f8e978daa676eee6761c34e67808945235987585a7cf845d36427655d"
+   "size": 8861,
+   "sha256": "aa1470bc877d182c69d6a19f26cd156f99109b6287accd01a0cc797980b1a6d9",
+   "old": [
+    "7d67935f8e978daa676eee6761c34e67808945235987585a7cf845d36427655d"
+   ]
   },
   {
    "path": "native/Mico.Core/Paths.cs",
@@ -719,10 +729,11 @@
   {
    "path": "tools/pack.js",
    "kind": "engine",
-   "size": 8891,
-   "sha256": "cea2134b2660cb4574d9b38bd3ad0f6a87a3dbf8af30837d7f9fc2fbd7e517c6",
+   "size": 9112,
+   "sha256": "2b76c53d7ac26faa4149a802575ac4c367ce19f3ba1d5e816462bc2a30669b31",
    "old": [
-    "4399fc02e096e1f81e97c5c8aecfe0eb2fe25188f53f0e9ea95ddc4ce2685263"
+    "4399fc02e096e1f81e97c5c8aecfe0eb2fe25188f53f0e9ea95ddc4ce2685263",
+    "cea2134b2660cb4574d9b38bd3ad0f6a87a3dbf8af30837d7f9fc2fbd7e517c6"
    ]
   },
   {
@@ -736,6 +747,12 @@
   }
  ],
  "notes": [
+  {
+   "version": "5.0.4",
+   "date": "2026-12-18",
+   "breaking": false,
+   "text": "- **The `games` folder:** every game added to the Library is now one `.mico` file in `games/`,\n  next to `MICO.cmd`. **+ Add game** copies the file there; a `.mico` put there by hand shows up in\n  the Library at once, and deleting the file takes the game out. Removing an added game in the\n  Library moves its file to the Recycle Bin. Games added with an earlier version are moved to\n  `games/` once, by themselves.\n- **Save .mico** and `tools/pack.js` pack only what `cart.json` names (the box art, screenshots, the\n  manual and its pictures), not other files of the cart's folder such as notes or sprite sheets."
+  },
   {
    "version": "5.0.3",
    "date": "2026-12-18",
@@ -786,6 +803,11 @@
   }
  ],
  "migrations": [
+  {
+   "from": "5.0.3",
+   "to": "5.0.4",
+   "text": "Nothing to change in carts. Added games are in `games/` now (one `.mico` each); `games/` is in\n`.gitignore`."
+  },
   {
    "from": "5.0.1",
    "to": "5.0.3",

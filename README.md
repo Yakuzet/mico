@@ -172,6 +172,11 @@ art/...      the pictures, and the manual cart.json names
   Only cart.json, the pictures and the manual go in, not other files of the cart's folder.
 - **Open one:** Library > **Open game** (play once) or **+ Add game** (keep it). The box, cartridge
   label and sides come from the file.
+- **The `games` folder:** every game added to the Library is one `.mico` file in `games/`, next to
+  `MICO.cmd`. **+ Add game** copies the file there; a `.mico` you put there yourself shows up in the
+  Library right away, and deleting one takes it out. Removing an added game in the Library moves its
+  file to the Recycle Bin. (Games added with an earlier version were kept in the settings: MICO moves them to
+  `games/` once.)
 - The box viewer shows **Game** (the cartridge's bytes) and **Box art** apart: pictures never make a
   game bigger, and the game's size is always visible on its own.
 - **Getting a license:** `node tools/pack.js carts/<name>.asm --source` makes `<name>-source.mico`

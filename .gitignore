@@ -8,3 +8,6 @@
 # build output of the MICO app (MICO.cmd builds it)
 native/**/bin/
 native/**/obj/
+
+# games added to the Library (one .mico each)
+games/

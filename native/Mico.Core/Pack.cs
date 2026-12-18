@@ -9,7 +9,7 @@ namespace Mico.Core;
 /// <code>
 ///   game.rom     the cartridge: the game itself, the only part the console runs
 ///   cart.json    box details, as carts/&lt;name&gt;/cart.json (paths inside the file)
-///   art/...      its pictures (png, jpg, gif, webp) and the manual cart.json names
+///   art/...      the pictures and the manual cart.json names (nothing else of the cart's folder)
 /// </code>
 /// The game's size is game.rom alone, shown apart from the box art (the box art is not part of the game).
 /// The console's own cartridge size (Hw.ROM_SIZE) applies to game.rom as to any cartridge. A .mico that
@@ -108,22 +108,34 @@ public static class MicoPack
             using (var s = zip.CreateEntry(RomEntry, CompressionLevel.Optimal).Open()) s.Write(rom);
             if (cartDir != null && File.Exists(Path.Combine(cartDir, "cart.json")))
             {
-                var count = 0;
-                // text files: cart.json and the manual it names (not the developer's own notes)
-                string? manual = null;
+                // cart.json and the files it names: art, screenshots, manual and the manual's pictures
+                // (other files of the folder, such as the developer's notes or sheets, stay out)
+                var want = new List<string> { "cart.json" };
+                string? Norm(string? v) => v?.Replace('\\', '/') is { } x ? (x.StartsWith("./") ? x[2..] : x) : null;
                 try
                 {
                     using var cj = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(cartDir, "cart.json")));
-                    if (cj.RootElement.TryGetProperty("manual", out var mv) && mv.ValueKind == System.Text.Json.JsonValueKind.String) manual = mv.GetString()?.Replace('\\', '/').TrimStart('.', '/');
+                    var root = cj.RootElement;
+                    if (root.TryGetProperty("art", out var art0) && art0.ValueKind == System.Text.Json.JsonValueKind.Object)
+                        foreach (var p in art0.EnumerateObject()) if (p.Value.ValueKind == System.Text.Json.JsonValueKind.String) want.Add(Norm(p.Value.GetString())!);
+                    if (root.TryGetProperty("screenshots", out var ss) && ss.ValueKind == System.Text.Json.JsonValueKind.Array)
+                        foreach (var v in ss.EnumerateArray()) if (v.ValueKind == System.Text.Json.JsonValueKind.String) want.Add(Norm(v.GetString())!);
+                    if (root.TryGetProperty("manual", out var mv) && mv.ValueKind == System.Text.Json.JsonValueKind.String && Norm(mv.GetString()) is { } man)
+                    {
+                        want.Add(man);
+                        var mp = Path.Combine(cartDir, man);
+                        if (File.Exists(mp))
+                            foreach (Match m in Regex.Matches(File.ReadAllText(mp), @"!\[[^\]]*\]\(([^)\s]+)\)")) want.Add(Norm(m.Groups[1].Value)!);
+                    }
                 }
                 catch (System.Text.Json.JsonException e) { throw new InvalidDataException("cart.json: " + e.Message); }
-                foreach (var f in Directory.EnumerateFiles(cartDir, "*", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.Ordinal))
+                var count = 0;
+                foreach (var rel in want.Where(x => !string.IsNullOrEmpty(x)).Distinct())
                 {
-                    var rel = Path.GetRelativePath(cartDir, f).Replace('\\', '/');
                     var parts = rel.Split('/');
-                    if (parts.Length > 3 || !parts.All(Seg.IsMatch) || !ArtExt.Contains(Path.GetExtension(f).ToLowerInvariant())) continue;
-                    var ext = Path.GetExtension(f).ToLowerInvariant();
-                    if ((ext == ".json" && rel != "cart.json") || (ext == ".md" && rel != manual)) continue;
+                    if (parts.Length > 3 || !parts.All(Seg.IsMatch) || !ArtExt.Contains(Path.GetExtension(rel).ToLowerInvariant())) continue;
+                    var f = Path.Combine(cartDir, Path.Combine(parts));
+                    if (!File.Exists(f)) continue;
                     var len = new FileInfo(f).Length;
                     if (len > MaxFileBytes) throw new InvalidDataException($"{rel} is {len / 1024} KB: box art files are at most {MaxFileBytes / 1024} KB");
                     if (++count > MaxFiles) throw new InvalidDataException($"more than {MaxFiles} box art files");

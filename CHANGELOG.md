@@ -3,6 +3,21 @@
 Newest first. `node tools/update.js --check` shows the entries newer than your version, and the
 update bar in the editor shows them under "What's new".
 
+## 5.0.4 - 2026-12-18
+
+- **The `games` folder:** every game added to the Library is now one `.mico` file in `games/`,
+  next to `MICO.cmd`. **+ Add game** copies the file there; a `.mico` put there by hand shows up in
+  the Library at once, and deleting the file takes the game out. Removing an added game in the
+  Library moves its file to the Recycle Bin. Games added with an earlier version are moved to
+  `games/` once, by themselves.
+- **Save .mico** and `tools/pack.js` pack only what `cart.json` names (the box art, screenshots, the
+  manual and its pictures), not other files of the cart's folder such as notes or sprite sheets.
+
+### Migration
+
+Nothing to change in carts. Added games are in `games/` now (one `.mico` each); `games/` is in
+`.gitignore`.
+
 ## 5.0.3 - 2026-12-18
 
 - **Licensing with one file:** `node tools/pack.js carts/<name>.asm --source` makes

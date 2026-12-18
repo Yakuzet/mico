@@ -78,31 +78,37 @@ function unzip(buf) {
   return out;
 }
 
-// cart.json, the pictures and the manual of a carts/<name>/ folder: [{ name, data }] and their size
+// cart.json and the files it names (art, screenshots, manual and the manual's pictures) of a
+// carts/<name>/ folder: [{ name, data }] and their size. Other files there (notes, sheets) stay out.
 function artFiles(cartDir, die) {
   const files = [];
   let bytes = 0;
-  if (!fs.existsSync(path.join(cartDir, 'cart.json'))) return { files, bytes };
-  // text files: cart.json and the manual it names (not the developer's own notes)
-  let manual = null;
-  try { const m = JSON.parse(fs.readFileSync(path.join(cartDir, 'cart.json'), 'utf8')).manual; if (typeof m === 'string') manual = m.replace(/\\/g, '/').replace(/^[./]+/, ''); }
-  catch (e) { die(`${path.join(cartDir, 'cart.json')}: ${e.message}`); }
-  const walk = (dir, rel) => {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
-      const r2 = rel ? rel + '/' + e.name : e.name;
-      if (!SEG.test(e.name)) continue;
-      if (e.isDirectory()) { if (r2.split('/').length < 3) walk(path.join(dir, e.name), r2); continue; }
-      if (!ART_EXT.test(e.name)) continue;
-      if ((/\.json$/i.test(e.name) && r2 !== 'cart.json') || (/\.md$/i.test(e.name) && r2 !== manual)) continue;
-      const data = fs.readFileSync(path.join(dir, e.name));
-      if (data.length > MAX_FILE) die(`${r2} is ${data.length >> 10} KB: box art files are at most ${MAX_FILE >> 10} KB`);
-      bytes += data.length;
-      if (bytes > MAX_ART) die(`the box art is over ${MAX_ART >> 20} MB`);
-      files.push({ name: r2, data });
-      if (files.length > MAX_FILES) die(`more than ${MAX_FILES} box art files`);
-    }
-  };
-  walk(cartDir, '');
+  const cj = path.join(cartDir, 'cart.json');
+  if (!fs.existsSync(cj)) return { files, bytes };
+  let j;
+  try { j = JSON.parse(fs.readFileSync(cj, 'utf8')); } catch (e) { die(`${cj}: ${e.message}`); }
+  const norm = v => typeof v === 'string' ? v.replace(/\\/g, '/').replace(/^\.\//, '') : null;
+  const want = ['cart.json'];
+  if (j.art && typeof j.art === 'object') for (const v of Object.values(j.art)) want.push(norm(v));
+  if (Array.isArray(j.screenshots)) for (const v of j.screenshots) want.push(norm(v));
+  const manual = norm(j.manual);
+  if (manual) {
+    want.push(manual);
+    const mp = path.join(cartDir, manual);
+    if (fs.existsSync(mp)) for (const m of fs.readFileSync(mp, 'utf8').matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) want.push(norm(m[1]));
+  }
+  for (const rel of [...new Set(want.filter(Boolean))]) {
+    const parts = rel.split('/');
+    if (parts.length > 3 || !parts.every(x => SEG.test(x)) || !ART_EXT.test(rel)) continue;
+    const f = path.join(cartDir, ...parts);
+    if (!fs.existsSync(f)) { console.log(`note: ${rel} (named in cart.json) not found, left out`); continue; }
+    const data = fs.readFileSync(f);
+    if (data.length > MAX_FILE) die(`${rel} is ${data.length >> 10} KB: box art files are at most ${MAX_FILE >> 10} KB`);
+    bytes += data.length;
+    if (bytes > MAX_ART) die(`the box art is over ${MAX_ART >> 20} MB`);
+    files.push({ name: rel, data });
+    if (files.length > MAX_FILES) die(`more than ${MAX_FILES} box art files`);
+  }
   return { files, bytes };
 }
 

@@ -41,9 +41,9 @@ public sealed class GameInfo
 
 /// <summary>
 /// The game catalogue shared by Home and Library (ui.js "Cartridges: metadata, ROMs, favourites, recent"):
-/// built-in carts (carts/*.asm via CartCatalog), games added with "Add game" (Store mico.userCarts:
-/// { name: { title, src } | { title, rom: base64, art?: true } }; a packed .mico's box art is unpacked
-/// into %APPDATA%\MICO\games\&lt;name&gt;\), built-in games removed from the Library (mico.hidden),
+/// built-in carts (carts/*.asm via CartCatalog), added games (one .mico file each in the games/ folder
+/// next to MICO.cmd: "Add game" copies the file there, and a .mico put there by hand shows up as well;
+/// a file's box art is unpacked into %APPDATA%\MICO\games\&lt;name&gt;\ to show it), built-in games removed from the Library (mico.hidden),
 /// genres picked in the box viewer (mico.genres), favourites (mico.favs) and the last five played (mico.recent).
 /// </summary>
 public static class Games
@@ -58,7 +58,7 @@ public static class Games
     static Dictionary<string, CartInfo>? src;
     static readonly Dictionary<string, GameInfo> infoCache = [];
     static readonly Dictionary<string, byte[]?> romCache = [];
-    static JsonObject user = LoadUser();
+    static Dictionary<string, string>? files;   // added games: name -> games/<name>.mico
     static List<string> hidden = Store.Get("mico.hidden", new List<string>());
     static readonly Dictionary<string, string> genreOf = Store.Get("mico.genres", new Dictionary<string, string>());
     static List<string>? favs, recent;
@@ -66,15 +66,96 @@ public static class Games
     /// <summary>The built-in carts (MICO_EXAMPLES + MICO_CARTS), by name.</summary>
     public static IReadOnlyDictionary<string, CartInfo> Builtin => src ??= CartCatalog.Load().ToDictionary(c => c.Name);
 
-    static JsonObject LoadUser()
+    /// <summary>The games/ folder next to MICO.cmd: every game added to the Library is one .mico file there.</summary>
+    public static string GamesDir => Path.Combine(Paths.Root, "games");
+
+    static string Slug(string s)
     {
-        try { return Store.Get<JsonObject?>("mico.userCarts", null) ?? new JsonObject(); } catch { return new JsonObject(); }
+        var t = Regex.Replace(s.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        return t.Length > 0 ? t : "game";
     }
 
-    public static bool IsUser(string n) => user.ContainsKey(n);
-    public static bool Has(string n) => user.ContainsKey(n) || (Builtin.ContainsKey(n) && !hidden.Contains(n));
-    /// <summary>The games in the Library: built-in ones (by name) that were not removed, then added files.</summary>
-    public static List<string> Names() => [.. Builtin.Keys.Where(n => !hidden.Contains(n)), .. user.Select(p => p.Key)];
+    // games/*.mico by name (the file name; "-2" ... when a built-in cart has the same name)
+    static Dictionary<string, string> Files
+    {
+        get
+        {
+            if (files != null) return files;
+            files = [];
+            MoveOldGames();
+            if (!Directory.Exists(GamesDir)) return files;
+            foreach (var f in Directory.GetFiles(GamesDir, "*.mico").OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+            {
+                var stem = Slug(Path.GetFileNameWithoutExtension(f));
+                var n = stem;
+                for (var k = 2; Builtin.ContainsKey(n) || files.ContainsKey(n); k++) n = stem + "-" + k;
+                files[n] = f;
+            }
+            return files;
+        }
+    }
+
+    // Until 5.0.3 added games were kept in the settings (mico.userCarts): write each as a file in games/
+    static void MoveOldGames()
+    {
+        JsonObject? old;
+        try { old = Store.Get<JsonObject?>("mico.userCarts", null); } catch { return; }
+        if (old == null || old.Count == 0) return;
+        var left = new JsonObject();
+        foreach (var (name, v) in old.ToList())
+        {
+            try
+            {
+                byte[]? rom = null;
+                if (v?["rom"]?.GetValue<string>() is { } b64) rom = Convert.FromBase64String(b64);
+                else if (v?["src"]?.GetValue<string>() is { } src) rom = CoreBridge.Assemble(src)?.Rom;
+                if (rom == null) { left[name] = v?.DeepClone(); continue; }
+                Directory.CreateDirectory(GamesDir);
+                var stem = Slug(Regex.Replace(name, "^my-", ""));
+                var dest = Path.Combine(GamesDir, stem + ".mico");
+                for (var k = 2; System.IO.File.Exists(dest); k++) dest = Path.Combine(GamesDir, $"{stem}-{k}.mico");
+                var art = v?["art"]?.GetValue<bool>() == true && System.IO.File.Exists(Path.Combine(ArtDir(name), "cart.json")) ? ArtDir(name) : null;
+                MicoPack.Write(dest, rom, art);
+            }
+            catch (Exception e) { Log?.Invoke($"{name}: could not move it to games/: {e.Message}"); left[name] = v?.DeepClone(); }
+        }
+        if (left.Count > 0) Store.Set("mico.userCarts", left); else Store.Remove("mico.userCarts");
+    }
+
+    static FileSystemWatcher? watcher;
+    /// <summary>Creates games/ and watches it: a .mico put there or deleted by hand updates the Library.</summary>
+    public static void WatchGames()
+    {
+        if (watcher != null) return;
+        try
+        {
+            Directory.CreateDirectory(GamesDir);
+            watcher = new FileSystemWatcher(GamesDir, "*.mico") { NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite };
+            System.Windows.Threading.DispatcherTimer? t = null;
+            void Later()
+            {
+                System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
+                {
+                    t ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+                    t.Stop();
+                    t.Tick -= Fire; t.Tick += Fire;
+                    t.Start();
+                });
+            }
+            void Fire(object? o, EventArgs e) { t!.Stop(); Refresh(); }
+            watcher.Created += (_, _) => Later(); watcher.Deleted += (_, _) => Later();
+            watcher.Renamed += (_, _) => Later(); watcher.Changed += (_, _) => Later();
+            watcher.EnableRaisingEvents = true;
+        }
+        catch (Exception e) { Log?.Invoke("games/ folder: " + e.Message); }
+    }
+
+    public static bool IsUser(string n) => Files.ContainsKey(n);
+    /// <summary>The games/ file of an added game (null for a built-in one).</summary>
+    public static string? FileOf(string n) => Files.TryGetValue(n, out var f) ? f : null;
+    public static bool Has(string n) => Files.ContainsKey(n) || (Builtin.ContainsKey(n) && !hidden.Contains(n));
+    /// <summary>The games in the Library: built-in ones (by name) that were not removed, then the files in games/.</summary>
+    public static List<string> Names() => [.. Builtin.Keys.Where(n => !hidden.Contains(n)), .. Files.Keys];
     public static int RemovedCount => hidden.Count(Builtin.ContainsKey);
 
     public static int HashHue(string s)
@@ -88,11 +169,12 @@ public static class Games
     public static byte[]? Rom(string name)
     {
         if (romCache.TryGetValue(name, out var c)) return c;
-        if (user[name] is JsonObject u && u["rom"]?.GetValue<string>() is { } b64)
+        if (Files.TryGetValue(name, out var file))
         {
-            try { return romCache[name] = Convert.FromBase64String(b64); } catch { return romCache[name] = null; }
+            try { return romCache[name] = MicoPack.Read(file, ArtDir(name)).Rom; }
+            catch (Exception e) { Log?.Invoke($"games/{Path.GetFileName(file)}: {e.Message}"); return romCache[name] = null; }
         }
-        var text = user[name] is JsonObject u2 ? u2["src"]?.GetValue<string>() : Builtin.TryGetValue(name, out var ci) ? ci.Source : null;
+        var text = Builtin.TryGetValue(name, out var ci) ? ci.Source : null;
         if (text == null) return romCache[name] = null;
         var r = CoreBridge.Assemble(text);
         if (r == null) return null;                     // no assembler yet: try again later
@@ -114,7 +196,7 @@ public static class Games
 
     /// <summary>The folder with an installed game's cart.json and pictures (null: none), for Save .mico.</summary>
     public static string? CartDir(string n) =>
-        user[n] is JsonObject u ? (u["art"]?.GetValue<bool>() == true && System.IO.File.Exists(Path.Combine(ArtDir(n), "cart.json")) ? ArtDir(n) : null)
+        Files.ContainsKey(n) ? (Rom(n) != null && System.IO.File.Exists(Path.Combine(ArtDir(n), "cart.json")) ? ArtDir(n) : null)
         : Builtin.TryGetValue(n, out var c) && c.HasMeta ? Path.Combine(Paths.Carts, n) : null;
 
     /// <summary>The size of a game's box art in bytes (0: none); not part of the game.</summary>
@@ -128,9 +210,9 @@ public static class Games
     static Meta MetaOf(string n)
     {
         Meta m;
-        if (user[n] is JsonObject ua && ua["art"]?.GetValue<bool>() == true && System.IO.File.Exists(Path.Combine(ArtDir(n), "cart.json")))
-            m = FromCart(CartCatalog.LoadDir(n, ArtDir(n), ""));
-        else if (user[n] is JsonObject u) m = new Meta(u["title"]?.GetValue<string>(), u["developer"]?.GetValue<string>() ?? "", null, null, null, null, null, null, null, null, null, null, null);
+        if (Files.TryGetValue(n, out var file))
+            m = CartDir(n) is { } d ? FromCart(CartCatalog.LoadDir(n, d, ""))
+                : new Meta(TitleOf(file), "", null, null, null, null, null, null, null, null, null, null, null);
         else if (Builtin.TryGetValue(n, out var c) && c.HasMeta)
             m = new Meta(c.Title, c.Developer, c.Publisher, c.Year, c.Genre, c.Players, c.Tagline, c.Description, c.Shell, c.Accent, c.Art, c.Screenshots, c.Manual);
         else m = new Meta(null, null, null, null, null, null, null, null, null, null, null, null, null);
@@ -235,12 +317,15 @@ public static class Games
         Changed?.Invoke();
     }
 
-    /// <summary>Remove a game: a built-in one is only hidden ("Show removed" brings it back), an added file is deleted.</summary>
+    /// <summary>Remove a game: a built-in one is only hidden ("Show removed" brings it back), an added one's file goes to the Recycle Bin.</summary>
     public static void Remove(string n)
     {
-        if (user.ContainsKey(n))
+        if (Files.TryGetValue(n, out var file))
         {
-            user.Remove(n); SaveUser(); romCache.Remove(n); infoCache.Remove(n);
+            // the file goes to the Recycle Bin, so a game removed by mistake can be brought back
+            try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(file, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); }
+            catch (Exception e) { Log?.Invoke($"games/{Path.GetFileName(file)}: {e.Message}"); }
+            files = null; romCache.Remove(n); infoCache.Remove(n);
             try { if (Directory.Exists(ArtDir(n))) Directory.Delete(ArtDir(n), true); } catch { }
         }
         else { hidden = hidden.Append(n).Distinct().ToList(); Store.Set("mico.hidden", hidden); }
@@ -250,8 +335,6 @@ public static class Games
     }
 
     public static void RestoreRemoved() { hidden = []; Store.Set("mico.hidden", hidden); favs = null; recent = null; Changed?.Invoke(); }
-
-    static void SaveUser() => Store.Set("mico.userCarts", user);
 
     /// <summary>A game read from a file: its source (.asm), cartridge, and box art from a packed .mico (null: none).</summary>
     public sealed record CartFile(string? Src, byte[] Rom, CartInfo? Art = null);
@@ -286,33 +369,45 @@ public static class Games
         return t.Length > 0 ? t : "Cartridge";
     }
 
-    /// <summary>Add .mico/.asm files to the Library. Returns the new names; problems go to bad.</summary>
+    /// <summary>
+    /// Add .mico/.asm files to the Library: each becomes one .mico file in games/ (a .mico is copied as it
+    /// is; an .asm is assembled and packed with its carts/&lt;name&gt;/ box art when it has one). Returns the
+    /// new names; problems go to bad.
+    /// </summary>
     public static List<string> AddFiles(IEnumerable<string> paths, List<string> bad)
     {
         var added = new List<string>();
+        Directory.CreateDirectory(GamesDir);
         foreach (var p in paths)
         {
-            var stem = Regex.Replace(Path.GetFileName(p), @"\.(mico|asm)$", "", RegexOptions.IgnoreCase).ToLowerInvariant();
-            stem = Regex.Replace(stem, "[^a-z0-9]+", "-").Trim('-');
-            var b = "my-" + (stem.Length > 0 ? stem : "game");
-            var name = b;
-            for (var k = 2; user.ContainsKey(name) || Builtin.ContainsKey(name) || added.Contains(name); k++) name = b + "-" + k;
+            var tmp = Path.Combine(Paths.Profile, "games", "_adding");
             CartFile c;
-            try { c = ReadCart(p, ArtDir(name)); }
-            catch (Exception e) { bad.Add(e.Message); try { if (Directory.Exists(ArtDir(name))) Directory.Delete(ArtDir(name), true); } catch { } continue; }
-            var o = new JsonObject { ["title"] = c.Art?.Title is { Length: > 0 } t && c.Art.HasMeta ? t : TitleOf(p) };
-            if (c.Src != null) o["src"] = c.Src; else o["rom"] = Convert.ToBase64String(c.Rom);
-            if (c.Art != null) o["art"] = true;
-            else try { if (Directory.Exists(ArtDir(name))) Directory.Delete(ArtDir(name), true); } catch { }
-            o["added"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            user[name] = o;
-            romCache[name] = c.Rom;
-            added.Add(name);
+            try { c = ReadCart(p, tmp); } catch (Exception e) { bad.Add(e.Message); continue; }
+            finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
+            // already in games/: nothing to copy
+            var inGames = Files.FirstOrDefault(f => string.Equals(Path.GetFullPath(f.Value), Path.GetFullPath(p), StringComparison.OrdinalIgnoreCase));
+            if (inGames.Key != null) { added.Add(inGames.Key); continue; }
+            var stem = Slug(Regex.Replace(Path.GetFileNameWithoutExtension(p), "-source$", "", RegexOptions.IgnoreCase));
+            var name = stem;
+            for (var k = 2; Builtin.ContainsKey(name) || System.IO.File.Exists(Path.Combine(GamesDir, name + ".mico")); k++) name = stem + "-" + k;
+            var dest = Path.Combine(GamesDir, name + ".mico");
+            try
+            {
+                if (c.Src != null)
+                {
+                    var cd = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(p))!, Path.GetFileNameWithoutExtension(p));
+                    MicoPack.Write(dest, c.Rom, System.IO.File.Exists(Path.Combine(cd, "cart.json")) ? cd : null);
+                }
+                else System.IO.File.Copy(p, dest);
+            }
+            catch (Exception e) { bad.Add($"{Path.GetFileName(p)}: {e.Message}"); continue; }
+            files = null;
+            if (Files.ContainsKey(name)) added.Add(name);
         }
-        if (added.Count > 0) { SaveUser(); Changed?.Invoke(); }
+        if (added.Count > 0) { infoCache.Clear(); Changed?.Invoke(); }
         return added;
     }
 
     /// <summary>Forget cached ROMs and art (e.g. after the assembler became available).</summary>
-    public static void Refresh() { romCache.Clear(); infoCache.Clear(); src = null; Changed?.Invoke(); }
+    public static void Refresh() { romCache.Clear(); infoCache.Clear(); src = null; files = null; Changed?.Invoke(); }
 }
