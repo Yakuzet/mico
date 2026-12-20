@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "6.0.0",
+ "version": "6.0.6",
  "date": "December 2026",
- "ref": "v6.0.0",
+ "ref": "v6.0.6",
  "branch": "main",
  "hashing": "sha256 of the file, CRLF counted as LF for text files",
  "files": [
@@ -38,8 +38,8 @@
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 18240,
-   "sha256": "0f2054da3b97d09509b85a44ca481adaaf08b2973b7912a91edb52db953a1147",
+   "size": 19214,
+   "sha256": "831fc811c7c5947f1b7274bcbbebd42507f95f353cde70a00374eb58251e38f4",
    "old": [
     "0bb76b3844d3814a26cb30453d5cc7190e6f8272d8628c4128820bd23eb57bb6",
     "181de21c9361333062dcd87083f9aa7b7eafd9cf8072cf8da67e690ed94eb49e",
@@ -62,8 +62,8 @@
   {
    "path": "CLAUDE.md",
    "kind": "engine",
-   "size": 19939,
-   "sha256": "16b790346b177d9898839cc4c73717006ab46b360bfda8817016b8f9259b07e4",
+   "size": 21103,
+   "sha256": "fe82579fbbbea1235a284ee3019436c88630818b9805d4f9328042534d8c9f5e",
    "old": [
     "0dd8dc31f95f3e2efb8150fb579561552835edb940c55dd897716efd817293dc",
     "0f469ed6e9cfdb2755a462df343df686303191033240c7050a1e25315af11d68",
@@ -370,13 +370,14 @@
   {
    "path": "mico.js",
    "kind": "engine",
-   "size": 86337,
-   "sha256": "59d96f3075a2c9a21ee8ac99c1a2d3b2cb881671a2e63d5815e5256fd8e58d70",
+   "size": 84977,
+   "sha256": "e52511893908b22c2781fb473090492b1acca7a87c0e35bbfaa54f4741c7751f",
    "old": [
     "001851eea2ebf1a983ec89ef5618dc8e43687ba35fbf8ed9e587bbaef69c65bb",
     "1b7958b94920674057178cd199c8e0c81877cfe9edfeab3eae4263e2196f2707",
     "2800a7ef15582a4b8c34e17da0747fa8db436fc1892f89c35b3124778c46a282",
     "4336276c75557fbf4c770e46672048f38c8bd9363473d482cb3ae22928f28dc6",
+    "59d96f3075a2c9a21ee8ac99c1a2d3b2cb881671a2e63d5815e5256fd8e58d70",
     "6bd19d348e46ad795e2183266863ef8e291ee8876fe1914787e4b96554b541ef",
     "8bfe2d4c619148bc07e62593855bfbc045c6ae88e497e1db4a837a3f6b7dd135",
     "9b19d1a911420fee271a72db82eede20cd33b7b15d1bae59c43a5a729c2432d7",
@@ -591,8 +592,8 @@
   {
    "path": "native/Mico.App/Library/BoxInside.cs",
    "kind": "engine",
-   "size": 21400,
-   "sha256": "0c2bbed3deb6efd5b9dff7bde2764d8ec67a0f968b72f527291c9e0694a61138",
+   "size": 21493,
+   "sha256": "825d60035a34837b8b7c8f36f975c9a4e32266d7f6f09aa68f0d2a7605542b4d",
    "old": [
     "d15e37232e7bb40003845062322c83fcb6fc7aaa7071d3268cd59c7ad85c4c53"
    ]
@@ -600,10 +601,11 @@
   {
    "path": "native/Mico.App/Library/BoxStandard.cs",
    "kind": "engine",
-   "size": 16775,
-   "sha256": "89c6d7e6ee21dec47aefc55792074be76912f69a899b48e8a4d74553490d6b22",
+   "size": 16887,
+   "sha256": "08acef302706431577a2e820a4591ed7b4a30481a79c3aa35e8c5aa40ccb5935",
    "old": [
-    "5c816549a74cc228fb44a4e4f4e32ac7bfe0f803bbdde941d9a1c39feabf3b09"
+    "5c816549a74cc228fb44a4e4f4e32ac7bfe0f803bbdde941d9a1c39feabf3b09",
+    "89c6d7e6ee21dec47aefc55792074be76912f69a899b48e8a4d74553490d6b22"
    ]
   },
   {
@@ -975,8 +977,11 @@
   {
    "path": "native/Mico.App/Store/Downloads.cs",
    "kind": "engine",
-   "size": 6559,
-   "sha256": "68ee88d37e42f5a1a86d978105fc041b478331670daf988a4436a8d1e671cb13"
+   "size": 6675,
+   "sha256": "8b8558bb2f93bbae72dc9b161bb47b483f4d51934e2f36d7fdd01d76ed01f8b1",
+   "old": [
+    "68ee88d37e42f5a1a86d978105fc041b478331670daf988a4436a8d1e671cb13"
+   ]
   },
   {
    "path": "native/Mico.App/Store/LibraryRule.cs",
@@ -990,8 +995,8 @@
   {
    "path": "native/Mico.App/Store/OwnedTile.cs",
    "kind": "engine",
-   "size": 5475,
-   "sha256": "39ace9f7162c0dcbcb586b9a29a8828887820c9c4edaa3dbb3f9207b3430eacc",
+   "size": 5764,
+   "sha256": "e3bd5540d33679cff09bffab6a000c4ba2b6aac7db5fda29b032e1ad8b60d8c2",
    "old": [
     "6768f1f0c15e4d76c291b20cd6c92e448a12fde4bb5de64264e8f29526543421"
    ]
@@ -1005,8 +1010,8 @@
   {
    "path": "native/Mico.App/Store/ShopArt.cs",
    "kind": "engine",
-   "size": 7113,
-   "sha256": "a8a444c984ebb14b5d6000b074583f06f9578736bc166116e4aa3dcd88b5fb9f",
+   "size": 7271,
+   "sha256": "2606b75010b38ed294ecb9b0f4c13f5b971518b77c9bb5828ecbfe398368d1ae",
    "old": [
     "15f6c4dc05b43e5c3daae9ac2e8e5eeac67209c47e779976500ee16b3ec5e93c"
    ]
@@ -1014,8 +1019,8 @@
   {
    "path": "native/Mico.App/Store/StoreArt.cs",
    "kind": "engine",
-   "size": 7976,
-   "sha256": "38b43d60b1fdc7ca1c84d06df2764b4cc058c1b4e2d448fa4680897111ae8993",
+   "size": 8089,
+   "sha256": "1ff452d5df3f3700f5090f05eb571ce98cdfb33bd5653b934ddd5dfa2b3d4c55",
    "old": [
     "5b480f34f189dd34233e3f8150b9d8f70e9b2af5ebcac3459b70a9e112e7be36"
    ]
@@ -1065,8 +1070,8 @@
   {
    "path": "native/Mico.App/Tour/StoreScene.cs",
    "kind": "engine",
-   "size": 7216,
-   "sha256": "dedf38587828c7d9f348fa727ac3c1aae74a7dee88c9f4dc3adf7c3f7f77838d"
+   "size": 7220,
+   "sha256": "91f2349be707294cb5f28bfef84306fdc7c26127b07eaf82ed431ed57b921ca2"
   },
   {
    "path": "native/Mico.App/Tour/TimelineScene.cs",
@@ -1196,8 +1201,8 @@
   {
    "path": "native/Mico.App/Views/StoreView.Dashboard.cs",
    "kind": "engine",
-   "size": 22843,
-   "sha256": "ddff542080466ae68e4944fee3755a8546f3ed2c4f8b43e9165563879061bef9",
+   "size": 31389,
+   "sha256": "4944674b956d28e4f4e06adea5ff42f47ab68cfca1ae3fb0da5f6d225aeae62f",
    "old": [
     "2616929eb74a876d3b16a6722b043d35e392831456e38a6a3f386d706e695a10"
    ]
@@ -1205,8 +1210,8 @@
   {
    "path": "native/Mico.App/Views/StoreView.Game.cs",
    "kind": "engine",
-   "size": 19204,
-   "sha256": "ed4441e7b4d94beca69b529786a324fb3b1981c89beff2165a724127836d5463",
+   "size": 19877,
+   "sha256": "cf695cbf0718fc54facc163143f0a783b046d446bf4720b2225fd8e1990ebb9c",
    "old": [
     "91c8b1a5d9ea83c50a8f1db888c9ce011f9668a731ccc2a0174f79923ee93e95"
    ]
@@ -1220,8 +1225,8 @@
   {
    "path": "native/Mico.App/Views/StoreView.Pages.cs",
    "kind": "engine",
-   "size": 38803,
-   "sha256": "277d15db9a14158fa6c7bab531a90c76761d40d182b3d7dbefa3456b842f8cfa",
+   "size": 38844,
+   "sha256": "8703e83a435348776fc43b021dbf94adcb8f7805f217679134ab9f2c99b1da94",
    "old": [
     "166ade3901162e327aaab719325818ddd8fab437049bb2af4eda9451128d04c8"
    ]
@@ -1229,8 +1234,8 @@
   {
    "path": "native/Mico.App/Views/StoreView.Publish.cs",
    "kind": "engine",
-   "size": 25393,
-   "sha256": "e176da06f7e5bcfad0da1b7c171cff5ce18ae1ee104300d434f40dde422117cd",
+   "size": 26177,
+   "sha256": "cb3fdd86c4834231fffb7d473efbae3afa450fdb7db4d1d11eb23221cb0622ad",
    "old": [
     "02bf5dfaac7445ff3589681125f5328f7deb583a67f301e5879bb6cea8ea533e"
    ]
@@ -1448,8 +1453,8 @@
   {
    "path": "native/Mico.Core/StoreCatalog.cs",
    "kind": "engine",
-   "size": 5553,
-   "sha256": "83d42c4a9275b35fcfc8715dc0fa79653c0af77b51f51ee057c9d8e75f05a0d5",
+   "size": 6284,
+   "sha256": "f2418aa86facc4e00c1b55a742c74442a65688168d53f79e01d2d6d09376bc0c",
    "old": [
     "d28cd86c78a599a5be9fff521e2b3c1205cbf2986c51d1146c504236c1f291fc"
    ]
@@ -1457,8 +1462,11 @@
   {
    "path": "native/Mico.Core/Submissions.cs",
    "kind": "engine",
-   "size": 24038,
-   "sha256": "bc94a82c3c8081603d3643aa4fe4dab7c60236f2713dd10749cd5e216e01aaf3"
+   "size": 27256,
+   "sha256": "5c36c794cbf08a258a1ba9d7aaee1257b4d8f4b695f6f509daa284569227b64f",
+   "old": [
+    "bc94a82c3c8081603d3643aa4fe4dab7c60236f2713dd10749cd5e216e01aaf3"
+   ]
   },
   {
    "path": "native/Mico.Core/Synth.cs",
@@ -1515,6 +1523,12 @@
   }
  ],
  "notes": [
+  {
+   "version": "6.0.6",
+   "date": "December 2026",
+   "breaking": false,
+   "text": "**Pre-orders, award badges and a faster Store.**\n\n- **Release dates.** Every store game shows its day.\n- **Pre-orders.** Buy now, play on release day.\n- **Pre-order games still in the making.** Developers send the store page and art; once approved, it's on pre-order.\n- **Running late?** The store says \"Delayed\", and the game arrives the moment it's ready.\n- **Faster Store and Library.** Covers and pages open instantly.\n- **Award badges.** Gold and MIPO seals on top games.\n- **Made together, paid together.** Co-developers split the sales.\n- **Developer, on any console.** Developer is now an add-on.\n- **A new tour stop.** Licenses, Micoin, badges and pre-orders.\n- **Honest CPU meter.** check.js measures the game, not the title screen."
+  },
   {
    "version": "6.0.0",
    "date": "December 2026",
@@ -1681,6 +1695,11 @@
   }
  ],
  "migrations": [
+  {
+   "from": "6.0.0",
+   "to": "6.0.6",
+   "text": "Nothing to change in carts. Kits up to 6.0.0 need one new `MICO.zip` from the website, by hand (README \"Updating an older kit\"); after that, updates come by themselves."
+  },
   {
    "from": "5.5.3",
    "to": "6.0.0",
