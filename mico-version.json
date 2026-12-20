@@ -38,8 +38,8 @@
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 17757,
-   "sha256": "257b72e1aac4df8b3d603b203ea8d3daca3f0ca73487b05ed8c2b5f527f2b096",
+   "size": 18240,
+   "sha256": "0f2054da3b97d09509b85a44ca481adaaf08b2973b7912a91edb52db953a1147",
    "old": [
     "0bb76b3844d3814a26cb30453d5cc7190e6f8272d8628c4128820bd23eb57bb6",
     "181de21c9361333062dcd87083f9aa7b7eafd9cf8072cf8da67e690ed94eb49e",
@@ -1557,7 +1557,7 @@
    "version": "5.0.0",
    "date": "January 2026",
    "breaking": true,
-   "text": "- **Desktop app.** MICO in its own window.\n- **Same games.** They run exactly the same.\n- **Console sounds.** POWER, cartridges, TV, boxes, pages.\n- **Volume on Home.** Slide, click or mute.\n- **New CRT.** Real colour dots up close.\n- **Update levels.** Major, normal or patch.\n- **Jump right in.** Start with a game loaded.\n- **Settings in Windows.** Kept in your profile.\n- **Make games with Claude.** Claude helps you build.\n\nBreaking:\n- **Browser version gone.** MICO is an app now.\n- **Needs .NET 9.** And Node.js for the tools.\n- **From 4.2.3?** Download the new kit once.\n- **Settings reset.** Set them once in the app."
+   "text": "- **Desktop app.** MICO in its own window.\n- **Same games.** They run exactly the same.\n- **Console sounds.** POWER, cartridges, TV, boxes, pages.\n- **Volume on Home.** Slide, click or mute.\n- **New CRT.** Real colour dots up close.\n- **Update levels.** Major, normal or patch.\n- **Jump right in.** Start with a game loaded.\n- **Settings in Windows.** Kept in your profile.\n- **Make games with Claude.** Claude helps you build.\n- **Your assistant knows.** Told when a new version is out.\n\nBreaking:\n- **Browser version gone.** MICO is an app now.\n- **Needs .NET 9.** And Node.js for the tools.\n- **From 4.2.3?** Download the new kit once.\n- **Settings reset.** Set them once in the app."
   },
   {
    "version": "4.2.3",
@@ -1581,7 +1581,7 @@
    "version": "4.0.0",
    "date": "March 2025",
    "breaking": true,
-   "text": "- **32 sprites.** Up to 8 on a line.\n- **Bigger tile map.** 32 × 24, colours per tile.\n- **Sprites behind walls.** Heroes hide behind trees.\n- **Sprite 0 hit.** The classic NES trick.\n- **Better hardware panel.** See every sprite line.\n- **MICO updates itself.** One click in the editor.\n- **Your assistant knows.** Told when a new version is out.\n- **Easier start.** Runs with Node.js or Python.\n- **From MICO 3?** Get the new updater once.\n\nBreaking:\n- **Sound moved.** Rebuild games that use sound names.\n- **Collision check gone.** Test collisions in your code.\n- **Scrolling wraps at 192 lines.** The map's bottom shows.\n- **New \"behind\" sprite flag.** Some sprites may hide."
+   "text": "- **32 sprites.** Up to 8 on a line.\n- **Bigger tile map.** 32 × 24, colours per tile.\n- **Sprites behind walls.** Heroes hide behind trees.\n- **Sprite 0 hit.** The classic NES trick.\n- **Better hardware panel.** See every sprite line.\n- **MICO updates itself.** One click in the editor.\n- **Easier start.** Runs with Node.js or Python.\n- **From MICO 3?** Get the new updater once.\n\nBreaking:\n- **Sound moved.** Rebuild games that use sound names.\n- **Collision check gone.** Test collisions in your code.\n- **Scrolling wraps at 192 lines.** The map's bottom shows.\n- **New \"behind\" sprite flag.** Some sprites may hide."
   },
   {
    "version": "3.0.0",
