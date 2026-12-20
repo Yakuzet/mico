@@ -31,12 +31,14 @@ $\color{gray}{\scriptsize\textsf{AI copilot used}}$
 ## Why MICO
 
 - **A real little console.** A CRT TV, a cartridge slot, a POWER button and a boot logo. Games run at 30 fps on an 8-bit CPU.
-- **A store full of boxes.** Every game comes in a 3D box you can turn in your hands, in its own colours.
+- **A store full of boxes.** Every game comes in a 3D box you can turn in your hands, in its own colours. Top-rated games wear an award badge.
+- **Release days.** New releases and Coming soon rows, and pre-orders that unlock for everyone on the same day.
 - **Sealed, like the real thing.** New games arrive in shiny shrink-wrap. You tear it open the first time you play.
 - **Friends and leaderboards.** See what your friends play, chat for free, and beat their scores.
 - **Gifts and keys.** Give a game to a friend, or send a key to anyone.
 - **Chips in the cartridge.** 3D, speech, bigger screens, a second CPU core: the gold PREMIUM games show them off.
-- **Make your own.** The Dev tab is built in: write assembly, press Ctrl+Enter, play.
+- **Pick your console.** BASIC, STANDARD or PREMIUM decide which games you play; the logo shows it off.
+- **Make your own.** Add Developer to any console: the Dev tab is built in (write assembly, press Ctrl+Enter, play), then publish to the Store, share the earnings with your team and watch sales on your Dashboard.
 
 <p align="center">
   <a href="https://yakuzet.github.io/mico-site/"><img src="docs/img/website.jpg" width="720" alt="The MICO website"></a><br>
@@ -60,5 +62,5 @@ Making games? The **developer kit** (`MICO.zip`: hardware spec, tutorial, exampl
 ## For developers
 
 MICO games are written in its own 8-bit assembly, with the Dev tab built into the app. Everything you need
-(the hardware spec, a step-by-step tutorial, example cartridges, the tools and instructions for Claude) is in
+(the hardware spec, a step-by-step tutorial, example cartridges, the tools and the AI assistant instructions) is in
 the developer kit, **MICO.zip**, on the [website](https://yakuzet.github.io/mico-site/#download).
