@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "6.0.6",
+ "version": "6.6.7",
  "date": "December 2026",
- "ref": "v6.0.6",
+ "ref": "v6.6.7",
  "branch": "main",
  "hashing": "sha256 of the file, CRLF counted as LF for text files",
  "files": [
@@ -38,8 +38,8 @@
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 19214,
-   "sha256": "831fc811c7c5947f1b7274bcbbebd42507f95f353cde70a00374eb58251e38f4",
+   "size": 21948,
+   "sha256": "4b68a4fff6fe8fe5d1a6c129b6e3c2eb4b0f7343c1c17336a24232cab63a5d5d",
    "old": [
     "0bb76b3844d3814a26cb30453d5cc7190e6f8272d8628c4128820bd23eb57bb6",
     "181de21c9361333062dcd87083f9aa7b7eafd9cf8072cf8da67e690ed94eb49e",
@@ -62,8 +62,8 @@
   {
    "path": "CLAUDE.md",
    "kind": "engine",
-   "size": 21103,
-   "sha256": "fe82579fbbbea1235a284ee3019436c88630818b9805d4f9328042534d8c9f5e",
+   "size": 23457,
+   "sha256": "27cd7c2974dfb829b17d0573324134ee6f1f5a904d7ba73bebe1b75f321481fb",
    "old": [
     "0dd8dc31f95f3e2efb8150fb579561552835edb940c55dd897716efd817293dc",
     "0f469ed6e9cfdb2755a462df343df686303191033240c7050a1e25315af11d68",
@@ -82,10 +82,11 @@
   {
    "path": "HARDWARE.md",
    "kind": "engine",
-   "size": 56759,
-   "sha256": "4384d3650ca3ad0648d0f5a06719d8d00199078ba26853dae26491a63274b61f",
+   "size": 70415,
+   "sha256": "abcb8ba574560613fc88482e28c97ba60ea4c5db78252e9f2be50f6b42c71b67",
    "old": [
     "1f2d92dfc19b706b5d3625ae1acaa2cd43d66df859e6300f18cc2c92f29eb974",
+    "4384d3650ca3ad0648d0f5a06719d8d00199078ba26853dae26491a63274b61f",
     "56c3885e1fcb36956a15ebe05fec5e82f6cd8a5c84cba799f9d556b34e6721b1",
     "925386fa43059408a1d094fd45521fa63b5904b5e5040760b0dcfbff7c668733"
    ]
@@ -103,8 +104,8 @@
   {
    "path": "README.md",
    "kind": "engine",
-   "size": 14899,
-   "sha256": "ce28db9a0bdb2cb2e16fae9fcccc8a38cc815f5c3842a820d09b0725563e8c66",
+   "size": 14992,
+   "sha256": "79f83b212ef0463fb6ff600ebac08cf3f2d696068420bc043fb58dc430ac072e",
    "old": [
     "087344bc25e9365c766255b5cb1089a230fb992e161cd14649adbaa50c86248c",
     "1781fe8f1d5a63635b2c297e6d554cd163bd775a46e8cf9496e56d0ab0087d7e",
@@ -139,10 +140,11 @@
   {
    "path": "asm.js",
    "kind": "engine",
-   "size": 19260,
-   "sha256": "22c65a307aaf0142655e6aff4d0ea82087d4d8e0c69d2ab32511fc72be6fe896",
+   "size": 22647,
+   "sha256": "a6a1b7b0e819ffa429d87921bc9f090f47e0b5fb7a87f415c93bda2c4a8febcc",
    "old": [
     "1d5715691223c808980a7a10be54272a8f2816872dce24f9e803b78e5b216144",
+    "22c65a307aaf0142655e6aff4d0ea82087d4d8e0c69d2ab32511fc72be6fe896",
     "40ae821f66929d80fafb93d6645100e14fdb443212f6183c344722bf12586a89",
     "de8824e2894a35cb0cf2673c38c8fbb6fd781b486b97f5d02e48a79ac49deebe"
    ]
@@ -172,7 +174,7 @@
    "path": "assets/prices.json",
    "kind": "engine",
    "size": 2421,
-   "sha256": "ea50cec53226390f8fae4b83d7ab8e6c94880a55747b567265d5608b66cdab81",
+   "sha256": "786837123d3c8147dc2fd1b83beef127975b0bd62d8e7009e6e7999405efd1e7",
    "old": [
     "9434f4ec2d80f01e708985660fbb8f5fdeb20d11524d8480996e170b6b831f8e"
    ]
@@ -328,6 +330,18 @@
    "sha256": "398a5b31cb0e9d35a07a7405e2ddc56b1d574a3443a59f404fd6760f258a9500"
   },
   {
+   "path": "carts/disks.asm",
+   "kind": "example",
+   "size": 7167,
+   "sha256": "087cfd21c087c5be0dab652e53933929c9dc6b497177c5443aba3c7e12b34c81"
+  },
+  {
+   "path": "carts/expansion.asm",
+   "kind": "example",
+   "size": 42981,
+   "sha256": "4c780ffdf19bbab2e0af9a7a562339a345f15c0881c7a3fae8d033bd0930d90c"
+  },
+  {
    "path": "carts/hello.asm",
    "kind": "example",
    "size": 1537,
@@ -352,6 +366,12 @@
    "sha256": "acb11d7f39557432c406a46e759cb0bbc1598456931ed4148c5871e60ec42481"
   },
   {
+   "path": "carts/ringout.asm",
+   "kind": "example",
+   "size": 33254,
+   "sha256": "a5f4a711cd4b61835dc4cdbdd4a6ff41d9eca9c591455504c4ea2c7bef9a4aee"
+  },
+  {
    "path": "carts/starter.asm",
    "kind": "example",
    "size": 6949,
@@ -370,8 +390,8 @@
   {
    "path": "mico.js",
    "kind": "engine",
-   "size": 84977,
-   "sha256": "e52511893908b22c2781fb473090492b1acca7a87c0e35bbfaa54f4741c7751f",
+   "size": 100937,
+   "sha256": "ea24aaf9f92cf1fb0740666b01e1d37d594f4761408263a2f4f51214b7684086",
    "old": [
     "001851eea2ebf1a983ec89ef5618dc8e43687ba35fbf8ed9e587bbaef69c65bb",
     "1b7958b94920674057178cd199c8e0c81877cfe9edfeab3eae4263e2196f2707",
@@ -390,8 +410,8 @@
   {
    "path": "native/Mico.App/Activation/AccountPanel.cs",
    "kind": "engine",
-   "size": 14042,
-   "sha256": "b62497fc22a7e3d3b2ea78907e8e5ba23e481ef90e1fd7a8db7895cc659dad9c",
+   "size": 14229,
+   "sha256": "fd792e7f940b24eaa107b0567e54e0d513bb9afed66191778dd999725c92be9a",
    "old": [
     "4b18a0b414dac46812c1fb35af2d0072efffa83a514eab9c94b4bdea48c1d162"
    ]
@@ -408,8 +428,11 @@
   {
    "path": "native/Mico.App/Activation/ActivationUi.cs",
    "kind": "engine",
-   "size": 9203,
-   "sha256": "396fb029c31745275b852b69d42559e88c1c66ed039bbeddf909fbf94eadf372"
+   "size": 10427,
+   "sha256": "2dccf81d87f13e44f3e6a3de20ead490d664ff8c774b1453642314c839bb3ba0",
+   "old": [
+    "396fb029c31745275b852b69d42559e88c1c66ed039bbeddf909fbf94eadf372"
+   ]
   },
   {
    "path": "native/Mico.App/App.xaml",
@@ -432,11 +455,12 @@
   {
    "path": "native/Mico.App/AppState.Home.cs",
    "kind": "engine",
-   "size": 11953,
-   "sha256": "ad3fef3b79b1b67052714fe20a8e1d666e6f7ce658a8e9e76c65a7e6858764e8",
+   "size": 12303,
+   "sha256": "e3946e41b6b8e3c71ab83b17d8d0df2a903ecdcc7e3478ee8e8a83a92e5c02f2",
    "old": [
     "0f95afb2dcbddc5986c96b30dea60cc86eaa96fe9c0d030ec5d2d6f25dc2c212",
     "10c590d1e3498b017d8173463fb13e2cbccf19c00f89ed0f712ab892fa076bc6",
+    "ad3fef3b79b1b67052714fe20a8e1d666e6f7ce658a8e9e76c65a7e6858764e8",
     "bb4505b5c9eb59c6cb570f1e0a9008bede7b94a8fa147f932db3f22cefbf0a28"
    ]
   },
@@ -498,20 +522,24 @@
   {
    "path": "native/Mico.App/Audio/Sfx.cs",
    "kind": "engine",
-   "size": 16833,
-   "sha256": "ae6036cb7293e6da3913209d043a59cb4ea8251ec6a5f83cb91f5802749d58f4",
+   "size": 19258,
+   "sha256": "55c00f2e074d64e34865793cc97d4c51ed40043c5f6e1129ed1766673b5bbc07",
    "old": [
     "449a8158c47a60ac090546759bb3fe6939d9cae451e4b69a2e28971ff0b7c8e7",
     "5f5179c3181b440e9c49f1593c0212a1a20b8cc8a618fd2d36e469f2ba734cc8",
     "61b172eb31e010e3b515b445c76fc020b06eb590188e28bcb504a30ec1b783b6",
-    "8a938be9ffb1e799f4376f2156407ed51bcbe36a8137fbf48af07c63aee86379"
+    "8a938be9ffb1e799f4376f2156407ed51bcbe36a8137fbf48af07c63aee86379",
+    "ae6036cb7293e6da3913209d043a59cb4ea8251ec6a5f83cb91f5802749d58f4"
    ]
   },
   {
    "path": "native/Mico.App/Audio/WaveOut.cs",
    "kind": "engine",
-   "size": 4180,
-   "sha256": "1008e0aee96b7c74a0e3b30165dcb72fa4ce0ffd973d241be337953ff2b91844"
+   "size": 4287,
+   "sha256": "61794284b3f79b0d86306f6b236292730ee41bf0a64a2a6f578548fac213c427",
+   "old": [
+    "1008e0aee96b7c74a0e3b30165dcb72fa4ce0ffd973d241be337953ff2b91844"
+   ]
   },
   {
    "path": "native/Mico.App/Controls/CartVisual.cs",
@@ -520,10 +548,28 @@
    "sha256": "88fe7967d9878a8e50dfe0e94f1225b56e2e85ae763ba607a3a6a1e5a05a6981"
   },
   {
+   "path": "native/Mico.App/Controls/PackVisual.cs",
+   "kind": "engine",
+   "size": 6641,
+   "sha256": "8b4d58fd2d9e4ea6bc96364692ca19e745ea648a4899e0d239c5fb2176c6b26a"
+  },
+  {
    "path": "native/Mico.App/Controls/SpacedText.cs",
    "kind": "engine",
    "size": 3709,
    "sha256": "876d14aa8d9bedaec52f4e214f8c662b2a82dc3b38d9e7effa5a5758a9f8cdf3"
+  },
+  {
+   "path": "native/Mico.App/Culture.cs",
+   "kind": "engine",
+   "size": 621,
+   "sha256": "f469ee3efb48d736a479645ca1b2b53080d81b3602e2010ac9f01df5e148ef64"
+  },
+  {
+   "path": "native/Mico.App/Dev/CodeBox.cs",
+   "kind": "engine",
+   "size": 29781,
+   "sha256": "06207da77997366c1ee909e08ef602f354b15b2217e128e7441e32bebf990cc0"
   },
   {
    "path": "native/Mico.App/Dev/CoreBridge.cs",
@@ -539,6 +585,12 @@
    "kind": "engine",
    "size": 1754,
    "sha256": "715e3bb0f7f7dd0e98f9ae9005fffe6c1769f726bbd36081bdbe7ff6ce6cc129"
+  },
+  {
+   "path": "native/Mico.App/Dev/EditorBench.cs",
+   "kind": "engine",
+   "size": 3929,
+   "sha256": "e24b93bae36a504bc2b9d7ee40d2a518d3bc05f445180113ee4ffeb726a8b6ed"
   },
   {
    "path": "native/Mico.App/Dev/MeterBar.cs",
@@ -559,8 +611,11 @@
   {
    "path": "native/Mico.App/Dev/SourceEditor.cs",
    "kind": "engine",
-   "size": 4708,
-   "sha256": "af091ed8095956373c80b5fc39b3d2060009103a243d400f5f76b6a4b1595087"
+   "size": 9719,
+   "sha256": "d8a5eb6b56173c5e89fd899feea1d9f288f1ea48b47eae98206898ae169124d1",
+   "old": [
+    "af091ed8095956373c80b5fc39b3d2060009103a243d400f5f76b6a4b1595087"
+   ]
   },
   {
    "path": "native/Mico.App/Dev/SplitHandle.cs",
@@ -569,13 +624,26 @@
    "sha256": "d76e13212c12033347c1ab2e259875d75f81fab737c3405985063408ea023331"
   },
   {
+   "path": "native/Mico.App/Dev/TextModel.cs",
+   "kind": "engine",
+   "size": 7371,
+   "sha256": "d958f48316186571cdd26fd28a3fdd141fdb552bf939554e85e72574cef76341"
+  },
+  {
    "path": "native/Mico.App/Input/Keys.cs",
    "kind": "engine",
-   "size": 9351,
-   "sha256": "cf7cbca03e28d3dc1b43b77a28a6dc16ac2e82f411baedb07aeb8a9db3207752",
+   "size": 10056,
+   "sha256": "4b95b4a98537035adb9d7752d213f173ec930f45f740f698fecc8234774e411c",
    "old": [
-    "3547cec9e032953c31b7b4cbc5ad1900d2a346c3e546727ac83978fdcc15401b"
+    "3547cec9e032953c31b7b4cbc5ad1900d2a346c3e546727ac83978fdcc15401b",
+    "cf7cbca03e28d3dc1b43b77a28a6dc16ac2e82f411baedb07aeb8a9db3207752"
    ]
+  },
+  {
+   "path": "native/Mico.App/Input/Players.cs",
+   "kind": "engine",
+   "size": 3317,
+   "sha256": "885d485b9c7831808d2f68aa3d9f727924d470626c343ce208dc3383502719bf"
   },
   {
    "path": "native/Mico.App/Library/Arrival.cs",
@@ -645,8 +713,8 @@
   {
    "path": "native/Mico.App/Library/Games.cs",
    "kind": "engine",
-   "size": 25949,
-   "sha256": "c427b3089c465721b55f28dd3939bb0f036ac7bed88819865e10609c92988d82",
+   "size": 26335,
+   "sha256": "8768f84b359112a7e95c0d88d6615e5d5419553ced8812d5dc6a2a4fbdb2ebf2",
    "old": [
     "10e503c87f9ace0279054e6478008e55705b2fe54fe3795cd1ba25d4cad6cf42",
     "2e6576004df633d8a0bf51d44ab53c04d04760b7cd178ea6b1db4f9acc69be62",
@@ -678,6 +746,18 @@
    "kind": "engine",
    "size": 2783,
    "sha256": "a7beb4bbe1e3dea82f59f3a3b9ebea7233910ca1516ba9b78c979d452404e633"
+  },
+  {
+   "path": "native/Mico.App/Library/LibrarySide.xaml",
+   "kind": "engine",
+   "size": 6860,
+   "sha256": "cfe0f79ff7329a94bd8e46c1a11659ae518c4247616c50c930cf885e18c5ad2d"
+  },
+  {
+   "path": "native/Mico.App/Library/LibrarySide.xaml.cs",
+   "kind": "engine",
+   "size": 7953,
+   "sha256": "1016f308284a20182ab3f86e58eb1d1b423a5696ec3e819c168413b86332bf43"
   },
   {
    "path": "native/Mico.App/Library/LibraryStyles.xaml",
@@ -716,8 +796,11 @@
   {
    "path": "native/Mico.App/Library/SectionHeader.cs",
    "kind": "engine",
-   "size": 8708,
-   "sha256": "2bcdacffddabb5e7da00e27ef4f3867ac46d97976b2b7a04f508044c4b692fcd"
+   "size": 8723,
+   "sha256": "c02724fb2b32262f3eb7d1f33f207ff83a27e4638ae8325df3b68c2bb6a42f71",
+   "old": [
+    "2bcdacffddabb5e7da00e27ef4f3867ac46d97976b2b7a04f508044c4b692fcd"
+   ]
   },
   {
    "path": "native/Mico.App/Library/Sections.cs",
@@ -732,10 +815,16 @@
    "sha256": "899a03bc0887ea3132ce130fad40fcd9fa1800688bfa0c3a76b23c324a8ce9e5"
   },
   {
+   "path": "native/Mico.App/MainWindow.Frame.cs",
+   "kind": "engine",
+   "size": 3288,
+   "sha256": "edee7a36fedece688cbd8585f66d23139c43f6834b9599b434c5927c8f9749ae"
+  },
+  {
    "path": "native/Mico.App/MainWindow.Logo.cs",
    "kind": "engine",
-   "size": 2899,
-   "sha256": "8cfcf37cad4f159b6349419e7a608ef4c8bf857fd97554cff726245937bd1b98",
+   "size": 3365,
+   "sha256": "8649884364926e01055a4e40a36a44ea2216fe3fc2d98a56aefdec51d86e02fd",
    "old": [
     "a641096c6497289094cbf3bb6a6299acfbe35168cd9df2f3776496fad94dc1cb"
    ]
@@ -743,8 +832,8 @@
   {
    "path": "native/Mico.App/MainWindow.Store.cs",
    "kind": "engine",
-   "size": 15504,
-   "sha256": "51a6d71d64556a395d60e319fbc25ba6ce253d2904074cfcf1af95988addd546",
+   "size": 15862,
+   "sha256": "f0c15fa8fe22f485e891dea0af04fca570a171795215a6954d649c90e7aea86d",
    "old": [
     "b1737352b7e303b7207f46301c16300f5a4ef352f71e52503d36c9f9220831b2"
    ]
@@ -752,17 +841,18 @@
   {
    "path": "native/Mico.App/MainWindow.xaml",
    "kind": "engine",
-   "size": 5378,
-   "sha256": "d3ce219ce99eed820282c6d59dca9659c3c7a814b2010ad6c4a2061c8b2d5fa9",
+   "size": 6346,
+   "sha256": "19242d193f3101c3df18f96df8ea75a55409d27e228bb5bd1955d7879f318586",
    "old": [
+    "d3ce219ce99eed820282c6d59dca9659c3c7a814b2010ad6c4a2061c8b2d5fa9",
     "dbd68d09966e18b2198c18390ae249e688d0379eaa4c5a71ab0311772c205127"
    ]
   },
   {
    "path": "native/Mico.App/MainWindow.xaml.cs",
    "kind": "engine",
-   "size": 16850,
-   "sha256": "339e33d247df611d53b624626d96e60d449ee17dce502c17cfa04b8bfddfed49",
+   "size": 18803,
+   "sha256": "c15fac61a8f12c46395da5e588de5c30a9c56b72091e04d0b6d7c299b1ca0ba0",
    "old": [
     "2f64eec1a9c43219e211b35e6e1db65c339e048c63fbb5ee357de7059e0db970",
     "666d7ddf46a87c4b0ece11cb9436b701b5ca37f07393a2fe3ce0e488ca8f72a7",
@@ -777,6 +867,42 @@
    "kind": "engine",
    "size": 639,
    "sha256": "3d6ca298ca1e0d5d62c49fe3c48819ee3e4cab7711f0e1b2b72b2e4eec3b34c9"
+  },
+  {
+   "path": "native/Mico.App/Online/AppState.Netplay.cs",
+   "kind": "engine",
+   "size": 792,
+   "sha256": "97e2fc387da92e658a7c42c5259742e14228c9a7b793215b109b2f80ec122392"
+  },
+  {
+   "path": "native/Mico.App/Online/Netplay.cs",
+   "kind": "engine",
+   "size": 13143,
+   "sha256": "bf5ea8fd8a0c1b3ad20de92ad4ddc226947c83c6165ffda597c62df0467fbe80"
+  },
+  {
+   "path": "native/Mico.App/Online/NetplayBench.cs",
+   "kind": "engine",
+   "size": 2965,
+   "sha256": "9ab7254cec21e2ef635418c7b250729134255a4066b5377a8a5a0b2e4993f622"
+  },
+  {
+   "path": "native/Mico.App/Online/NetplayMachine.cs",
+   "kind": "engine",
+   "size": 632,
+   "sha256": "077aced5d45e98d305df825214af13a074611aad74a83f82258a6a421238fdda"
+  },
+  {
+   "path": "native/Mico.App/Online/NetplaySim.cs",
+   "kind": "engine",
+   "size": 1501,
+   "sha256": "13d04e2f2254f051451a6734e4a64b67b2d72641fbe3f4a59f14048ae1f5e11d"
+  },
+  {
+   "path": "native/Mico.App/Online/NetplayUi.cs",
+   "kind": "engine",
+   "size": 5576,
+   "sha256": "e4c020fe5076041d5d163c2bf1d9299e5aeecff016d8572f27cc8556bb7ed626"
   },
   {
    "path": "native/Mico.App/Screen/Crt.cs",
@@ -865,10 +991,11 @@
   {
    "path": "native/Mico.App/Shell/MicoLogo.cs",
    "kind": "engine",
-   "size": 5876,
-   "sha256": "72a1b41db6711a790dd81f47995d26e36a0614aa44621353540c72b7e550f33f",
+   "size": 6882,
+   "sha256": "6b5c54a1f79439995377e220dcdb4f81b9fa87ba97df28498ca0ea7c3c19510e",
    "old": [
     "02a1ad73ef9662cd2b5644de07860a28532b01125b52cd8cb245617e316ccb36",
+    "72a1b41db6711a790dd81f47995d26e36a0614aa44621353540c72b7e550f33f",
     "b4562f35ac0575dbb2de53395be787022fbe320cea34cff19c119f24f8a0f557"
    ]
   },
@@ -900,8 +1027,8 @@
   {
    "path": "native/Mico.App/Shell/Updates.cs",
    "kind": "engine",
-   "size": 28259,
-   "sha256": "4abed2e6e9ca8509cb11d6c69cfc82eebb6fe3874307fd8be5334348713f957f",
+   "size": 28247,
+   "sha256": "65e36ef8f2d48e0ca251c548331c9a659c0bc6914ffbc41c7c1636d2c3bcab00",
    "old": [
     "5309f40e470f82671f683a5e32bdeddc305d6d2d636ad760bbd8ede045ac196a",
     "566060afdc1535c135c0d1733caa5f402f8b0a28928fbae4f8992d9128bd5b40",
@@ -910,6 +1037,18 @@
     "d410ba23844b76bdb0ff1facaf2ff0f9f06fe6dac117096569cfe94665394070",
     "f7015a49e2f2b0c75de66cda98066cd86f2b6baf709321db6dbbe2df71ceafb1"
    ]
+  },
+  {
+   "path": "native/Mico.App/Shell/WindowButtons.cs",
+   "kind": "engine",
+   "size": 10123,
+   "sha256": "64b7605165ff7580e98b5e8599e29bfd4f96895f256379208921795ada27ae30"
+  },
+  {
+   "path": "native/Mico.App/Shell/WindowFrame.cs",
+   "kind": "engine",
+   "size": 9117,
+   "sha256": "945c46cde7c0fc5ca0e7a2147d21fb49970f467696cc2b55f0ff135c88e55ab8"
   },
   {
    "path": "native/Mico.App/Social/Avatar.cs",
@@ -945,16 +1084,28 @@
    "sha256": "bd86bd16fb869d00a5f62bd76b1e0372a646ad0dd5d10e466b6c97a5747e0120"
   },
   {
+   "path": "native/Mico.App/Social/NoticePanel.cs",
+   "kind": "engine",
+   "size": 3212,
+   "sha256": "d11b90e0b3b9a22cc96015bfe1962d8cb31b89ac6c651e2a527f5518de75cef0"
+  },
+  {
    "path": "native/Mico.App/Social/PhotoPicker.cs",
    "kind": "engine",
-   "size": 2772,
-   "sha256": "14505ce972ad02ab85782fe957940ef718a041a7d78518f1e2b361d36311f965"
+   "size": 2594,
+   "sha256": "8082968a34764137b29396dc53c25eedc6aa0a7e9f0103afd36e1856411dc013",
+   "old": [
+    "14505ce972ad02ab85782fe957940ef718a041a7d78518f1e2b361d36311f965"
+   ]
   },
   {
    "path": "native/Mico.App/Social/ProfilePanel.cs",
    "kind": "engine",
-   "size": 6774,
-   "sha256": "e1314d46fa173a54d2f7dc99d8d464d3212b040e71621f53979ed0729be95ba5"
+   "size": 7036,
+   "sha256": "bfb6b7d4333e3c50ca4e6906ae8f7bf3f6936c3621405eca80a459176913daa6",
+   "old": [
+    "e1314d46fa173a54d2f7dc99d8d464d3212b040e71621f53979ed0729be95ba5"
+   ]
   },
   {
    "path": "native/Mico.App/Social/ScoreWatch.cs",
@@ -965,8 +1116,11 @@
   {
    "path": "native/Mico.App/Social/SocialShell.cs",
    "kind": "engine",
-   "size": 6469,
-   "sha256": "e1b174d3941a71a97fcc998f34dab669475d5e85e4ac5d0a77e1a7e0a8a61f1e"
+   "size": 7866,
+   "sha256": "9cff50f0671d882a78195f46e8bdc8fd6339111f7ddb7765a3e2ff75a7bcc1bc",
+   "old": [
+    "e1b174d3941a71a97fcc998f34dab669475d5e85e4ac5d0a77e1a7e0a8a61f1e"
+   ]
   },
   {
    "path": "native/Mico.App/Store/AutoInstall.cs",
@@ -1037,8 +1191,11 @@
   {
    "path": "native/Mico.App/Theme.xaml",
    "kind": "engine",
-   "size": 30789,
-   "sha256": "50faef6448ec4409e70f35f763b7594daf7304172dcebeb64f9130ca0c8fcd53"
+   "size": 40323,
+   "sha256": "af8d51b4775aae7cdb910373c0ae6d71704afedfcee2205a204798086aed4b91",
+   "old": [
+    "50faef6448ec4409e70f35f763b7594daf7304172dcebeb64f9130ca0c8fcd53"
+   ]
   },
   {
    "path": "native/Mico.App/Tour/BoardScene.cs",
@@ -1070,8 +1227,8 @@
   {
    "path": "native/Mico.App/Tour/StoreScene.cs",
    "kind": "engine",
-   "size": 7220,
-   "sha256": "91f2349be707294cb5f28bfef84306fdc7c26127b07eaf82ed431ed57b921ca2"
+   "size": 7263,
+   "sha256": "f2d73b0ba8d5aae38da38b822f13ee39a7c1cf618ff0a204e4e6d2fd0439d9af"
   },
   {
    "path": "native/Mico.App/Tour/TimelineScene.cs",
@@ -1103,9 +1260,10 @@
   {
    "path": "native/Mico.App/Views/BoxViewer.xaml.cs",
    "kind": "engine",
-   "size": 40710,
-   "sha256": "1759a4f883d1be7d4a0223decf5aea0d5e7de33a106655e9bc9129806bb61655",
+   "size": 41136,
+   "sha256": "e844c402579014a9efbbfe6b5ffa995e641f04167c38a274e7697906046f031a",
    "old": [
+    "1759a4f883d1be7d4a0223decf5aea0d5e7de33a106655e9bc9129806bb61655",
     "302b316f00786fd1fb7a08b7bf275960e20f635f1bb16b8e350cb4510682d33f",
     "7f5ee6b0fcec2776ff6c28b446b701fb551c17ad483c02b73c442ebae49d412a",
     "9bed42091a24c8fcd1ee9e8481679a07b2345f6fd920ba74869e7b0c0bebcbdc"
@@ -1114,20 +1272,22 @@
   {
    "path": "native/Mico.App/Views/DevView.xaml",
    "kind": "engine",
-   "size": 11020,
-   "sha256": "2d7cf5ffb907c98811af356b4fd914d6a979659c7b70058caf013f31a26aa31d",
+   "size": 11191,
+   "sha256": "f26059a307e52e4ace99774b56781335db4e25b5d0bd8e1257eb30bfd5331fe3",
    "old": [
+    "2d7cf5ffb907c98811af356b4fd914d6a979659c7b70058caf013f31a26aa31d",
     "9f62d74aace283248ba49b39cdffdf73707e8af50875770c24261efb995a7080"
    ]
   },
   {
    "path": "native/Mico.App/Views/DevView.xaml.cs",
    "kind": "engine",
-   "size": 17018,
-   "sha256": "ab75b05a623a5e6cb2eb8fa3bb17e2f5a513dd4cd9a8c940baa8b7a65033a3d6",
+   "size": 17986,
+   "sha256": "690edf21536bd6de6063c79305b52c5b8e882b0c6e32551f06b1265e41e1836d",
    "old": [
     "724cdb442984fba6bcfd39818805975946ca89caa8f3f074fbe68b9f4360c359",
     "903de21f521eedaaf4b7dcbb7411ce855fa7fae0805fd04f5f75ee3f8334ed6d",
+    "ab75b05a623a5e6cb2eb8fa3bb17e2f5a513dd4cd9a8c940baa8b7a65033a3d6",
     "ea274e44b8ad5c583c03607cc6bcc5014b258925c9d516c8ea158d28ea8dcb01"
    ]
   },
@@ -1140,11 +1300,12 @@
   {
    "path": "native/Mico.App/Views/HomeView.xaml.cs",
    "kind": "engine",
-   "size": 64472,
-   "sha256": "f3ebae669635575c3a7b347326972492f9d120bdaa8b3aaf028bbbb6cdc51796",
+   "size": 70111,
+   "sha256": "621a96ca1dc59861abf68b60f63fd01a9333ae0b607b726ec4c711f88b483945",
    "old": [
     "8154f026bd09c5c08a8e7dc3e0c7e4dafe7fc5d26849060cd897b8df563cb4c1",
     "b10e6060ab77ebd888e4b638ce12fdf9d04d38b538e62bb0e26afda7e69d7060",
+    "f3ebae669635575c3a7b347326972492f9d120bdaa8b3aaf028bbbb6cdc51796",
     "ff6578133c540c1f8dcee8f5c194c1908f5c43ba5ab8b0f75cecdea1e5789305"
    ]
   },
@@ -1157,29 +1318,40 @@
   {
    "path": "native/Mico.App/Views/LibraryView.Sections.cs",
    "kind": "engine",
-   "size": 17777,
-   "sha256": "b0cbc6234e8b789250c2e126b63029102a794df331e6ad5b30375a47ee74204a"
+   "size": 17812,
+   "sha256": "5dfa223f34f946cd92b796c10af99caa87fa47cfd24e4d07666b3119a3736275",
+   "old": [
+    "b0cbc6234e8b789250c2e126b63029102a794df331e6ad5b30375a47ee74204a"
+   ]
+  },
+  {
+   "path": "native/Mico.App/Views/LibraryView.Side.cs",
+   "kind": "engine",
+   "size": 2773,
+   "sha256": "23a0f07ba1d10491dde8e24bdc8325398a8ae138d3edfabc7910e25c51c557e2"
   },
   {
    "path": "native/Mico.App/Views/LibraryView.xaml",
    "kind": "engine",
-   "size": 5666,
-   "sha256": "de220bb430d474d6f9baeefe199974bac589c154f927c9a008831bfde47a6155",
+   "size": 6149,
+   "sha256": "077c8dc1b0921556925c53f1bb30a0e7305c5f45e9ad521d926a0aac1e884802",
    "old": [
     "3b163ba5bc46fd244be0552c24452a7263ab702bd9142d13247201c1a9090961",
     "482f2ecf2c4d603400ed91fe7e99fdf343b9380c26b78340b95127b83dac13e7",
-    "610fe42a44f7f278a7488690d6550341f9ef52e6d47d20c625d4724b5ca54528"
+    "610fe42a44f7f278a7488690d6550341f9ef52e6d47d20c625d4724b5ca54528",
+    "de220bb430d474d6f9baeefe199974bac589c154f927c9a008831bfde47a6155"
    ]
   },
   {
    "path": "native/Mico.App/Views/LibraryView.xaml.cs",
    "kind": "engine",
-   "size": 18956,
-   "sha256": "d55258cbd53fa69f05c603421d45a87731c92f17d935c5c656f0cb505dfc0726",
+   "size": 19719,
+   "sha256": "4a6dd8fdd01d342b9e4a7298ed5f17ada277e7abeef8ff35816d623152caf13d",
    "old": [
     "21f2deded0ce77ddb431c3179c603f618891a8f0e6ea75bed5fbd8428790ca17",
     "865ab79683d89f659c18f1cf534fe6046a1102eb9c18e56b6fb7aac03aedcf2e",
     "a537826867afe3aeb2b1e61980b9ffb071404ce4084830060f53da77662fde47",
+    "d55258cbd53fa69f05c603421d45a87731c92f17d935c5c656f0cb505dfc0726",
     "fb87a1fc987b587e49eb3ad261b6ec2c200862c785bf5f7b95d2f279fb996359"
    ]
   },
@@ -1190,19 +1362,32 @@
    "sha256": "2d497f024b02ee184b6b9a0379d976fda6501c5276399ce7e53331233dd904cf"
   },
   {
+   "path": "native/Mico.App/Views/SettingsView.Controls.cs",
+   "kind": "engine",
+   "size": 10471,
+   "sha256": "daa91f04ca6bc08e7382b5853011cac8e8898228ca3a302b44a62e511b94e5ee"
+  },
+  {
+   "path": "native/Mico.App/Views/SettingsView.Pages.cs",
+   "kind": "engine",
+   "size": 15823,
+   "sha256": "b0e2e4c52561887ba76b872d05efbd1171ae191301ab947ec66eae7cb9a7fe7d"
+  },
+  {
    "path": "native/Mico.App/Views/SettingsView.cs",
    "kind": "engine",
-   "size": 18635,
-   "sha256": "a08625dafaa29ab7c5b6255431bb40cbb279bc2a44f92be8ec89035ce00a32e2",
+   "size": 18561,
+   "sha256": "e0c8cd640dbfc8a8fcfb6cf43a40a03c726c1c6c7a2ef9296e83096dff43e7f6",
    "old": [
+    "a08625dafaa29ab7c5b6255431bb40cbb279bc2a44f92be8ec89035ce00a32e2",
     "fdea6bf61addca2a0dd996cfc59ab6b860f90442c9aae166bb24cee7404e3652"
    ]
   },
   {
    "path": "native/Mico.App/Views/StoreView.Dashboard.cs",
    "kind": "engine",
-   "size": 31389,
-   "sha256": "4944674b956d28e4f4e06adea5ff42f47ab68cfca1ae3fb0da5f6d225aeae62f",
+   "size": 37824,
+   "sha256": "ff320688567342be04d70eda30fb5c0ff9bc9d2c8cd5aa639c78897182945976",
    "old": [
     "2616929eb74a876d3b16a6722b043d35e392831456e38a6a3f386d706e695a10"
    ]
@@ -1210,8 +1395,8 @@
   {
    "path": "native/Mico.App/Views/StoreView.Game.cs",
    "kind": "engine",
-   "size": 19877,
-   "sha256": "cf695cbf0718fc54facc163143f0a783b046d446bf4720b2225fd8e1990ebb9c",
+   "size": 20295,
+   "sha256": "8fb4b3a81e71cac69562da6975f3fa15c5593eff82e818ef5d7b60dbb5e74344",
    "old": [
     "91c8b1a5d9ea83c50a8f1db888c9ce011f9668a731ccc2a0174f79923ee93e95"
    ]
@@ -1219,14 +1404,23 @@
   {
    "path": "native/Mico.App/Views/StoreView.Gift.cs",
    "kind": "engine",
-   "size": 8275,
-   "sha256": "fe3c3b4580f7761542f2959066dcf36a9a06c3949c4e9333107ef7fd45da576e"
+   "size": 8234,
+   "sha256": "2e561adc7b1b75985dba9fd1ac14aa9e53569f60449e8e89ffe2c6da6215e4b9",
+   "old": [
+    "fe3c3b4580f7761542f2959066dcf36a9a06c3949c4e9333107ef7fd45da576e"
+   ]
+  },
+  {
+   "path": "native/Mico.App/Views/StoreView.Media.cs",
+   "kind": "engine",
+   "size": 14393,
+   "sha256": "3524877f645e81350446304534bfc8a6002c3f6576e3c948cd27ab3f8cea0188"
   },
   {
    "path": "native/Mico.App/Views/StoreView.Pages.cs",
    "kind": "engine",
-   "size": 38844,
-   "sha256": "8703e83a435348776fc43b021dbf94adcb8f7805f217679134ab9f2c99b1da94",
+   "size": 40457,
+   "sha256": "31b87ec52e748a5eabe421b504a2a303a293bee9bee3ccc9e89e7993741c78b7",
    "old": [
     "166ade3901162e327aaab719325818ddd8fab437049bb2af4eda9451128d04c8"
    ]
@@ -1234,8 +1428,8 @@
   {
    "path": "native/Mico.App/Views/StoreView.Publish.cs",
    "kind": "engine",
-   "size": 26177,
-   "sha256": "cb3fdd86c4834231fffb7d473efbae3afa450fdb7db4d1d11eb23221cb0622ad",
+   "size": 27382,
+   "sha256": "dd07b8120eebc48c6f40af650e4b8605c69f32e755806816a7fac844d0df6e1b",
    "old": [
     "02bf5dfaac7445ff3589681125f5328f7deb583a67f301e5879bb6cea8ea533e"
    ]
@@ -1247,10 +1441,16 @@
    "sha256": "29b1507601915c355b858e1f17db8245885f8b25d450330e7be241f2e2501c14"
   },
   {
+   "path": "native/Mico.App/Views/StoreView.Shop.cs",
+   "kind": "engine",
+   "size": 28904,
+   "sha256": "ec506c6a2d1b5fc665836aae007f7faecd3e82cac5881b5ab94fe4d8128f5be8"
+  },
+  {
    "path": "native/Mico.App/Views/StoreView.cs",
    "kind": "engine",
-   "size": 16636,
-   "sha256": "13002a34394b3016b85272fe23e00872f162575a88b72a507d8b1c6dcd4c8d20",
+   "size": 17573,
+   "sha256": "9526e3c10417f79629e098bb22e46929388beb7dee6dc7be653ef0f20e2a56e8",
    "old": [
     "4a842ae16d09efa01c41b8002433f901fd5e9c7d905a8d9006de058774ee466b"
    ]
@@ -1258,8 +1458,8 @@
   {
    "path": "native/Mico.App/Views/TourView.cs",
    "kind": "engine",
-   "size": 11806,
-   "sha256": "e422674dcabf94a49bc73fc2afbd96fc2682b572419e62d46b0b5474257192e6",
+   "size": 11901,
+   "sha256": "529f319f503e9ea04798296c013fec10fe6d78cc32cd012bdd5226e2292e9433",
    "old": [
     "d7f4517fd101200908e86d96ed43c1b47f28d2f3a4cb917ba75a6a218977a3d3"
    ]
@@ -1267,10 +1467,11 @@
   {
    "path": "native/Mico.Core/Assembler.cs",
    "kind": "engine",
-   "size": 26193,
-   "sha256": "a2a78209e701e780cddb79bbcf6d88784971722e428c0b3f584386adf1227907",
+   "size": 31086,
+   "sha256": "96092ebfba3052874ad1346f98d55800766008b67f4c28c5c876f82b652f098a",
    "old": [
     "93a1cd1bca93071b3ef6f4b24cb2a5b98bb5e00ad9c773e339611d8879458763",
+    "a2a78209e701e780cddb79bbcf6d88784971722e428c0b3f584386adf1227907",
     "aaeab56da69016ec5744737504864f9307982055d4a2df5c2b9e1983e85faa9c"
    ]
   },
@@ -1285,10 +1486,16 @@
    ]
   },
   {
+   "path": "native/Mico.Core/Cloud.Economy.cs",
+   "kind": "engine",
+   "size": 16934,
+   "sha256": "2a27701213bf07f640420719c5ec5daec7c6b13bd712e03cfa12590ec345b0de"
+  },
+  {
    "path": "native/Mico.Core/Cloud.Sales.cs",
    "kind": "engine",
-   "size": 7277,
-   "sha256": "e66dfacef73521d69722c9bb71601ba6234fcfcbd711d8ae59c8387c22e44115",
+   "size": 8699,
+   "sha256": "c27d8be86211973d766ae14500a43a0fd7b064b30ab1e4e753e6d5c9ded0efa0",
    "old": [
     "0bc1ff8640fe4a3e1e7aad418333fcd49fa6c7852295755fbf6057e6c3b62b1d"
    ]
@@ -1296,14 +1503,14 @@
   {
    "path": "native/Mico.Core/Cloud.StoreCache.cs",
    "kind": "engine",
-   "size": 7133,
-   "sha256": "5e3058917ce7186afa5904ac374c14a5f91305869d707fa2def60903a2d58e26"
+   "size": 7387,
+   "sha256": "41554b90e7ec2d6d9178a2ba0e67df6eb1f11e0c4c4772ea469721cefd53b2cd"
   },
   {
    "path": "native/Mico.Core/Cloud.cs",
    "kind": "engine",
-   "size": 21411,
-   "sha256": "231cef2d9f226e3fc22f9530fc06dc3a7b12c6a9b15e6f93de97e37ea12925d8",
+   "size": 21307,
+   "sha256": "b25e7fa78450efc212f7ede3cb902cd5b55d4d327ef7a6eab52de3189542c483",
    "old": [
     "2dbcf8d04b6945557541fc8dddb79e48370ec4391ebe0d7b5500604669902373"
    ]
@@ -1317,9 +1524,10 @@
   {
    "path": "native/Mico.Core/Hw.cs",
    "kind": "engine",
-   "size": 12412,
-   "sha256": "729665cdd327e4cbc4be2276dff0a0213187402bfabea31c0624b807c5755594",
+   "size": 16687,
+   "sha256": "498c9bbca08f999d1b981e266903dcab1d2abb901f52697ebf1321d0e38c7508",
    "old": [
+    "729665cdd327e4cbc4be2276dff0a0213187402bfabea31c0624b807c5755594",
     "cbf062c02b1ef1543508e425485eb20472336ebb8f595969c18cb32a40826922",
     "f7f95ff188afd409c88e18c40894846b9b75b01d2a70d89b353e4b6529ed08ec"
    ]
@@ -1345,8 +1553,8 @@
   {
    "path": "native/Mico.Core/KeyRing.cs",
    "kind": "engine",
-   "size": 7038,
-   "sha256": "d3bbcc939d60c8da810df6591ca483768120dcab5b4154dcc06a8782730a0ed7",
+   "size": 8004,
+   "sha256": "7430200d9cc7b6e2c3c977c9d53f716e7764d89c7acc86e9c63615a33b2a4d7d",
    "old": [
     "a9ac6ab31f207c982e8929c802a6481363a721229b0d87de56a5c58b883766d9"
    ]
@@ -1362,12 +1570,19 @@
    ]
   },
   {
+   "path": "native/Mico.Core/Machine.State.cs",
+   "kind": "engine",
+   "size": 12863,
+   "sha256": "896a0733a7913c3263fa624748e3a2fbc3faabc894b5eb330ce40f410cb4c54e"
+  },
+  {
    "path": "native/Mico.Core/Machine.cs",
    "kind": "engine",
-   "size": 63898,
-   "sha256": "94494858d34b884a17e4bbaf4e2521a7fbb09942995ee02790bd126295709d06",
+   "size": 77842,
+   "sha256": "940a90da8ef827cacc3a57addc5511ad1a727253c5cbcd1cd57b3590495f2615",
    "old": [
     "2ac53369254139c8f3666269d72ca33dec22c5225520c15a7e68c82604142c6b",
+    "94494858d34b884a17e4bbaf4e2521a7fbb09942995ee02790bd126295709d06",
     "e619bca12d671e68aad663a23ebfbf3152ab278e994b72b00b997a7018859d6a"
    ]
   },
@@ -1390,6 +1605,48 @@
    "sha256": "3a793d6f9bfef3edb1e415e9a9a38e89eb4b6369d9f73a2ef23b1eb22c511998"
   },
   {
+   "path": "native/Mico.Core/NetplayCrypto.cs",
+   "kind": "engine",
+   "size": 3654,
+   "sha256": "895e969a359b70add40fd20f3462985821778bb7ce305dceac9d9f2dc7a73337"
+  },
+  {
+   "path": "native/Mico.Core/NetplayLink.cs",
+   "kind": "engine",
+   "size": 8010,
+   "sha256": "39a5400503c76c788d5e08216ab0b3aeb7bff25d177b74b04639206c4ca8cf69"
+  },
+  {
+   "path": "native/Mico.Core/NetplayPads.cs",
+   "kind": "engine",
+   "size": 608,
+   "sha256": "623a670aa8613579644154f7f015c83f278d70912839c6cdebf9f67cc7e94e40"
+  },
+  {
+   "path": "native/Mico.Core/NetplayRelay.cs",
+   "kind": "engine",
+   "size": 7057,
+   "sha256": "fb2299c8c424e4fc613755895e228353b6930ea066500dbf31b216c5b3e5364d"
+  },
+  {
+   "path": "native/Mico.Core/NetplaySession.cs",
+   "kind": "engine",
+   "size": 20341,
+   "sha256": "451a8c5bb4671efdea870bf72c2adefd782406e55580779f816cd1138a03921a"
+  },
+  {
+   "path": "native/Mico.Core/NetplaySignal.cs",
+   "kind": "engine",
+   "size": 5015,
+   "sha256": "2f9f91d9aa6c402e9e98c0709aa8ebec5f042c5d6a09e488a35e5351d9a44351"
+  },
+  {
+   "path": "native/Mico.Core/NetplayUdp.cs",
+   "kind": "engine",
+   "size": 8786,
+   "sha256": "fa65c6888bd2bb3fc66b8b76bd53bd3760b00ffcbef051a5cae69fed87fb3fd9"
+  },
+  {
    "path": "native/Mico.Core/Online.cs",
    "kind": "engine",
    "size": 4495,
@@ -1401,11 +1658,12 @@
   {
    "path": "native/Mico.Core/Pack.cs",
    "kind": "engine",
-   "size": 8865,
-   "sha256": "b8c61d9a52f43f34f56e470fe5b7d400761a2df083d7b72608faf1b11164ced8",
+   "size": 9146,
+   "sha256": "86c8b2db2c14a49efa91ee8d77d4de19f99f93ad9a3b6225db2c168e25b3c5f9",
    "old": [
     "7d67935f8e978daa676eee6761c34e67808945235987585a7cf845d36427655d",
-    "aa1470bc877d182c69d6a19f26cd156f99109b6287accd01a0cc797980b1a6d9"
+    "aa1470bc877d182c69d6a19f26cd156f99109b6287accd01a0cc797980b1a6d9",
+    "b8c61d9a52f43f34f56e470fe5b7d400761a2df083d7b72608faf1b11164ced8"
    ]
   },
   {
@@ -1417,8 +1675,8 @@
   {
    "path": "native/Mico.Core/Prices.cs",
    "kind": "engine",
-   "size": 8136,
-   "sha256": "93ef4a31825ae5fa7c9b4a4dbb4f53038961013bca2bf89fd59920f7565750e6",
+   "size": 8001,
+   "sha256": "533d642e2d6eeb57c618ea354ab8f632186ebeae46abcd9f7db9934ae643e03c",
    "old": [
     "bb8587325b9fdcb1a40c11b6946d1a7fc13bd9b7ad3e39634f792e9e72fd850f"
    ]
@@ -1438,8 +1696,8 @@
   {
    "path": "native/Mico.Core/Social.cs",
    "kind": "engine",
-   "size": 12482,
-   "sha256": "ca8525c55325468081106b3d0b047822c8aa53087475cfa0ee777b24912200de",
+   "size": 12640,
+   "sha256": "6a9adbd23d4b8ae26d568f6aa6e7608083e36d90a39d906f08129dee1e35411e",
    "old": [
     "65a5ffd1a775d052b00dc9e19588b8bc52732a54ab8716f369ce7d17c6e60792"
    ]
@@ -1453,8 +1711,8 @@
   {
    "path": "native/Mico.Core/StoreCatalog.cs",
    "kind": "engine",
-   "size": 6284,
-   "sha256": "f2418aa86facc4e00c1b55a742c74442a65688168d53f79e01d2d6d09376bc0c",
+   "size": 6738,
+   "sha256": "636e757340c81dcb2065a0d13225cd4c2aba14c4431307189b54c775aebaa600",
    "old": [
     "d28cd86c78a599a5be9fff521e2b3c1205cbf2986c51d1146c504236c1f291fc"
    ]
@@ -1462,8 +1720,8 @@
   {
    "path": "native/Mico.Core/Submissions.cs",
    "kind": "engine",
-   "size": 27256,
-   "sha256": "5c36c794cbf08a258a1ba9d7aaee1257b4d8f4b695f6f509daa284569227b64f",
+   "size": 27701,
+   "sha256": "928978b365f8344e584fec66135a7d7698ee612dbe6c4b650a571d4f14356f82",
    "old": [
     "bc94a82c3c8081603d3643aa4fe4dab7c60236f2713dd10749cd5e216e01aaf3"
    ]
@@ -1471,23 +1729,27 @@
   {
    "path": "native/Mico.Core/Synth.cs",
    "kind": "engine",
-   "size": 7255,
-   "sha256": "15b29e4076142301f5c848af58e2d34ba99313e3347bff4a1afaf0c4c9d39c17",
+   "size": 11921,
+   "sha256": "00e3538a9704a016653032cb7505fb3105e0d503becea131b36ee53b9038da7a",
    "old": [
+    "15b29e4076142301f5c848af58e2d34ba99313e3347bff4a1afaf0c4c9d39c17",
     "82839ac9b56d5e936855a99464615782e1adb8e61c6356af53df034acf0c57fe"
    ]
   },
   {
    "path": "native/Mico.Core/Wallet.cs",
    "kind": "engine",
-   "size": 4975,
-   "sha256": "28ab0d6af3a588a09035c7b014e69a890e4da0c9b60056be838a1711473a126b"
+   "size": 4879,
+   "sha256": "eca065055e5719a5730d46fef46bba0676da122e8480e08f59c4ed77437ad17b",
+   "old": [
+    "28ab0d6af3a588a09035c7b014e69a890e4da0c9b60056be838a1711473a126b"
+   ]
   },
   {
    "path": "tools/check.js",
    "kind": "engine",
-   "size": 9777,
-   "sha256": "041cdf701c876979cfa81c3122898e776eac48ba06dd4ddcd6e44e0ccd304a02",
+   "size": 11587,
+   "sha256": "47ee1c2a134a87a689e632764aacb183f99c9e5fa66940651411948304539c97",
    "old": [
     "673648eac9eb93056410399801dcc25f4a4c6aab5268d6a97656bdd7c382c9e0",
     "6d61ad47355753f1937ba6fe2cf7553c59d43bd2da3c16229b7a704f41749680",
@@ -1501,11 +1763,12 @@
   {
    "path": "tools/pack.js",
    "kind": "engine",
-   "size": 9386,
-   "sha256": "5b7e805479a0582d5be80c217e1a32a6b40343d6eedf47f5c32077679f3632e3",
+   "size": 9449,
+   "sha256": "c01119f648f211e17c64bf087590a9202d8ec6eda9a04768f8cf677c6be302b0",
    "old": [
     "2b76c53d7ac26faa4149a802575ac4c367ce19f3ba1d5e816462bc2a30669b31",
     "4399fc02e096e1f81e97c5c8aecfe0eb2fe25188f53f0e9ea95ddc4ce2685263",
+    "5b7e805479a0582d5be80c217e1a32a6b40343d6eedf47f5c32077679f3632e3",
     "cea2134b2660cb4574d9b38bd3ad0f6a87a3dbf8af30837d7f9fc2fbd7e517c6"
    ]
   },
@@ -1523,6 +1786,12 @@
   }
  ],
  "notes": [
+  {
+   "version": "6.6.7",
+   "date": "December 2026",
+   "breaking": false,
+   "text": "**Meet the MICO Expansion Pack, online two-player and a brand-new Store.**\n\n- **MICO Expansion Pack.** It slides into the slot, lights up and takes the cartridge. Mode 1 supplies the chips a cartridge lacks.\n- **Mode 2: five cores.** 4x the clock, 5x the 3D, 7 sound channels and its own speaker. Push it too hard and it overheats.\n- **Play together online.** Pick a friend, they press Join, and you both play. No setup.\n- **Two players on one PC.** Two gamepads, keyboard and gamepad, or one keyboard split in half.\n- **A new window.** The logo takes you Home, and Store and Library sit beside it.\n- **New game pages.** Large pictures that change by themselves, full size with one click.\n- **Cart, bundles and wishlist.** Buy several games at once and hear when a wished game goes on sale.\n- **Player reviews.** Rate the games you own and see what others think.\n- **Notifications.** A bell for sales, gifts, releases and news about your games.\n- **Your games in a list.** The Library has a side list with groups, search and sort.\n- **New Settings.** Six clear pages, a search box and a live preview.\n- **Games on several disks.** Up to 8 disks of 1 MB, and the console shows the swap.\n- **Chipless editions.** Games with chips can also be sold cheaper without them, for the Expansion Pack.\n- **Soundtracks.** The Store can now sell a game's music as an album.\n- **Modern window buttons.** One button opens all the others around it. Settings > Appearance.\n- **Welcome gifts.** New players in Turkey and Georgia start with Micoin, coupons and a discount.\n- **Checked photos and names.** New profile photos are looked at first, and slurs are refused.\n\n### For developers\n\n- **Get paid for your games.** Every sale lands in the makers' wallets, and past sales are paid too.\n- **Keep 85% of a sale.** Up to 10% more when the game works with the Expansion Pack. Publishing has a fee, shown before you accept.\n- **A dashboard with real figures.** Units sold, Micoin earned and a list of every sale.\n- **Sales together.** Co-makers propose a sale, the others accept or decline.\n- **Advertise your game.** Bid for a one-day place on the Store's Home.\n- **A fast code editor.** Large sources scroll smoothly, with Find (Ctrl+F) and Go to line (Ctrl+G).\n- **Three new demos in Dev.** Expansion, Disks and Ring Out, a two-player ball game.\n\n### Fixed\n\n- **MICO starts on every Windows.** With a decimal comma in the region settings, it closed before opening.\n- **Codes go to your account.** Long codes work while logged in, and offline ones can be moved over once.\n- **Favorites stay.** Marking one too early could drop the others."
+  },
   {
    "version": "6.0.6",
    "date": "December 2026",
@@ -1695,6 +1964,11 @@
   }
  ],
  "migrations": [
+  {
+   "from": "6.0.6",
+   "to": "6.6.7",
+   "text": "Nothing to change in carts."
+  },
   {
    "from": "6.0.0",
    "to": "6.0.6",
