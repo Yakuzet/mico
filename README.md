@@ -32,9 +32,12 @@ $\color{gray}{\scriptsize\textsf{AI copilot used}}$
 
 - **A real little console.** A CRT TV, a cartridge slot, a POWER button and a boot logo. Games run at 30 fps on an 8-bit CPU.
 - **A store full of boxes.** Every game comes in a 3D box you can turn in your hands, in its own colours. Top-rated games wear an award badge.
-- **Release days.** New releases and Coming soon rows, and pre-orders that unlock for everyone on the same day.
+- **Release days.** Special offers, new and coming games, and pre-orders that unlock for everyone on the same day.
 - **Sealed, like the real thing.** New games arrive in shiny shrink-wrap. You tear it open the first time you play.
 - **Friends and leaderboards.** See what your friends play, chat for free, and beat their scores.
+- **Achievements and speedruns.** Finish a game, keep your best time, and race everyone else's.
+- **Changed your mind?** An unopened game gives all of your Micoin back, a barely played one gives half.
+- **Find a bug, get Micoin.** Report a problem with a picture; a real one is rewarded.
 - **Gifts and keys.** Give a game to a friend, or send a key to anyone.
 - **Chips in the cartridge.** 3D, speech, bigger screens, a second CPU core: the gold PREMIUM games show them off.
 - **Pick your console.** BASIC, STANDARD or PREMIUM decide which games you play; the logo shows it off.
