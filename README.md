@@ -40,6 +40,7 @@ $\color{gray}{\scriptsize\textsf{AI copilot used}}$
 - **Find a bug, get Micoin.** Report a problem with a picture; a real one is rewarded.
 - **Gifts and keys.** Give a game to a friend, or send a key to anyone.
 - **Chips in the cartridge.** 3D, speech, bigger screens, a second CPU core: the gold PREMIUM games show them off.
+- **Expansion Pack and Cooler Unit.** A box in the cartridge slot with five cores, a faster 3D chip and 480p games, and an upgrade that keeps it cold.
 - **Pick your console.** BASIC, STANDARD or PREMIUM decide which games you play; the logo shows it off.
 - **Make your own.** Add Developer to any console: the Dev tab is built in (write assembly, press Ctrl+Enter, play), then publish to the Store, share the earnings with your team and watch sales on your Dashboard.
 
