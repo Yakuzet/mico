@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "7.0.0",
+ "version": "7.0.1",
  "date": "December 2026",
- "ref": "v7.0.0",
+ "ref": "v7.0.1",
  "branch": "main",
  "hashing": "sha256 of the file, CRLF counted as LF for text files",
  "files": [
@@ -38,8 +38,8 @@
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 28478,
-   "sha256": "fa2e017a901523d9b0bf0f2f0d853f95469b19ce3a45aab9aa71610ecb412760",
+   "size": 28690,
+   "sha256": "985d273edde04347392c96872e7c77b762862f83519ac6c0ac79843a0351cc63",
    "old": [
     "0bb76b3844d3814a26cb30453d5cc7190e6f8272d8628c4128820bd23eb57bb6",
     "181de21c9361333062dcd87083f9aa7b7eafd9cf8072cf8da67e690ed94eb49e",
@@ -63,7 +63,7 @@
    "path": "CLAUDE.md",
    "kind": "engine",
    "size": 29739,
-   "sha256": "f76c437a530bf05ff4c436da87d01f4c87a6c0ae1a4f428207cd0ed606a9617a",
+   "sha256": "5290f5707095a284c89d6968c33c8ba1ff887f57923331489492e2dd123307fb",
    "old": [
     "0dd8dc31f95f3e2efb8150fb579561552835edb940c55dd897716efd817293dc",
     "0f469ed6e9cfdb2755a462df343df686303191033240c7050a1e25315af11d68",
@@ -82,8 +82,8 @@
   {
    "path": "HARDWARE.md",
    "kind": "engine",
-   "size": 76501,
-   "sha256": "ec8e49382522ee21dd7e867bf6377f25e29149ed7b73da55c72b2b5db508e4c2",
+   "size": 76498,
+   "sha256": "7c064bf7dede0d034275c90d82fdfacf2effe86b5092e98e9ce4d4cb3c15fb72",
    "old": [
     "1f2d92dfc19b706b5d3625ae1acaa2cd43d66df859e6300f18cc2c92f29eb974",
     "4384d3650ca3ad0648d0f5a06719d8d00199078ba26853dae26491a63274b61f",
@@ -397,7 +397,7 @@
    "path": "mico.js",
    "kind": "engine",
    "size": 106090,
-   "sha256": "25951da4a429f646e44b7f0db9211c587e4d19d8359bef1aab07ace12549830f",
+   "sha256": "0f2dc3414b335da524f4222d77c8e5aa32b8a412f07668af9f746a8aa11d54e7",
    "old": [
     "001851eea2ebf1a983ec89ef5618dc8e43687ba35fbf8ed9e587bbaef69c65bb",
     "1b7958b94920674057178cd199c8e0c81877cfe9edfeab3eae4263e2196f2707",
@@ -1693,8 +1693,8 @@
   {
    "path": "native/Mico.Core/Hw.cs",
    "kind": "engine",
-   "size": 17898,
-   "sha256": "ebe7148488c9643002779c2f57cbeb014bc1c5947472bc90146484d808c9db06",
+   "size": 17693,
+   "sha256": "9e016d14ffa62aced70b36560452eecfbc38d0e91dcf5f81492942d2170e2f43",
    "old": [
     "729665cdd327e4cbc4be2276dff0a0213187402bfabea31c0624b807c5755594",
     "cbf062c02b1ef1543508e425485eb20472336ebb8f595969c18cb32a40826922",
@@ -1955,6 +1955,12 @@
   }
  ],
  "notes": [
+  {
+   "version": "7.0.1",
+   "date": "December 2026",
+   "breaking": false,
+   "text": "- **Back in the game sooner.** The Expansion Pack cools down twice as fast.\n- **Cooler Unit too.** Half the wait there as well.\n- **Heats up as before.** Your games run the same."
+  },
   {
    "version": "7.0.0",
    "date": "December 2026",
