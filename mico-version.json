@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "7.0.2",
+ "version": "7.0.3",
  "date": "December 2026",
- "ref": "v7.0.2",
+ "ref": "v7.0.3",
  "branch": "main",
  "hashing": "sha256 of the file, CRLF counted as LF for text files",
  "files": [
@@ -38,8 +38,8 @@
   {
    "path": "CHANGELOG.md",
    "kind": "engine",
-   "size": 29101,
-   "sha256": "ba6f806852e091edf370c36349c47c2a2069c610fffa22da67e4cd1545d85e59",
+   "size": 29559,
+   "sha256": "918a0793de470e070c939af3dc518174c95701c96b055e6c19825883e10f7802",
    "old": [
     "0bb76b3844d3814a26cb30453d5cc7190e6f8272d8628c4128820bd23eb57bb6",
     "181de21c9361333062dcd87083f9aa7b7eafd9cf8072cf8da67e690ed94eb49e",
@@ -154,6 +154,12 @@
    "kind": "engine",
    "size": 434,
    "sha256": "7882b7e285e2ae9fdd8a198bba2583654bad83d336a68ccf048b202d3b51d699"
+  },
+  {
+   "path": "assets/mico3d.json",
+   "kind": "engine",
+   "size": 1449695,
+   "sha256": "4884e48e88f0a8791d878b3df3b3cb51bf1685318d5056d354c8fb0bca69bd76"
   },
   {
    "path": "assets/miopti.json",
@@ -397,7 +403,7 @@
    "path": "mico.js",
    "kind": "engine",
    "size": 106878,
-   "sha256": "a7badd5270b7e3f34129f33f871f96be30ab75c9cddd26d8f055b749ab60a580",
+   "sha256": "7dfa52504cd07424c84ce68dc2dabe4f854325df02511014b8bf817f1a66b33d",
    "old": [
     "001851eea2ebf1a983ec89ef5618dc8e43687ba35fbf8ed9e587bbaef69c65bb",
     "1b7958b94920674057178cd199c8e0c81877cfe9edfeab3eae4263e2196f2707",
@@ -558,6 +564,12 @@
    "old": [
     "88fe7967d9878a8e50dfe0e94f1225b56e2e85ae763ba607a3a6a1e5a05a6981"
    ]
+  },
+  {
+   "path": "native/Mico.App/Controls/Mico3D.cs",
+   "kind": "engine",
+   "size": 25066,
+   "sha256": "60cb92d381ced32be9d1e3a5e6f1287d4f532cfd3613a010b7059bd7277ee45a"
   },
   {
    "path": "native/Mico.App/Controls/PackVisual.cs",
@@ -786,8 +798,8 @@
   {
    "path": "native/Mico.App/Library/CartModel.cs",
    "kind": "engine",
-   "size": 18678,
-   "sha256": "afe09ee1c1203477af86680d70eeb94a59e6a0a5b6a3a5920d01d1e369fc355e",
+   "size": 19201,
+   "sha256": "c673113680f60371e0633b2544db9c5c8e39932939764bf4b3edc191ebbd93d3",
    "old": [
     "384f77a25cf367f4ac628a6fdde07519e9329cbbf171b316002107ed1bb5b0aa",
     "b559cc4e776642bd1af62d9b6734456cf40ff4c8e16b12a27c120cfd37d4ae49",
@@ -956,8 +968,8 @@
   {
    "path": "native/Mico.App/MainWindow.xaml.cs",
    "kind": "engine",
-   "size": 19777,
-   "sha256": "ed7de9f84a9729484bbd6ad8d7c8a6c40638315bb2537bb66f7dde39e9a765f8",
+   "size": 20092,
+   "sha256": "b576e78b87273235287afa89153e1e7c766d406fbf94f1b19aed8a2732ea8858",
    "old": [
     "2f64eec1a9c43219e211b35e6e1db65c339e048c63fbb5ee357de7059e0db970",
     "666d7ddf46a87c4b0ece11cb9436b701b5ca37f07393a2fe3ce0e488ca8f72a7",
@@ -1332,14 +1344,17 @@
   {
    "path": "native/Mico.App/Tour/BoardScene.cs",
    "kind": "engine",
-   "size": 13036,
-   "sha256": "5c24968fd6425a260b762a5908ec195fbfe38460bd351649a6900d8be8529a2d"
+   "size": 860,
+   "sha256": "816048d707fc22d265d98a5d41be63e3e7e06abcb825f13ba9cb646fb6bca3a5",
+   "old": [
+    "5c24968fd6425a260b762a5908ec195fbfe38460bd351649a6900d8be8529a2d"
+   ]
   },
   {
    "path": "native/Mico.App/Tour/CartScene.cs",
    "kind": "engine",
-   "size": 10107,
-   "sha256": "21623f9a963cb9737024f0d0ba314dc5d0c5cbfb35a666f5e5e45c4be6c4ea0d",
+   "size": 1410,
+   "sha256": "a7d28e68d5f37a8e0f461a788655c2190fbbbc5a5134b410bc610f3483523727",
    "old": [
     "f247ad81b6a34b1058d30476b677768be714da24d9085d7f59564f5c09b53e83"
    ]
@@ -1348,28 +1363,52 @@
    "path": "native/Mico.App/Tour/EightKbScene.cs",
    "kind": "engine",
    "size": 9735,
-   "sha256": "428892594ca78ffe31a6fd844dc97d912ff51f2198dec60bb2bdff9c6c943e80"
+   "sha256": "91e856af788e44b91cc7cf9e252069058586c1573cefb9b40f0e297472626eb7",
+   "old": [
+    "428892594ca78ffe31a6fd844dc97d912ff51f2198dec60bb2bdff9c6c943e80"
+   ]
   },
   {
    "path": "native/Mico.App/Tour/FeaturesScene.cs",
    "kind": "engine",
-   "size": 9717,
-   "sha256": "2cb431a14ebc9f4f6f914cb893747c01f730ce6835f94d8d721a1e5b686a2d18",
+   "size": 9543,
+   "sha256": "5237727f2f19a79d105974c5904c584124c33ed12d85af421c9d07d98bae87cf",
    "old": [
     "ed07b8355acfe20e32ccc101dcae24697046e6c94394a936be5c67d93b2d06af"
    ]
   },
   {
+   "path": "native/Mico.App/Tour/ModelParts.cs",
+   "kind": "engine",
+   "size": 12152,
+   "sha256": "4b585cc8b5025552b38310a193164da16cfb4c433bba0f7ad9a5c10c76f2d73e"
+  },
+  {
+   "path": "native/Mico.App/Tour/ModelScene.cs",
+   "kind": "engine",
+   "size": 4058,
+   "sha256": "86ca726940cec0d6cd1b01f1897fde6e32cacbd1b8993ff0f4187f6ea903f4e3"
+  },
+  {
+   "path": "native/Mico.App/Tour/PackScene.cs",
+   "kind": "engine",
+   "size": 751,
+   "sha256": "0df2c6da750f7486cf76de3d626c4c0713d8efc7602e92b1f8115050825e5b84"
+  },
+  {
    "path": "native/Mico.App/Tour/StoreScene.cs",
    "kind": "engine",
    "size": 7263,
-   "sha256": "f2d73b0ba8d5aae38da38b822f13ee39a7c1cf618ff0a204e4e6d2fd0439d9af"
+   "sha256": "066ef49aa9d991340e23a933afb7cc329a0ec39017e72c142f3ce85e425a457d"
   },
   {
    "path": "native/Mico.App/Tour/TimelineScene.cs",
    "kind": "engine",
    "size": 7352,
-   "sha256": "0bc37fdc90ed3583ca0c38002e2b88ee51b686d7b4e01e9ae452117ec17a99f2"
+   "sha256": "b8c790be41497239f9962041c35f0640ad6de8c1428302f5d238e0ba2ee3a12f",
+   "old": [
+    "0bc37fdc90ed3583ca0c38002e2b88ee51b686d7b4e01e9ae452117ec17a99f2"
+   ]
   },
   {
    "path": "native/Mico.App/Tour/TourKit.cs",
@@ -1447,8 +1486,8 @@
   {
    "path": "native/Mico.App/Views/HomeView.xaml.cs",
    "kind": "engine",
-   "size": 70526,
-   "sha256": "c7ea841da27b047d3e4a47304d46602f017e50b2b53c7f3ebc0e061770004626",
+   "size": 71430,
+   "sha256": "521c6f225ffed7a52a409201b6c8bc36b372a17fd797d781039f63a1188aa43d",
    "old": [
     "8154f026bd09c5c08a8e7dc3e0c7e4dafe7fc5d26849060cd897b8df563cb4c1",
     "b10e6060ab77ebd888e4b638ce12fdf9d04d38b538e62bb0e26afda7e69d7060",
@@ -1507,6 +1546,12 @@
    "kind": "engine",
    "size": 25645,
    "sha256": "2d497f024b02ee184b6b9a0379d976fda6501c5276399ce7e53331233dd904cf"
+  },
+  {
+   "path": "native/Mico.App/Views/Mico3DWindow.cs",
+   "kind": "engine",
+   "size": 9251,
+   "sha256": "845665049cb5bfd9d16df1f8edd4b763b646d608e16ee8f9e6b54db690d69682"
   },
   {
    "path": "native/Mico.App/Views/SettingsView.Controls.cs",
@@ -1617,8 +1662,8 @@
   {
    "path": "native/Mico.App/Views/TourView.cs",
    "kind": "engine",
-   "size": 11901,
-   "sha256": "529f319f503e9ea04798296c013fec10fe6d78cc32cd012bdd5226e2292e9433",
+   "size": 12003,
+   "sha256": "eb22188d2f9963c4e4d991e6185ae34d853f9ed08ee11793deff931aab8b432a",
    "old": [
     "d7f4517fd101200908e86d96ed43c1b47f28d2f3a4cb917ba75a6a218977a3d3"
    ]
@@ -1964,6 +2009,12 @@
   }
  ],
  "notes": [
+  {
+   "version": "7.0.3",
+   "date": "December 2026",
+   "breaking": false,
+   "text": "**Pick up your MICO, turn it round and look inside.**\n\n- **Your MICO in 3D.** Drag it, zoom in, see it from every side.\n- **Open the console.** The shell comes off and the mainboard shows.\n- **Look inside your cartridges.** Each game shows the chips it really has.\n- **Plug in the Expansion Pack.** See how it fits, Cooler Unit and all.\n- **A better tour.** The ? tour now uses the real console and has a new Pack scene."
+  },
   {
    "version": "7.0.2",
    "date": "December 2026",
