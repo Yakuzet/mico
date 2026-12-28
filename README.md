@@ -1,5 +1,7 @@
 $\color{gray}{\scriptsize\textsf{AI copilot used}}$
 
+<sub>Actively developed · since 2021</sub>
+
 <p align="center">
   <img src="docs/img/console.jpg" width="820" alt="MICO">
 </p>
@@ -10,7 +12,7 @@ $\color{gray}{\scriptsize\textsf{AI copilot used}}$
 <p align="center">
   <a href="https://yakuzet.github.io/mico-site/#download"><img src="https://img.shields.io/badge/Download_for_Windows-FFCD4A?style=for-the-badge&logo=windows&logoColor=1E143E&labelColor=FFCD4A" height="52" alt="Download for Windows"></a>
 </p>
-<p align="center"><sub>Free · Windows 10 and 11 · nothing else to install</sub></p>
+<p align="center"><sub>Free · Windows 10 and 11</sub></p>
 
 ---
 
@@ -20,7 +22,6 @@ $\color{gray}{\scriptsize\textsf{AI copilot used}}$
 <td width="50%"><img src="docs/img/library.jpg" alt="Library"><p align="center"><b>Your Library</b></p></td>
 </tr>
 <tr>
-<td><img src="docs/img/shrink-wrap.jpg" alt="Unwrapping a new game"><p align="center"><b>Unwrap it</b></p></td>
 <td><img src="docs/img/friends.jpg" alt="Friends"><p align="center"><b>Play together</b></p></td>
 </tr>
 <tr>
@@ -28,21 +29,13 @@ $\color{gray}{\scriptsize\textsf{AI copilot used}}$
 </tr>
 </table>
 
-## Why MICO
+## What is MICO
+MICO is a console full of 7–15 minute games, where you can quickly try lots of different experiences. For game makers, limits are part of the fun, and they can put 30 years of experience since the 8-bit days to work.
 
-- **A real little console.** A CRT TV, a cartridge slot, a POWER button and a boot logo. Games run at 30 fps on an 8-bit CPU.
-- **A store full of boxes.** Every game comes in a 3D box you can turn in your hands, in its own colours. Top-rated games wear an award badge.
-- **Release days.** Special offers, new and coming games, and pre-orders that unlock for everyone on the same day.
-- **Sealed, like the real thing.** New games arrive in shiny shrink-wrap. You tear it open the first time you play.
-- **Friends and leaderboards.** See what your friends play, chat for free, and beat their scores.
-- **Achievements and speedruns.** Finish a game, keep your best time, and race everyone else's.
-- **Changed your mind?** An unopened game gives all of your Micoin back, a barely played one gives half.
-- **Find a bug, get Micoin.** Report a problem with a picture; a real one is rewarded.
-- **Gifts and keys.** Give a game to a friend, or send a key to anyone.
-- **Chips in the cartridge.** 3D, speech, bigger screens, a second CPU core: the gold PREMIUM games show them off.
-- **Expansion Pack and Cooler Unit.** A box in the cartridge slot with five cores, a faster 3D chip and 480p games, and an upgrade that keeps it cold.
-- **Pick your console.** BASIC, STANDARD or PREMIUM decide which games you play; the logo shows it off.
-- **Make your own.** Add Developer to any console: the Dev tab is built in (write assembly, press Ctrl+Enter, play), then publish to the Store, share the earnings with your team and watch sales on your Dashboard.
+- A real CRT simulator makes games look as if they are on a tube TV.
+- From the overclocked 5-core monster processor of the Expansion Pack to the weak little core of the base console, you choose your own limits and challenge.
+- The more you play, the more you get to play: with Micoin, you earn money by playing and finishing games, then buy your next game or even upgrade your license. For players, MICO is a game in itself. (Earning money inside the console is not meant to be MICO's main mechanic.)
+- Show your style with Nova: you can get great-looking cosmetics from the MICO Pass and various games with Nova points. (Nova is how the console makes money. It has no effect on the games.)
 
 <p align="center">
   <a href="https://yakuzet.github.io/mico-site/"><img src="docs/img/website.jpg" width="720" alt="The MICO website"></a><br>
